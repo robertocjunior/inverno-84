@@ -1,0 +1,17 @@
+name: inverno-84
+
+services:
+  inverno-84:
+    image: ghcr.io/robertocjunior/inverno-84:latest
+    build: .
+    container_name: inverno-84
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8084}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
