@@ -26,10 +26,10 @@ Em **Garagem**, no menu, escolha o carro e a pintura. Cada carro tem carroceria,
 
 ![Garagem](docs/garagem.png)
 
-- **Carros:** Hatch 84, Audi Quattro, Porsche 911 Dakar, Peugeot 206 Rally e Lancia Delta Integrale.
-- **Pinturas:** Original (própria de cada carro), Boreal, Araucária, Café Serrano, Coruja e Ipê.
+- **Carros:** Hatch 84, Audi Quattro, Porsche 911 Dakar, Peugeot 206 Rally, Lancia Delta Integrale, Lancia Stratos, Ford Escort Mk2, Peugeot 205 T16, Renault 5 Turbo, Subaru Impreza 555, Mitsubishi Lancer Evo e Mini Cooper S.
+- **Pinturas:** Original (própria de cada carro), Martini Racing, Audi Sport, Lancia Alitalia, Subaru 555, Toyota Castrol, Peugeot Total, Citroën Total, Ford M-Sport, VW Motorsport, Hyundai WRT e Toyota Gazoo.
 
-Recorde e fantasma são separados por trecho e por carro. Projeto sem vínculo com as marcas citadas.
+Recorde e fantasma são separados por trecho e por carro. Projeto de fã, sem vínculo com as marcas e equipes citadas.
 
 ## Controles
 
