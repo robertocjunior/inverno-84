@@ -5,20 +5,9 @@ WebGL2 puro: um único arquivo HTML, sem bibliotecas e sem etapa de build.
 
 ![Jogo](docs/jogo.png)
 
-## Rodar com Docker
+## Jogar
 
-```bash
-docker compose up -d
-```
-
-Abre em `http://localhost:8084`. Para usar outra porta, defina `APP_PORT` em um arquivo `.env`.
-
-A imagem `ghcr.io/robertocjunior/inverno-84:latest` (amd64 e arm64) é gerada pelo GitHub Actions a cada push na `main`.
-Para atualizar: `docker compose pull && docker compose up -d`.
-
-## Rodar sem Docker
-
-Abra `index.html` no navegador.
+https://robertocjunior.github.io/inverno-84/
 
 ## Carros e equipes
 
