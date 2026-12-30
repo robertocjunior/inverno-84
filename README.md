@@ -22,7 +22,7 @@ Abra `index.html` no navegador.
 
 ## Carros e equipes
 
-Em **Garagem**, no menu, escolha o carro e a pintura. Cada carro tem carroceria nas proporções reais, física e som de motor próprios.
+Em **Garagem**, no menu, escolha o carro e a pintura. Cada carro tem carroceria, física e som de motor próprios.
 
 ![Garagem](docs/garagem.png)
 
