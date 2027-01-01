@@ -31,12 +31,15 @@ async function leOnline(){onlineEm=relogio();const c=conta,r=await banco(':runQu
 /* só com a aba visível, para poupar a cota grátis do banco */
 async function ronda(){if(!conta){if(chegou||envio){chegou=envio=null;pop()}online=null;return}if(document.hidden||barrado)return;
  if(relogio()-presenteEm>45000||presenteLivre!==disponivel())await marcaPresenca();
- if(disponivel())await leConvites();if(mode==='menu'&&tela==='duelos'&&relogio()-onlineEm>7000)await leOnline()}
+ if(disponivel())await leConvites();if(mode==='menu'&&(tela==='duelos'||tela==='titulo')&&relogio()-onlineEm>(tela==='duelos'?7000:18000))await leOnline()}
 function rodaRonda(){if(rondando)return;rondando=true;ronda().catch(x=>{if(x.http===403){barrado=true;telaOnline('O duelo ao vivo ainda não foi liberado no servidor.')}else telaOnline('Sem conexão.')}).finally(()=>rondando=false)}
 setInterval(rodaRonda,5000);
 function abreOnline(){barrado=false;onlineEm=-1e9;telaOnline();rodaRonda()}
-function telaOnline(erro){const e=$('online');e.innerHTML='<div><h3>Jogadores online</h3>'+(erro?`<p class="lead">${erro}</p>`:!online?'<p class="lead">Procurando...</p>':!online.length?'<p class="lead">Ninguém online agora.</p>':`<ul>${online.map((p,i)=>`<li><span>${esc(p.nome)}</span><button data-conv="${i}"${p.livre&&!envio?'':' disabled'}>${p.livre?'Convidar':'Ocupado'}</button></li>`).join('')}</ul>`)+'</div>'}
-$('online').onclick=e=>{const b=e.target.closest('[data-conv]'),p=b&&online?.[b.dataset.conv];if(p)convida(p.uid,p.nome)};
+/* a mesma lista no menu inicial e em Duelos; quem estava com o foco continua com ele */
+function telaOnline(erro){const f=document.activeElement?.dataset.conv,foi=f!=null&&document.activeElement.closest('.ldu')?.id,quem=foi&&document.activeElement.dataset.uid;
+ const h='<div><h3>Jogadores online</h3>'+(erro?`<p class="lead">${erro}</p>`:!online?'<p class="lead">Procurando...</p>':!online.length?'<p class="lead">Ninguém online agora.</p>':`<ul>${online.map((p,i)=>`<li><span>${esc(p.nome)}</span><button data-conv="${i}" data-uid="${esc(p.uid)}"${p.livre&&!envio?'':' disabled'}>${p.livre?'Convidar':'Ocupado'}</button></li>`).join('')}</ul>`)+'</div>';$('online').innerHTML=$('ontit').innerHTML=h;
+ if(foi){const b=[...$(foi).querySelectorAll('[data-uid]')].find(b=>b.dataset.uid===quem&&!b.disabled);b?b.focus({preventScroll:true}):foco()}}
+$('online').onclick=$('ontit').onclick=e=>{const b=e.target.closest('[data-conv]'),p=b&&online?.[b.dataset.conv];if(p)convida(p.uid,p.nome)};
 
 /* ---------- Conexão direta ---------- */
 function novaLiga(){const pc=new RTCPeerConnection(GELO),l={pc,fila:[],ctl:pc.createDataChannel('ctl',{negotiated:true,id:0}),pos:pc.createDataChannel('pos',{negotiated:true,id:1,ordered:false,maxRetransmits:0})};l.pos.binaryType='arraybuffer';
@@ -123,7 +126,7 @@ const previsto=(a,t)=>{const d=clamp(t-a[0],0,.3);return[a[1]+a[7]*d,a[2]+a[8]*d
 function recebePos(b){const v=vivo;if(!(b instanceof ArrayBuffer)||b.byteLength!==52)return;const a=new Float32Array(b);if(!a.every(seca)||a[12]!==v.rodada||v.am&&a[0]<=v.am[0])return;v.visto=relogio();
  const t=tVivo();if(v.am&&v.go){const p=previsto(v.am,t),q=previsto(a,t);v.er=v.er.map((e,i)=>e+p[i]-q[i]);v.er[3]=volta1(v.er[3]);if(Math.hypot(v.er[0],v.er[2])>8)v.er=[0,0,0,0]}else v.er=[0,0,0,0];v.am=a;anota(v.S,a[0],a[11])}
 function fantasmaVivo(dt){const v=vivo,a=v.am;if(!a||!v.v)return null;const p=previsto(a,tVivo()),k=Math.exp(-dt*10);v.er=v.er.map(e=>e*k);const e=$('pg');if(e)e.style.left=clamp((a[11]-PRE)/T.st.len*100,0,100)+'%';
- const g={x:p[0]+v.er[0],y:p[1]+v.er[1],z:p[2]+v.er[2],a:p[3]+v.er[3],p:clamp(a[5],-.6,.6),r:clamp(a[6],-.6,.6),st:clamp(a[10],-1,1),spin:a[11]/.335};return Math.hypot(g.x-C.x,g.z-C.z)>2.6?g:null}
+ const g={x:p[0]+v.er[0],y:p[1]+v.er[1],z:p[2]+v.er[2],a:p[3]+v.er[3],p:clamp(a[5],-.6,.6),r:clamp(a[6],-.6,.6),st:clamp(a[10],-1,1),spin:a[11]/.335};return Math.hypot(g.x-C.x,g.z-C.z)>1.6?g:null}
 let vhudEm=0;
 function hudVivo(gh){const v=vivo;if(mode!=='run'&&mode!=='count'){$('nome').hidden=true;return}etiqueta(gh,v.nome);if(relogio()-vhudEm<100)return;vhudEm=relogio();const s=v.am?.[11];
  if(mode!=='run'||time<1||s==null||v.caiu){$('best').textContent=v.caiu?v.nome+' saiu':'Duelo contra '+v.nome;return}

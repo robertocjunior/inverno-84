@@ -109,7 +109,7 @@ void main(){vec3 N=normalize(cross(dFdx(vP),dFdy(vP)));vec3 V=normalize(vP-uCam)
  c=fog(c,vP);
  /* fantasma: a própria pintura, translúcida e um pouco mais clara, com contorno de luz; some ao chegar perto */
  if(uGhost>.5){float bo=pow(1.-max(dot(N,-V),0.),2.5);vec3 w=uAmb*1.5+uSunC*.3+.05;c+=al*.1;c=mix(c,w*(dot(c,vec3(.33))/(dot(w,vec3(.33))+.01)*.6+.4),.15)+w*bo*.6;
-  o=vec4(c,clamp(.62+bo*.3,0.,.9)*smoothstep(2.4,6.5,length(vP.xz-uCarP.xz)));return;}
+  o=vec4(c,clamp(.62+bo*.3,0.,.9)*smoothstep(1.5,4.2,length(vP.xz-uCarP.xz)));return;}
  o=vec4(c,g*(.14+fr*.7));}`);
 
 const pSky=prog(FS,`in vec2 vU;out vec4 o;uniform vec3 uR,uU,uF;uniform vec2 uTan;

@@ -8,10 +8,24 @@ function gravaTrajeto(r){const u=[0,0,0,0],o=[];for(const a of r)for(let i=0;i<4
 function lerTrajeto(g){if(typeof g!=='string')return g;const u=[0,0,0,0],o=[],P=g.split(',');for(let k=0;k+3<P.length;k+=4)o.push(u.map((_,i)=>(u[i]+=parseInt(P[k+i],36))/(i<3?100:1000)));return o.length>9&&u.every(Number.isFinite)?o:null}
 
 async function desafia(st,uid,nome,b){const tx=b.textContent;b.disabled=true;b.textContent='Carregando...';const erra=m=>{b.textContent=m;setTimeout(()=>{if(b.isConnected){b.textContent=tx;b.disabled=false}},2500)};
- try{const f=(await banco(`/trechos/${st}/fantasmas/${uid}`,undefined,'GET')).fields,g=lerTrajeto(f.g.stringValue);if(!b.isConnected||b.offsetParent===null)return;if(!g)return erra('Sem fantasma ainda');
+ try{const d=await puxaFantasma(st,uid,nome);if(!b.isConnected||b.offsetParent===null)return;if(!d)return erra('Sem fantasma ainda');enfrenta(d)}
+ catch{erra('Sem conexão')}}
+/* null quando o piloto não tem trajeto guardado */
+async function puxaFantasma(st,uid,nome){let f;try{f=(await banco(`/trechos/${st}/fantasmas/${uid}`,undefined,'GET')).fields}catch(x){if(x.http===404)return null;throw x}const g=lerTrajeto(f.g.stringValue);if(!g)return null;
   const m=CARS.find(c=>c.id===f.carro.stringValue)||CARS[0],e=TEAMS.find(t=>t.id===f.pintura.stringValue)||TEAMS[0];
-  cur=STAGES.findIndex(s=>s.id===st);duelo={st,uid,nome:f.nome.stringValue||nome,m,t:+f.t.doubleValue,g,v:malhas(m,e)};abre('carro')}
- catch(x){erra(x.http===404?'Sem fantasma ainda':'Sem conexão')}}
+  return{st,uid,nome:f.nome.stringValue||nome,m,e,t:+f.t.doubleValue,g}}
+function enfrenta(d){cur=STAGES.findIndex(s=>s.id===d.st);duelo={...d,v:malhas(d.m,d.e)};abre('carro')}
+
+/* ---------- Desafiar campeão ----------
+   Escolhe o trecho e corre contra o primeiro do ranking. Se o primeiro for o próprio jogador, vale o seguinte. */
+let campeao=false;
+function abreCampeao(){if(!conta)return abre('conta');audio();campeao=true;abre('mapa');const c=conta;leLideres().then(()=>{if(conta===c&&campeao&&mode==='menu'&&tela==='mapa'){const f=document.activeElement?.closest('#lista');desenha();if(f)foco()}}).catch(()=>{})}
+async function desafiaCampeao(){const b=$('ok'),s=STAGES[cur];if(b.disabled)return;const aqui=()=>campeao&&mode==='menu'&&tela==='mapa'&&STAGES[cur]===s;b.disabled=true;b.textContent='Carregando...';
+ const erra=m=>{if(!aqui())return;b.textContent=m;setTimeout(()=>{if(aqui()){botaoOk();foco()}},2500)};
+ try{const l=(await ranking(s)).filter(d=>d.uid!==conta?.uid);for(const d of l){const f=await puxaFantasma(s.id,d.uid,d.nome);if(!aqui())return;if(f)return enfrenta(f)}erra(l.length?'Sem fantasma ainda':'Ninguém para desafiar aqui')}catch{erra('Sem conexão')}}
+/* o que aparece do campeão na lista e ao lado */
+const linhaCampeao=s=>{const d=lideres[s.id]?.d;return d?`${esc(d.nome)}, ${fmt(d.t)}`:d===null?'Ninguém correu aqui ainda':s.sub};
+const fichaCampeao=s=>{const d=lideres[s.id]?.d;return d?`<p class="contra">${d.uid===conta?.uid?'<b>Você</b> é o campeão. O duelo será contra o próximo do ranking.':`Campeão: <b>${esc(d.nome)}</b><br>${fmt(d.t)}, ${esc(CARS.find(c=>c.id===d.carro)?.name||'')}`}</p>`:''};
 /* posição do adversário ao longo do trecho, para medir a diferença em segundos */
 function preparaDuelo(){const d=duelo;if(!conta||d.st!==T.st.id)return false;let m=0;d.s=d.g.map(p=>{T.nr(p[0],p[2],near);return m=Math.max(m,near.s)});d.sp=[...T.cps.map(s=>quando(d,s)),d.t];return true}
 function quando(d,s){const S=d.s;let a=0,b=S.length-1;if(s>=S[b])return d.t;while(a<b){const m=a+b>>1;S[m]<s?a=m+1:b=m}return a?(a-1+(s-S[a-1])/Math.max(S[a]-S[a-1],.001))*.1:0}
