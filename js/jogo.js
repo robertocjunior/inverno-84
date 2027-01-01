@@ -34,7 +34,7 @@ function phys(dt,i){
  T.nr(C.x,C.z,near);C.s=near.s;C.d=near.d;
  /* troncos, placas e casas */
  const S=T.spr;let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].z<C.z-5.5?a=m+1:b=m}
- for(;a<S.length&&S[a].z<C.z+5.5;a++){const e=S[a];if(!e.rad)continue;const dx=C.x-e.x,dz=C.z-e.z,R=e.rad+.95,d=Math.hypot(dx,dz);if(d>=R||d<.001||C.air>3)continue;
+ for(;a<S.length&&S[a].z<C.z+5.5;a++){const e=S[a];if(!e.rad)continue;const dx=C.x-e.x,dz=C.z-e.z,R=e.rad+(M.raio||.95),d=Math.hypot(dx,dz);if(d>=R||d<.001||C.air>3)continue;
   const ux=dx/d,uz=dz/d,vn=C.vx*ux+C.vz*uz;C.x=e.x+ux*R;C.z=e.z+uz*R;if(vn<0){C.vx-=ux*vn*1.35;C.vz-=uz*vn*1.35;C.vx*=.72;C.vz*=.72;const f=clamp(-vn/18,0,1);C.w+=(ux*c2-uz*s2)*f*1.5;if(f>.12){C.shake=Math.max(C.shake,f*1.3);C.hit=f;thud(f*1.4);for(let q=0;q<30*f;q++)spray(C.x-ux,C.y+Math.random()*2.5,C.z-uz,(Math.random()-.5)*7,Math.random()*3,(Math.random()-.5)*7,.55,1.2)}}}
  C.th=i.th;C.br=i.br||i.hb;C.spin+=(i.hb?0:C.vf+(i.th&&v<14?8:0))*dt/.335}
 function robot(){const v=Math.max(C.vf,0),ls=C.s+7+v*.62,[x,z]=T.side(ls,0);let e=Math.atan2(x-C.x,z-C.z)-C.a;e=Math.atan2(Math.sin(e),Math.cos(e));
@@ -47,7 +47,7 @@ const fmt=t=>{const c=Math.round(t*100);return`${c/6000|0}:${String((c/100|0)%60
 const dl=d=>`<small class="${d<0?'good':'bad'}">${d<0?'−':'+'}${Math.abs(d).toFixed(2)} s</small>`;
 function msg(h,t=1.6){$('msg').innerHTML=h;$('msg').classList.add('on');msgT=t}
 function drawStages(){let g='';$('stages').innerHTML=STAGES.map((s,i)=>{const b=store.get(recKey(s)),h=s.grupo!==g?`<h3>${g=s.grupo}</h3>`:'';return`${h}<button id="st${i}" data-i="${i}" aria-pressed="${i===cur}"><b>${s.name}</b><span>${s.sub}</span><span>${s.piso}, ${(s.len/1000).toFixed(1).replace('.',',')} km${b?', <em>'+fmt(b.t)+'</em>':''}</span></button>`}).join('')}
-function drawGar(){const bt=(k,L,cur,f)=>$(k).innerHTML=L.map((e,i)=>`<button data-i="${i}" aria-pressed="${e===cur}"><b>${e.name}</b>${f(e)}</button>`).join('');
+function drawGar(){const bt=(k,L,cur,f)=>$(k).innerHTML=L.map((e,i)=>(k==='cars'&&(i===0||e.sertoes&&!L[i-1].sertoes)?`<h3>${e.sertoes?'Rally dos Sertões':'Rally mundial'}</h3>`:'')+`<button data-i="${i}" aria-pressed="${e===cur}"><b>${e.name}</b>${f(e)}</button>`).join('');
  bt('cars',CARS,M,()=>'');$('csub').textContent=M.sub;bt('teams',TEAMS,E,e=>`<i>${(e=>[e.a,e.b,e.c])(paint(M,e)).map(c=>`<u style="background:${c}"></u>`).join('')}</i>`);
  $('stats').innerHTML=[['Velocidade',(M.vm-40)/11],['Arranque',(M.ac-8)/6],['Aderência',(M.gr-M.sl*.5-1)/2.2],['Agilidade',(M.tw-1)],['Lama',1.25-(M.of||1)*.95]].map(([n,v])=>`<div>${n}<i><u style="width:${clamp(v,.08,1)*100}%"></u></i></div>`).join('')}
 function openGar(){gar=true;clearFx();place(PRE+24);drawGar();show('menu');cam.g=0}
@@ -86,11 +86,11 @@ function size(){const dp=Math.min(devicePixelRatio||1,2),cw=Math.max(2,innerWidt
 function camera(dt,t){
  const f=[Math.sin(C.a),Math.cos(C.a)],sp=Math.hypot(C.vx,C.vz);let fov=1.02+.3*sst(8,46,sp);
  if(mode==='menu'||mode==='end'){cam.shot-=dt;if(cam.shot<=0){cam.shot=9;cam.k=((cam.k??-1)+1)%3}
-  if(gar)cam.g+=dt*(calm?0:.3);const k=gar?1:cam.k,an=C.a+(gar?.7+cam.g:[2.45,-.5,.95][k]+Math.sin(t*.13)*.25),R=gar?7:[7,7.5,6.2][k];const x=C.x+Math.sin(an)*R,z=C.z+Math.cos(an)*R;
+  if(gar)cam.g+=dt*(calm?0:.3);const k=gar?1:cam.k,an=C.a+(gar?.7+cam.g:[2.45,-.5,.95][k]+Math.sin(t*.13)*.25),R=(gar?7:[7,7.5,6.2][k])*Math.min(M.camera||1,1.3);const x=C.x+Math.sin(an)*R,z=C.z+Math.cos(an)*R;
   cam.p=[x,Math.max(T.gh(x,z)+.55,C.y+[1.3,1.1,.9][k]),z];const sh=innerWidth>innerHeight?(gar?2.3:1.7):0,rx=-(cam.p[2]-C.z)/R,rz=(cam.p[0]-C.x)/R;cam.t=[C.x-rx*-sh,C.y+1.0,C.z-rz*-sh];fov=.95}
  else{const va=sp>4&&C.vf>0?Math.atan2(C.vx,C.vz):C.a;let ta=C.a+Math.atan2(Math.sin(va-C.a),Math.cos(va-C.a))*.55;let da=ta-cam.a;da=Math.atan2(Math.sin(da),Math.cos(da));cam.a+=da*(1-Math.exp(-dt*6));
-  if(camM===2){cam.p=[C.x+f[0]*M.eye,C.y+M.eh,C.z+f[1]*M.eye];cam.t=[C.x+f[0]*12,C.y+1.05-C.p*11,C.z+f[1]*12]}
-  else{const R=[5.7,8.2][camM]+sp*.016,h=[1.95,3.1][camM],x=C.x-Math.sin(cam.a)*R,z=C.z-Math.cos(cam.a)*R;const ty=Math.max(C.y+h,T.gh(x,z)+.8);cam.y=cam.y==null?ty:cam.y+(ty-cam.y)*(1-Math.exp(-dt*9));cam.p=[x,cam.y,z];cam.t=[C.x+Math.sin(cam.a)*5,C.y+1.15,C.z+Math.cos(cam.a)*5]}}
+  if(camM===2){cam.p=[C.x+f[0]*M.eye,C.y+M.eh,C.z+f[1]*M.eye];cam.t=[C.x+f[0]*12,C.y+(M.olho?M.eh-.13:1.05)-C.p*11,C.z+f[1]*12]}
+  else{const mc=M.camera||1,R=[5.7,8.2][camM]*mc+sp*.016,h=[1.95,3.1][camM]*mc,x=C.x-Math.sin(cam.a)*R,z=C.z-Math.cos(cam.a)*R;const ty=Math.max(C.y+h,T.gh(x,z)+.8);cam.y=cam.y==null?ty:cam.y+(ty-cam.y)*(1-Math.exp(-dt*9));cam.p=[x,cam.y,z];cam.t=[C.x+Math.sin(cam.a)*5,C.y+1.15,C.z+Math.cos(cam.a)*5]}}
  if(!calm){const s=C.shake*.22+(mode==='run'?sp*.00035:0);for(let i=0;i<3;i++)cam.p[i]+=Math.sin(t*(47+i*13)+i)*s}
  if(innerHeight>innerWidth)fov*=1.2;cam.f=fov}
 function carM(c,wh){const s=Math.sin(c.a),k=Math.cos(c.a);let Z=norm([s,c.p||0,k]),r0=c.r||0;let X=norm([k*Math.cos(r0),Math.sin(r0),-s*Math.cos(r0)]);const Y=norm([Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]]);
@@ -164,7 +164,7 @@ function setSound(v){sound=v;store.set('som',v);$('snd').textContent=v?'Som liga
 function setVoice(v){voice=v;store.set('voz',v);$('voz').textContent=v?'Copiloto com voz':'Copiloto sem voz'}
 $('snd').onclick=()=>{setSound(!sound);audio()};$('voz').onclick=()=>setVoice(!voice);$("go").onclick=start;$('cont').onclick=togglePause;$('pz').onclick=togglePause;
 $('gb').onclick=()=>{audio();openGar()};$('gv').onclick=()=>{toMenu();$('gb').focus()};$('gg').onclick=start;
-for(const[k,f]of[['cars',i=>setCar(CARS[i],E)],['teams',i=>setCar(M,TEAMS[i])]])$(k).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(+b.dataset.i);drawGar();$(k).children[b.dataset.i].focus()};
+for(const[k,f]of[['cars',i=>setCar(CARS[i],E)],['teams',i=>setCar(M,TEAMS[i])]])$(k).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(+b.dataset.i);drawGar();$(k).querySelector(`[data-i="${b.dataset.i}"]`).focus()};
 $('stages').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;audio();toMenu();$('st'+cur).focus()};
 for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{const a=b.dataset.a;if(a==='re')start();else if(a==='next'){cur=(cur+1)%STAGES.length;start()}else toMenu()};
 setSound(sound);setVoice(voice);toMenu();requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});

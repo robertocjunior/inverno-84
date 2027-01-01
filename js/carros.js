@@ -4,7 +4,7 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 const WHT='#e9e6dd',RED='#cf2c20',DRK='#171a1f',GLS='#10161d';
 /* S: seções da carroceria [z, y base, y vinco, y topo, x base, x vinco, x topo], da traseira para a frente
    P: perfil da cabine [z, y] da base do vidro traseiro à base do para-brisa (as pontas assentam na carroceria); cw: [x base, x teto]; rg: trecho do perfil com o vidro traseiro
-   w: rodas [x, z frente, z trás]; arch: para-lama [saliência, raio]; round: faróis redondos [x, y, z, raio]; tl: lanterna [x0, x1, y0, y1, z]; lift: altura extra; nose: 1 frente na cor do carro, 2 para-choques também; wr: raio da roda; dy: desloca o número; vent: tomada de ar lateral; bulge: entrada de ar no capô
+   w: rodas [x, z frente, z trás]; arch: para-lama [saliência, raio]; round: faróis redondos [x, y, z, raio]; tl: lanterna [x0, x1, y0, y1, z]; lift: altura extra; nose: 1 frente na cor do carro, 2 para-choques também; wr: raio da roda; dy: desloca o número; vent: tomada de ar lateral; bulge: entrada de ar no capô; of: quanto sente lama e fora de pista; sertoes: grupo Rally dos Sertões; camera, olho, raio: distância da câmera, altura do motorista e colisão
    ac aceleração, vm velocidade máxima (m/s), gr aderência lateral, sl aderência perdida ao acelerar em curva, tw giro, al alinhamento, bk freio, hz tom do motor
    o: pintura original */
 const CARS=[
@@ -56,18 +56,33 @@ const CARS=[
  {id:'rs200',name:'Ford RS200',sub:'Grupo B sem freio de juízo: empurra até assustar',ac:14.2,vm:50,gr:3.05,sl:.85,tw:1.9,al:1.75,bk:16,hz:1.08,nose:2,dy:-.03,
   S:[[-1.98,.38,.62,.88,.78,.85,.76],[-1.85,.27,.62,.95,.86,.91,.8],[-.9,.23,.6,.93,.85,.89,.79],[.7,.23,.57,.84,.84,.88,.78],[1.55,.26,.53,.72,.84,.88,.72],[1.98,.31,.46,.56,.72,.79,.62]],
   P:[[-1.75],[-.75,1.28],[-.05,1.3],[.92]],cw:[.75,.57],w:[.84,1.26,-1.24],lamps:2,wing:'tampa',scoop:1,vent:1,arch:[.06,.47],round:[[.6,.6,1.93,.1]],o:{a:'#f0f0ec',b:'#1d49b8',c:'#1d49b8',rim:'#f0f0ec',st:'duo',n:6}},
- {id:'t4',name:'Troller T4',sub:'O jipe brasileiro do Dakar: não liga para lama nem buraco',ac:11.8,vm:44.5,gr:3.05,sl:.7,tw:1.7,al:1.8,bk:14,hz:.72,of:.4,lift:.24,wr:.43,
-  S:[[-1.86,.34,.68,1,.8,.86,.82],[-1.78,.28,.68,1.03,.84,.88,.84],[-.9,.26,.66,1.02,.85,.88,.84],[.6,.26,.66,1,.85,.88,.84],[1.66,.28,.64,.95,.83,.86,.79],[1.84,.36,.6,.9,.79,.83,.75]],
-  P:[[-1.78],[-1.7,1.55],[.1,1.56],[.56]],cw:[.79,.7],w:[.84,1.2,-1.18],arch:[.1,.55],round:[[.58,.74,1.87,.12]],rack:'farois',estepe:1,tl:[.66,.8,.7,.92],o:{a:'#e5b821',b:'#22252b',c:'#22252b',rim:'#2f3238',st:'tri',n:4}},
  {id:'band',name:'Toyota Bandeirante',sub:'Diesel e feixe de mola: lento, mas chega',ac:10.4,vm:41,gr:3,sl:.55,tw:1.55,al:1.9,bk:13,hz:.55,of:.28,lift:.27,wr:.43,
   S:[[-2,.36,.68,1,.78,.82,.8],[-1.94,.3,.68,1.02,.8,.83,.81],[-.9,.28,.66,1.02,.81,.84,.81],[.45,.28,.66,1.02,.81,.84,.81],[1.72,.3,.66,1,.72,.75,.7],[1.84,.38,.64,.97,.7,.73,.68]],
   P:[[-1.95],[-1.9,1.62],[.12,1.64],[.38]],cw:[.79,.72],w:[.79,1.24,-1.22],arch:[.14,.54],round:[[.48,.78,1.88,.11]],rack:'bagageiro',estepe:1,tl:[.66,.78,.66,.84],o:{a:'#3f7f86',b:'#ece7d8',c:'#ece7d8',rim:'#ece7d8',st:'teto',n:3}},
- {id:'l200',name:'Mitsubishi L200 Sertões',sub:'Picape do Rally dos Sertões: longa, forte e estável',ac:12.4,vm:46.5,gr:3.1,sl:.75,tw:1.5,al:2.1,bk:14.5,hz:.68,of:.45,lift:.2,wr:.41,nose:1,
-  S:[[-2.45,.38,.68,.98,.8,.86,.82],[-2.35,.3,.68,1,.84,.88,.84],[-1,.27,.66,1,.85,.88,.84],[.95,.27,.64,.97,.85,.88,.83],[1.95,.29,.62,.88,.84,.88,.78],[2.3,.35,.56,.76,.76,.82,.7]],
-  P:[[-.98],[-.72,1.5],[.3,1.52],[1.08]],cw:[.79,.64],w:[.86,1.48,-1.5],eyes:1,arch:[.1,.53],cacamba:1,scoop:1,bulge:1,tl:[.68,.82,.68,.94],o:{a:'#d3221d',b:'#f0f0ec',c:'#22252b',rim:'#2f3238',st:'duo',n:2}},
  {id:'willys',name:'Jeep Willys',sub:'Curto, leve e valente: sobe até em parede molhada',ac:10.8,vm:41.5,gr:2.95,sl:.75,tw:2,al:1.7,bk:13,hz:.62,of:.3,lift:.24,wr:.4,
   S:[[-1.52,.36,.64,.92,.68,.71,.69],[-1.46,.3,.64,.93,.7,.72,.7],[-.7,.28,.62,.93,.7,.72,.7],[.4,.28,.62,.93,.68,.7,.68],[1.42,.3,.62,.91,.56,.58,.54],[1.55,.38,.6,.88,.54,.56,.52]],
-  P:[[-1.48],[-1.36,1.5],[.2,1.52],[.42]],cw:[.68,.62],w:[.68,1.08,-1.05],arch:[.16,.5],round:[[.36,.74,1.58,.1]],estepe:1,tl:[.55,.67,.6,.72],capota:'#8a7c58',o:{a:'#5b6b3c',b:'#e9e4d2',c:'#e9e4d2',rim:'#d8cfae',st:'liso',n:5}}
+  P:[[-1.48],[-1.36,1.5],[.2,1.52],[.42]],cw:[.68,.62],w:[.68,1.08,-1.05],arch:[.16,.5],round:[[.36,.74,1.58,.1]],estepe:1,tl:[.55,.67,.6,.72],capota:'#8a7c58',o:{a:'#5b6b3c',b:'#e9e4d2',c:'#e9e4d2',rim:'#d8cfae',st:'liso',n:5}},
+ {id:'t4',sertoes:1,name:'Troller T4',sub:'O jipe brasileiro do Dakar: não liga para lama nem buraco',ac:11.8,vm:44.5,gr:3.05,sl:.7,tw:1.7,al:1.8,bk:14,hz:.72,of:.4,lift:.24,wr:.43,
+  S:[[-1.86,.34,.68,1,.8,.86,.82],[-1.78,.28,.68,1.03,.84,.88,.84],[-.9,.26,.66,1.02,.85,.88,.84],[.6,.26,.66,1,.85,.88,.84],[1.66,.28,.64,.95,.83,.86,.79],[1.84,.36,.6,.9,.79,.83,.75]],
+  P:[[-1.78],[-1.7,1.55],[.1,1.56],[.56]],cw:[.79,.7],w:[.84,1.2,-1.18],arch:[.1,.55],round:[[.58,.74,1.87,.12]],rack:'farois',estepe:1,tl:[.66,.8,.7,.92],o:{a:'#e5b821',b:'#22252b',c:'#22252b',rim:'#2f3238',st:'tri',n:4}},
+ {id:'l200',sertoes:1,name:'Mitsubishi L200 Sertões',sub:'Picape do Rally dos Sertões: longa, forte e estável',ac:12.4,vm:46.5,gr:3.1,sl:.75,tw:1.5,al:2.1,bk:14.5,hz:.68,of:.45,lift:.2,wr:.41,nose:1,
+  S:[[-2.45,.38,.68,.98,.8,.86,.82],[-2.35,.3,.68,1,.84,.88,.84],[-1,.27,.66,1,.85,.88,.84],[.95,.27,.64,.97,.85,.88,.83],[1.95,.29,.62,.88,.84,.88,.78],[2.3,.35,.56,.76,.76,.82,.7]],
+  P:[[-.98],[-.72,1.5],[.3,1.52],[1.08]],cw:[.79,.64],w:[.86,1.48,-1.5],eyes:1,arch:[.1,.53],cacamba:1,scoop:1,bulge:1,tl:[.68,.82,.68,.94],o:{a:'#d3221d',b:'#f0f0ec',c:'#22252b',rim:'#2f3238',st:'duo',n:2}},
+ {id:'hilux',sertoes:1,name:'Toyota Hilux',sub:'Protótipo de ponta do Sertões: forte, largo e plantado',ac:13,vm:48,gr:3.15,sl:.75,tw:1.55,al:2.1,bk:15.5,hz:.78,of:.48,lift:.22,wr:.43,nose:2,
+  S:[[-2.25,.4,.7,.98,.82,.9,.84],[-2.15,.3,.7,1.02,.88,.94,.87],[-1,.27,.66,1,.88,.92,.86],[.95,.27,.64,.97,.88,.92,.85],[1.85,.3,.62,.87,.88,.94,.8],[2.2,.4,.56,.74,.76,.84,.7]],
+  P:[[-1.05],[-.5,1.44],[.35,1.47],[1.1]],cw:[.81,.62],w:[.9,1.46,-1.42],eyes:1,arch:[.1,.55],cacamba:1,scoop:1,vent:1,tl:[.7,.86,.7,.94],o:{a:'#f0f0ec',b:'#d3221d',c:'#17181c',rim:'#2a2d33',st:'duo',n:1}},
+ {id:'ranger',sertoes:1,name:'Ford Ranger',sub:'Picape V8: barulho de sobra e reta curta demais',ac:13.3,vm:48.5,gr:2.95,sl:.95,tw:1.55,al:1.9,bk:15,hz:.6,of:.5,lift:.2,wr:.42,nose:1,
+  S:[[-2.4,.38,.68,1,.8,.87,.83],[-2.3,.3,.68,1.03,.85,.9,.85],[-1,.27,.66,1.02,.86,.89,.85],[.95,.27,.66,1.01,.86,.89,.85],[1.95,.29,.64,.96,.85,.89,.81],[2.25,.36,.6,.88,.8,.85,.76]],
+  P:[[-.95],[-.72,1.5],[.3,1.5],[1]],cw:[.8,.65],w:[.87,1.46,-1.46],arch:[.1,.54],cacamba:1,bulge:1,tl:[.7,.84,.68,.96],o:{a:'#1d49b8',b:'#f0f0ec',c:'#f0f0ec',rim:'#d8dbe0',st:'tri',n:6}},
+ {id:'pajero',sertoes:1,name:'Mitsubishi Pajero',sub:'Veterano de Dakar e Sertões: firme em qualquer buraco',ac:12.3,vm:46.5,gr:3.2,sl:.65,tw:1.65,al:2,bk:15,hz:.74,of:.4,lift:.21,wr:.42,nose:1,
+  S:[[-2,.36,.68,1,.82,.88,.83],[-1.92,.3,.68,1.03,.86,.9,.85],[-.9,.27,.66,1.02,.87,.9,.85],[.75,.27,.66,1,.87,.9,.85],[1.72,.29,.64,.94,.86,.9,.8],[1.98,.36,.58,.84,.8,.85,.74]],
+  P:[[-1.93],[-1.78,1.5],[0,1.53],[.72]],cw:[.81,.67],w:[.87,1.3,-1.24],eyes:1,arch:[.09,.54],estepe:1,rack:'farois',tl:[.7,.84,.66,.94],o:{a:'#c9ced4',b:'#d3221d',c:'#22252b',rim:'#2f3238',st:'duo',n:7}},
+ {id:'x3',sertoes:1,name:'Can-Am Maverick X3',sub:'UTV: gaiola, suspensão longa e quase nenhum peso',ac:13.6,vm:43.5,gr:3.1,sl:.9,tw:2.15,al:1.75,bk:15,hz:1.35,of:.35,lift:.26,wr:.41,nose:2,gaiola:1,dy:-.16,
+  S:[[-1.5,.42,.6,.76,.5,.56,.5],[-1.35,.34,.58,.84,.6,.66,.58],[-.7,.26,.5,.78,.68,.74,.68],[.45,.26,.5,.76,.68,.74,.66],[1.15,.3,.52,.74,.6,.68,.54],[1.66,.36,.46,.52,.36,.44,.32]],
+  P:[[-1.15],[-.75,1.42],[.05,1.45],[.72]],cw:[.68,.56],w:[.84,1.2,-1.2],eyes:1,arch:[.08,.53],tl:[.34,.5,.6,.68],o:{a:'#f0bd25',b:'#17181c',c:'#17181c',rim:'#2a2d33',st:'tras',n:8}},
+ {id:'atego',sertoes:1,name:'Mercedes-Benz Atego',sub:'Caminhão de prova: demora a parar e não sente atoleiro',ac:10.6,vm:42.5,gr:2.85,sl:.5,tw:1.3,al:2.1,bk:11.5,hz:.42,of:.22,lift:.42,wr:.52,nose:1,camera:1.45,olho:1.75,raio:1.2,bau:1,dy:.1,
+  S:[[-2.75,.42,.66,.86,.94,.98,.98],[-2.65,.36,.66,.9,1,1.03,1.02],[-1,.34,.66,.9,1,1.03,1.02],[.7,.34,.66,.94,1,1.04,1.03],[2.1,.34,.7,1.12,1.01,1.05,1.03],[2.32,.38,.72,1.1,.96,1,.97]],
+  P:[[.72],[.8,2.08],[2,2.1],[2.28]],cw:[1.02,.94],w:[1,1.52,-1.62],arch:[.07,.64],tl:[.72,.94,.6,.74],rack:'farois',o:{a:'#f0f0ec',b:'#1d49b8',c:'#f2c230',rim:'#d8dbe0',st:'duo',n:5}}
 ];
 /* a cor principal, b secundária, c detalhe, n número; st estilo da pintura. Original usa a pintura do carro */
 const TEAMS=[
@@ -129,13 +144,22 @@ const carMesh=(M,E)=>mesh(q=>{
   if(M.vent)pan(s,-.78,-.5,.64,.86,DRK,.016)}
  /* cabine: laterais em colunas, vidros recuados do contorno */
  const yb=z=>mix(Q[0][1],y1,(z-Q[0][0])/(b1-Q[0][0])),cx=(z,y)=>mix(bw,tw,clamp((y-yb(z))/(yt-yb(z)),0,1)),H=z=>{let i=0;while(i<qn-1&&Q[i+1][0]<z)i++;const a=Q[i],b=Q[i+1];return mix(a[1],b[1],clamp((z-a[0])/(b[0]-a[0]),0,1))};
- for(const s of[1,-1]){const V=(z,y,o=0)=>[s*(cx(z,y)+o),y,z],sl=(z0,z1,lo,hi,o,c,m)=>q(V(z0,lo(z0),o),V(z1,lo(z1),o),V(z1,hi(z1),o),V(z0,hi(z0),o),c,m);
+ if(!M.gaiola)for(const s of[1,-1]){const V=(z,y,o=0)=>[s*(cx(z,y)+o),y,z],sl=(z0,z1,lo,hi,o,c,m)=>q(V(z0,lo(z0),o),V(z1,lo(z1),o),V(z1,hi(z1),o),V(z0,hi(z0),o),c,m);
   for(let i=0;i<qn;i++)sl(Q[i][0],Q[i+1][0],yb,H,0,M.capota||A);
   const lo=z=>yb(z)+.06,hi=z=>Math.max(lo(z),H(z)-.075),zb=mix(t0,t1,.42),cut=[Q[0][0]+.12,...Q.slice(1,-1).map(e=>e[0]),b1-.1,zb-.04,zb+.04];
   for(let z=Q[0][0]+.1;z<b1-.1;z+=.08)cut.push(z);cut.sort((a,b)=>a-b);for(let i=0;i<cut.length-1;i++){const a=cut[i],b=cut[i+1],m=(a+b)/2;if(Math.abs(m-zb)<.04||b-a<.001)continue;sl(a,b,lo,hi,.006,GLS,3)}}
- for(let i=0;i<qn;i++){const a=Q[i],b=Q[i+1],gls=i===(M.rg||0)||i===qn-1,xa=i?cx(...a):bw,xb=i<qn-1?cx(...b):bw,rf=(st==='capo'||st==='teto')&&!gls?D:!gls&&M.capota||A;q([xa,a[1],a[0]],[xb,b[1],b[0]],[-xb,b[1],b[0]],[-xa,a[1],a[0]],rf);
+ if(!M.gaiola)for(let i=0;i<qn;i++){const a=Q[i],b=Q[i+1],gls=i===(M.rg||0)||i===qn-1,xa=i?cx(...a):bw,xb=i<qn-1?cx(...b):bw,rf=(st==='capo'||st==='teto')&&!gls?D:!gls&&M.capota||A;q([xa,a[1],a[0]],[xb,b[1],b[0]],[-xb,b[1],b[0]],[-xa,a[1],a[0]],rf);
   const dz=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dz,dy),on=(x0,x1,t0,t1,o,c,m)=>{const P=(x,t)=>[x*mix(xa,xb,t),mix(a[1],b[1],t)+dz/n*o,mix(a[0],b[0],t)-dy/n*o];q(P(x1,t0),P(x1,t1),P(x0,t1),P(x0,t0),c,m)};
   if(gls)on(-.9,.9,.1,.9,.012,GLS,3);else if(st==='duo')on(-.48,.48,0,1,.006,D);else if(st==='xadrez'||st==='tras')on(-.42,.42,0,1,.006,N);else if(st==='tri'){on(-.55,-.2,0,1,.006,N);on(.2,.55,0,1,.006,N)}}
+ const top0=z=>corte(S,z)[3];
+ const disco=(x,y,z,R,e)=>{for(let k=0;k<12;k++){const a=k*.5236,b=a+.5236,P=(t,r,z)=>[x+Math.cos(t)*r,y+Math.sin(t)*r,z];q(P(a,R,z-e),P(b,R,z-e),P(b,R,z+e),P(a,R,z+e),'#15171b',4);for(const s of[-e,e]){q(P(a,R,z+s),P(b,R,z+s),P(b,R*.6,z+s),P(a,R*.6,z+s),'#1d2025',4);q([x,y,z+s],P(a,R*.6,z+s),P(b,R*.6,z+s),[x,y,z+s],E.rim)}}};
+ /* gaiola do UTV: tubos, teto, bancos e dupla de capacete */
+ if(M.gaiola){const tubo=(a,b,c=DRK)=>{const e=.032;for(const[x,y,z]of[[e,0,0],[0,e,0],[0,0,e]])q([a[0]-x,a[1]-y,a[2]-z],[b[0]-x,b[1]-y,b[2]-z],[b[0]+x,b[1]+y,b[2]+z],[a[0]+x,a[1]+y,a[2]+z],c,4)},X=i=>i===0||i===qn?bw:tw,zm=(Q[1][0]+Q[2][0])/2-.05;
+  for(const s of[1,-1]){for(let i=0;i<qn;i++)tubo([s*X(i),Q[i][1],Q[i][0]],[s*X(i+1),Q[i+1][1],Q[i+1][0]],D);tubo([s*bw,top0(zm),zm],[s*tw,yt,zm],D);tubo([s*bw,top0(-.9),-.9],[s*tw,Q[2][1],Q[2][0]],D);
+   box(q,s*.3-.2,s*.3+.2,.5+up,.62+up,-.55,-.1,DRK,4);box(q,s*.3-.2,s*.3+.2,.6+up,1.16+up,-.68,-.55,DRK,4);box(q,s*.3-.19,s*.3+.19,.62+up,1.02+up,-.52,-.28,N===DRK?'#b5352a':A,4);box(q,s*.3-.13,s*.3+.13,1.04+up,1.3+up,-.52,-.24,s>0?WHT:D===A?N:A);box(q,s*.3-.1,s*.3+.1,1.12+up,1.22+up,-.245,-.23,GLS,3)}
+  for(let i=1;i<qn;i++)tubo([-tw,Q[i][1],Q[i][0]],[tw,Q[i][1],Q[i][0]],D);box(q,-tw,tw,yt-.01,yt+.03,Q[1][0],Q[2][0]+.06,A);box(q,-.4,.4,yt+.03,yt+.13,Q[2][0]-.02,Q[2][0]+.06,WHT,2);disco(0,top0(-1.1)+.2,-1.2,W*.85,.1)}
+ /* baú do caminhão */
+ if(M.bau){const z0=B[0]+.05,z1=Q[0][0]-.1,y=S[1][3],X=1.06;box(q,-X,X,y+.02,y+1.02,z0,z1,A);box(q,-X-.01,X+.01,y+.3,y+.62,z0-.01,z1+.01,D);box(q,-X-.015,X+.015,y+.64,y+.7,z0-.015,z1+.015,N);box(q,-X+.05,X-.05,y+1.02,y+1.07,z0+.05,z1-.05,DRK,4);box(q,-.95,-.55,yt-.04,yt+.16,z1+.25,z1+.6,DRK,4)}
  if(M.scoop)box(q,-.16,.16,yt-.03,yt+.08,t1-.4,t1-.1,DRK,4);
  const u0=Q[1][0],v0=Q[1][1];
  if(M.wing==='teto')box(q,-tw-.03,tw+.03,v0-.01,v0+.05,u0-.32,u0+.06,D);
@@ -143,7 +167,6 @@ const carMesh=(M,E)=>mesh(q=>{
  if(M.wing==='asa'){const y=S[1][3];box(q,-B[6]+.02,B[6]-.02,y+.24,y+.29,B[0]+.02,B[0]+.3,D);for(const x of[-B[6]+.06,B[6]-.12])box(q,x,x+.06,y-.03,y+.25,B[0]+.06,B[0]+.24,A)}
  if(M.bulge){const y=corte(S,1.25)[3];box(q,-.24,.24,y-.03,y+.07,1.0,1.32,A);box(q,-.2,.2,y,y+.05,1.3,1.33,DRK,4)}
  if(M.rack==='bagageiro'){const y=yt+.1;for(const x of[-.56,.52])box(q,x,x+.04,y,y+.05,Q[1][0]+.1,t1-.1,DRK,4);for(let z=Q[1][0]+.1;z<t1;z+=.4)box(q,-.56,.56,y,y+.03,z,z+.04,DRK,4);box(q,-.4,.1,y+.03,y+.27,Q[1][0]+.35,Q[1][0]+.95,'#6e5a35');box(q,.16,.42,y+.03,y+.33,Q[1][0]+.4,Q[1][0]+.62,'#b5352a');for(const x of[-.5,.46])box(q,x,x+.04,yt-.03,y,t1-.2,t1-.14,DRK,4)}
- const disco=(x,y,z,R,e)=>{for(let k=0;k<12;k++){const a=k*.5236,b=a+.5236,P=(t,r,z)=>[x+Math.cos(t)*r,y+Math.sin(t)*r,z];q(P(a,R,z-e),P(b,R,z-e),P(b,R,z+e),P(a,R,z+e),'#15171b',4);for(const s of[-e,e]){q(P(a,R,z+s),P(b,R,z+s),P(b,R*.6,z+s),P(a,R*.6,z+s),'#1d2025',4);q([x,y,z+s],P(a,R*.6,z+s),P(b,R*.6,z+s),[x,y,z+s],E.rim)}}};
  if(M.estepe)disco(.12,B[2]+.3,B[0]-.13,W*.92,.11);
  if(M.cacamba){const z0=B[0]+.1,z1=Q[0][0]-.05,y=S[1][3]+.008;q([-.7,y,z0],[.7,y,z0],[.7,y,z1],[-.7,y,z1],'#101216',4);for(const s of[1,-1])box(q,s>0?.6:-.67,s>0?.67:-.6,y,y+.5,z1-.16,z1-.09,DRK,4);box(q,-.67,.67,y+.44,y+.51,z1-.16,z1-.09,DRK,4);for(const x of[-.5,-.2,.1,.4])box(q,x,x+.16,y+.5,y+.66,z1-.14,z1-.05,WHT,2);box(q,-.4,.4,y,y+.2,z0+.2,z0+.9,'#23262c',4)}
  if(M.rack==='farois'){for(const x of[-.44,-.21,.02,.25])box(q,x,x+.19,yt+.03,yt+.2,t1-.14,t1-.05,WHT,2);box(q,-.5,.5,yt-.02,yt+.03,t1-.2,t1-.06,DRK,4)}
@@ -155,7 +178,7 @@ const pick=(L,k)=>L.find(e=>e.id===store.get(k))||L[0],meshes={};
 let M=pick(CARS,'carro'),E=pick(TEAMS,'equipe'),car,wheel;
 function setCar(m,e){M=m;E=e;store.set('carro',M.id);store.set('equipe',E.id);const p=paint(M,E);car=meshes[M.id+E.id]??=carMesh(M,p);const W=M.wr||.335;wheel=meshes[p.rim+W]??=wheelMesh(p.rim,W);
  /* câmera do cockpit logo à frente do para-brisa */
- const u=M.lift||0,[a,b]=M.P.slice(-2),y=corte(M.S,b[0])[3];const h=Math.min(1.18,a[1]-.04);M.eh=h+u;M.eye=mix(b[0],a[0],(h-y)/(a[1]-y))+.2}
+ const u=M.lift||0,[a,b]=M.P.slice(-2),y=corte(M.S,b[0])[3];const h=M.olho||Math.min(1.18,a[1]-.04);M.eh=h+u;M.eye=mix(b[0],a[0],(h-y)/(a[1]-y))+.2}
 setCar(M,E);
 /* recorde e fantasma por carro; o Lince mantém a chave antiga */
 const recKey=st=>'melhor.'+st.id+(M===CARS[0]?'':'.'+M.id);
