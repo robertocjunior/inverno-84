@@ -13,7 +13,7 @@ const MAPA=(()=>{const a=[['r',700],['r',190],['c',1,4,.9],['r',210],['c',-1,2,1
  const fim=t=>PRE+pistaAula(1,0,t).len,m=pistaAula(1,1984,[...a,...b,...c]);m.marca.ini=fim(a);m.marca.fim=fim([...a,...b]);m.portoes=[fim(a.slice(0,1)),m.marca.ini,m.marca.fim];return m})();
 const PA=[pistaAula(0,1984,[['r',1600]]),
  MAPA,
- pistaAula(2,1986,[['r',240],['c',-1,5,.6],['s',290],['l',140],['c',1,3,1.1],['r',100],['c',-1,4,.9],['r',120],['c',1,6,.6],['r',110]])];
+ pistaAula(2,1986,[['r',240],['c',-1,5,.6],['s',290],['l',140],['r',110],['c',1,3,1.1],['r',100],['c',-1,4,.9],['r',120],['c',1,6,.6],['r',110]])];
 /* ate: o que a pessoa precisa fazer; pos: até onde precisa chegar; trava: ouve com o carro parado */
 const AULAS=[
  {nome:'Comandos',txt:'Acelerar, virar, frear, freio de mão e voltar à pista',passos:[
