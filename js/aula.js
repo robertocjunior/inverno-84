@@ -9,38 +9,38 @@ const TRACO=[['m'],['r',700],
  ['m'],['r',170],['c',-1,3,1.2],['r',140],['c',1,5,.9],['r',160],['c',-1,4,1.25],['r',170],['c',1,1,1.4],['r',150],['c',-1,6,.65],['r',170],
  ['m'],['s',340],['r',60],['l',300],['r',330]];
 const ESCOLA=(()=>{let s=PRE+10;const m=[],c=[],o={};for(const t of TRACO){const L=t[0]==='c'?Math.max(t[3]*RAIO[t[2]],16):t[1]||0;if(t[0]==='m')m.push(s);if(t[0]==='c')c.push([s,s+L]);if(t[0]==='s')o.salto=s+L*.45;if(t[0]==='l')o.lama=s+L*.5;s+=L}
- return{...STAGES.find(e=>e.id==='cacau'),id:'escola',name:'Fazenda Escola',sub:'Tutorial',txt:'',seed:1984,len:s-PRE,rel:.35,poca:0,atoleiro:0,traco:TRACO,lamaEm:[o.lama],portoes:m.slice(1),marcas:{m:[...m,s],c,...o}}})();
+ return{...STAGES.find(e=>e.id==='cacau'),id:'escola',name:'Tutorial',sub:'',txt:'',seed:1984,len:s-PRE,rel:.35,poca:0,atoleiro:0,traco:TRACO,lamaEm:[o.lama],portoes:m.slice(1),marcas:{m:[...m,s],c,...o}}})();
 const MK=ESCOLA.marcas,CV=MK.c;
 /* trava: ouve parado; ate: condição para avançar; volta: [limite, para onde voltar, aviso] se passar sem fazer */
 const AULAS=[
  {nome:'Comandos',txt:'Acelerar, virar, frear, ré e voltar à pista',passos:[
-  {id:'c1',txt:'Bem-vindo à escola! Seta para cima ou W acelera. Anda, que o relógio não espera!',teclas:'↑ ou W',pad:'RT',ate:()=>C.vf>13},
-  {id:'c2',txt:'Bom! Agora vira para um lado e para o outro. Setas, ou A e D.',teclas:'← → ou A D',pad:'Direcional esquerdo',ate:a=>a.esq>.25&&a.dir>.25},
-  {id:'c3',txt:'Agora freia! Seta para baixo ou S, até parar.',teclas:'↓ ou S',pad:'LT',ate:a=>Math.abs(C.vf)<1.2&&a.freou},
-  {id:'c4',txt:'Continua segurando, que ele anda de ré.',teclas:'↓ ou S',pad:'LT',ate:()=>C.vf<-2.5},
-  {id:'c5',txt:'Saiu da estrada ou ficou preso? Aperta R, que eu te levo de volta. Experimenta!',teclas:'R',pad:'Y',ate:a=>a.voltou},
-  {id:'c6',txt:'A tecla C troca a câmera. Escolhe a que você enxerga melhor.',teclas:'C',ate:a=>camM!==a.cam||a.pad&&a.lido}],
-  fim:{id:'c7',txt:'Aprendeu a mexer no carro. Já é alguma coisa!'}},
+  {id:'c1',txt:'Vamos começar pelo básico. Acelere e siga pela estrada.',teclas:'↑ ou W',pad:'RT',ate:()=>C.vf>13},
+  {id:'c2',txt:'Agora vire para um lado e depois para o outro.',teclas:'← → ou A D',pad:'Direcional esquerdo',ate:a=>a.esq>.25&&a.dir>.25},
+  {id:'c3',txt:'Freie até parar.',teclas:'↓ ou S',pad:'LT',ate:a=>Math.abs(C.vf)<1.2&&a.freou},
+  {id:'c4',txt:'Continue segurando o freio, e o carro anda de ré.',teclas:'↓ ou S',pad:'LT',ate:()=>C.vf<-2.5},
+  {id:'c5',txt:'Se sair da estrada ou ficar preso, você pode voltar para a pista. Experimente.',teclas:'R',pad:'Y',ate:a=>a.voltou},
+  {id:'c6',txt:'Troque a câmera e escolha a que enxerga melhor.',teclas:'C',ate:a=>camM!==a.cam||a.pad&&a.lido}],
+  fim:{id:'c7',txt:'Esses são os comandos principais.'}},
  {nome:'Curvas',txt:'Frear antes, sair acelerando e usar o freio de mão',passos:[
-  {id:'v1',txt:'Curva é assim: freia na reta, vira, e só acelera na saída. Nessa ordem!',trava:true},
-  {id:'v2',txt:'Vem uma curva média para a esquerda. Alivia, vira e acelera!',teclas:'↓ depois ←',pad:'LT e direcional',ate:()=>C.s>CV[0][1]+15},
-  {id:'v3',txt:'A próxima é fechada, para a direita. Vira e dá um toque no freio de mão, na barra de espaço.',teclas:'→ + Espaço',pad:'Direcional + A',ate:a=>a.puxou&&C.s>CV[1][0]-15,volta:[CV[1][1]+12,CV[1][0]-130,'v3e']},
-  {id:'v4',txt:'Isso! Solta o freio de mão, aponta para onde quer ir e acelera.',teclas:'↑',pad:'RT',ate:()=>C.s>CV[1][1]+25&&C.vf>9},
-  {id:'v5',txt:'Agora sozinho. Esquerda, fechada!',teclas:'← + Espaço',pad:'Direcional + A',ate:()=>C.s>CV[2][1]+20}],
-  fim:{id:'v6',txt:'Até que você leva jeito. Mas não se anima!'}},
+  {id:'v1',txt:'Em uma curva, freie ainda na reta, vire, e só acelere na saída.',trava:true},
+  {id:'v2',txt:'À frente há uma curva média para a esquerda. Reduza, vire e acelere.',teclas:'↓ depois ←',pad:'LT e direcional',ate:()=>C.s>CV[0][1]+15},
+  {id:'v3',txt:'A próxima é fechada, para a direita. Vire e dê um toque no freio de mão.',teclas:'→ + Espaço',pad:'Direcional + A',ate:a=>a.puxou&&C.s>CV[1][0]-15,volta:[CV[1][1]+12,CV[1][0]-130,'v3e']},
+  {id:'v4',txt:'Solte o freio de mão, aponte para a saída e acelere.',teclas:'↑',pad:'RT',ate:()=>C.s>CV[1][1]+25&&C.vf>9},
+  {id:'v5',txt:'Agora repita sozinho. Curva fechada para a esquerda.',teclas:'← + Espaço',pad:'Direcional + A',ate:()=>C.s>CV[2][1]+20}],
+  fim:{id:'v6',txt:'Com isso, você já consegue fazer qualquer curva.'}},
  {nome:'Copiloto',txt:'O que querem dizer o lado, o número e longa',notas:true,passos:[
-  {id:'n1',txt:'Eu leio a estrada antes de você. Primeiro o lado, depois o número.',trava:true},
-  {id:'n2',txt:'Quanto menor o número, mais fechada a curva. Um é quase parando. Seis é pé embaixo!',trava:true,escala:true},
-  {id:'n3',txt:'Longa quer dizer que a curva demora a acabar. Não acelera cedo!',trava:true},
-  {id:'n4',txt:'O aviso também aparece no alto da tela. Agora vai, e confia em mim!',some:true,ate:()=>C.s>MK.m[3]-25}],
-  fim:{id:'n5',txt:'Viu só? Escutou, chegou inteiro!'}},
+  {id:'n1',txt:'O copiloto descreve a estrada antes de você chegar. Primeiro o lado, depois o número.',trava:true},
+  {id:'n2',txt:'Quanto menor o número, mais fechada a curva. Um é quase parando. Seis é quase reta.',trava:true,escala:true},
+  {id:'n3',txt:'Longa significa que a curva demora a terminar. Espere para acelerar.',trava:true},
+  {id:'n4',txt:'O aviso também aparece no alto da tela. Siga as notas até o fim do trecho.',some:true,ate:()=>C.s>MK.m[3]-25}],
+  fim:{id:'n5',txt:'É assim que o copiloto ajuda você na corrida.'}},
  {nome:'Estrada',txt:'Salto, atoleiro, relógio e chegada',notas:true,passos:[
-  {id:'e1',txt:'Estrada tem surpresa. No salto, endireita o carro antes e não freia no ar!',trava:true},
-  {id:'e2',txt:'Vai, pé embaixo! O salto é logo ali.',teclas:'↑',pad:'RT',ate:()=>C.s>MK.salto+22&&C.air<.16},
-  {id:'e3',txt:'Agora um atoleiro. Entra embalado e não tira o pé!',teclas:'↑',pad:'RT',ate:()=>C.s>MK.lama+26},
-  {id:'e4',txt:'Na corrida vale o relógio: três parciais e a chegada. Fora da pista você perde tempo. Acelera até o portão!',ate:()=>C.s>T.fin}],
-  fim:{id:'e5',txt:'Terminou! Agora já dá para sentar do seu lado sem rezar. Bom trabalho!'}}];
-const AVISOS={v3e:'Faltou o freio de mão. De novo, e com vontade!'};
+  {id:'e1',txt:'Antes de um salto, deixe o carro reto e não freie no ar.',trava:true},
+  {id:'e2',txt:'Acelere. O salto está logo à frente.',teclas:'↑',pad:'RT',ate:()=>C.s>MK.salto+22&&C.air<.16},
+  {id:'e3',txt:'Agora vem um atoleiro. Entre com velocidade e continue acelerando.',teclas:'↑',pad:'RT',ate:()=>C.s>MK.lama+26},
+  {id:'e4',txt:'A corrida tem três parciais e a chegada. Fora da pista, o carro perde tempo. Siga até o portão.',ate:()=>C.s>T.fin}],
+  fim:{id:'e5',txt:'Tutorial concluído. Você está pronto para correr.'}}];
+const AVISOS={v3e:'O freio de mão não foi usado. Vamos repetir a curva.'};
 let aula=null;
 const feitas=()=>store.get('aulas')||[],arqAula=id=>falas['aula'+id]??=Object.assign(new Audio(`vozes/tutorial/${id}.mp3`),{preload:'auto'});
 function iniciaAula(i){const antes=aula?.antes||[M,E],L=AULAS[i];duelo=alvo=best=null;gar=false;audio();cala();

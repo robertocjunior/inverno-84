@@ -16,7 +16,7 @@ function varia(k){const t=variacoes(k);let n=1+(Math.random()*t|0);if(n===usadas
 function cala(){filaVoz=[];if(falando){falando.onended=falando.onerror=null;falando.pause();falando=null}}
 /* uma nota nova espera a anterior terminar, mas corta uma reação; notas em sequência usam a variação 1, a mais curta */
 let filaVoz=[],reagindo=false;
-function diz(ks){if(!voice||!sound)return;if(reagindo)cala();reagindo=false;const seq=ks.length>1||falando;filaVoz.push(...ks.map(k=>[k,seq?1:varia(k)]));if(!falando)proxima()}
+function diz(ks){if(!voice||!sound)return;if(reagindo)cala();reagindo=false;const seq=ks.length>1||falando;filaVoz.push(...ks.map(k=>[k,seq||aula?1:varia(k)]));if(!falando)proxima()}
 function proxima(){const f=filaVoz.shift();falando=null;if(!f){reagindo=false;return}if(!daVez)chamaCopiloto();const e=falando=arqVoz(daVez,...f);e.currentTime=0;e.onended=e.onerror=proxima;e.play().catch(()=>{if(falando===e)proxima()})}
 
 /* ---------- Reações ----------
