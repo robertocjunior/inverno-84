@@ -7,7 +7,7 @@ const km=s=>(s.len/1000).toFixed(1).replace('.',',')+' km';
 const melhor=s=>CARS.reduce((a,c)=>{const b=store.get(recKey(s,c));return b&&(!a||b.t<a.t)?{t:b.t,c}:a},null);
 function show(m){mode=m;document.body.classList.toggle('run',m==='run'||m==='count');for(const k of['titulo','opcoes','recordes'])$(k).hidden=m!=='menu'||tela!==k;$('sel').hidden=m!=='menu'||passo()<0;$('pause').hidden=m!=='pause';$('fim').hidden=m!=='end';$('hud').hidden=!(m==='run'||m==='count')}
 function passeio(){clearFx();place(PRE+20+Math.random()*T.st.len*.6);C.vx=Math.sin(C.a)*22;C.vz=Math.cos(C.a)*22;snapCam()}
-function abre(t){const era=gar;tela=t;gar=t==='carro'||t==='pintura';try{speechSynthesis.cancel()}catch{}clearTimeout(troca);load(cur);
+function abre(t){const era=gar;tela=t;gar=t==='carro'||t==='pintura';cala();clearTimeout(troca);load(cur);
  if(gar){if(!era||mode!=='menu'){clearFx();place(PRE+24);cam.g=0}}else if(era||mode!=='menu'||T.st!==abre.st)passeio();abre.st=T.st;
  if(t==='mapa')aba.mapa=STAGES[cur].grupo;if(t==='carro')aba.carro=CLASSES.find(c=>c[1].includes(M))[0];
  show('menu');if(passo()>=0)desenha();if(t==='recordes')recordes();if(t==='opcoes')opcoes();foco()}
@@ -32,8 +32,8 @@ function infoCarro(){const b=store.get(recKey(STAGES[cur]));
 function escolhe(i){const t=TELAS[tela],e=t.itens()[i];if(!e)return;t.usa(e);for(const b of $('lista').children)b.setAttribute('aria-pressed',+b.dataset.i===i);const b=$('lista').children[i];b.focus();b.scrollIntoView({block:'nearest'});tela==='mapa'?infoMapa():infoCarro()}
 function mudaAba(n){const t=TELAS[tela];if(!t.abas)return;aba[tela]=n;const a=t.atual(),L=t.itens();if(!L.includes(a))t.usa(L[0]);desenha();foco()}
 function recordes(){$('tabela').innerHTML=GRUPOS.map(g=>`<tbody><tr><th colspan="3">${g}</th></tr>${STAGES.filter(s=>s.grupo===g).map(s=>{const b=melhor(s);return`<tr><td>${s.name}</td><td>${b?fmt(b.t):'<span>Sem tempo</span>'}</td><td>${b?b.c.name:''}</td></tr>`}).join('')}</tbody>`).join('')}
-function opcoes(){for(const[k,v]of[['snd',sound],['mus',musica],['voz',voice]]){$(k).setAttribute('aria-checked',v);$(k).lastChild.textContent=v?'Ligado':'Desligado'}}
-function setSound(v){sound=v;store.set('som',v);if(AC)au.m.gain.value=v?.7:0;if(!v)try{speechSynthesis.cancel()}catch{}opcoes()}
+function opcoes(){$('voz').lastChild.textContent=nomeCopiloto();for(const[k,v]of[['snd',sound],['mus',musica]]){$(k).setAttribute('aria-checked',v);$(k).lastChild.textContent=v?'Ligado':'Desligado'}}
+function setSound(v){sound=v;store.set('som',v);if(AC)au.m.gain.value=v?.7:0;if(!v)cala();opcoes()}
 
 /* setas, Enter e Esc; o controle usa os mesmos comandos */
 function comando(c){const s=[...document.querySelectorAll('.screen')].find(e=>!e.hidden);if(!s)return false;
@@ -58,7 +58,7 @@ $('passos').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled&&b.
 $('abas').onclick=e=>{const b=e.target.closest('button');if(b)mudaAba(b.dataset.aba)};
 /* primeiro clique mostra, clicar de novo no escolhido avança */
 $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();b.getAttribute('aria-pressed')==='true'?avanca():escolhe(+b.dataset.i)};
-$('snd').onclick=()=>{setSound(!sound);audio()};$('mus').onclick=()=>{musica=!musica;store.set('musica',musica);audio();opcoes()};$('voz').onclick=()=>{voice=!voice;store.set('voz',voice);opcoes()};
+$('snd').onclick=()=>{setSound(!sound);audio()};$('mus').onclick=()=>{musica=!musica;store.set('musica',musica);audio();opcoes()};$('voz').onclick=()=>{audio();trocaCopiloto();opcoes()};
 $('cont').onclick=togglePause;$('pz').onclick=togglePause;
 for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{const a=b.dataset.a;if(a==='re')start();else if(a==='next'){const L=STAGES.filter(s=>s.grupo===STAGES[cur].grupo);cur=STAGES.indexOf(L[(L.indexOf(STAGES[cur])+1)%L.length]);start()}else abre(a)};
 abre('titulo');requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});

@@ -23,5 +23,5 @@ function trilha(dt){if(!AC||semTrilha)return;const corre=mode!=='menu',l=corre?T
  if(!liga){if(som&&!som.paused)som.pause();return}
  if(!som||l!==lugar){toca(l);return}
  if(som.paused&&!som.ended)som.play().catch(()=>{});
- const v=mode==='pause'?VOL.pausa:corre?VOL.corrida:VOL.menu;som.volume=clamp(som.volume+clamp(v-som.volume,-dt*.5,dt*.5),0,1)}
+ const v=mode==='pause'?VOL.pausa:(corre?VOL.corrida:VOL.menu)*(falando?.45:1);som.volume=clamp(som.volume+clamp(v-som.volume,-dt*.5,dt*.5),0,1)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&som)som.pause()});

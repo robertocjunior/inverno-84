@@ -28,4 +28,3 @@ function music(){if(!AC||AC.state!=='running')return;if(au.nt<AC.currentTime)au.
   if(i%2===0)n(c[0]-(i%8===6?0:12)+12,'triangle',b*1.7,.5,au.mf);
   if([0,3,6,8,11,14].includes(i%16))n(c[1+(i*5+(i>>4))%3]+12,'triangle',b*2,.22,au.dl);
   au.nt+=b;au.st++}}
-function say(t){if(!voice||!sound)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.35;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}

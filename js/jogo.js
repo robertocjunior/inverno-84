@@ -48,14 +48,13 @@ const dl=d=>`<small class="${d<0?'good':'bad'}">${d<0?'−':'+'}${Math.abs(d).to
 function msg(h,t=1.6){$('msg').innerHTML=h;$('msg').classList.add('on');msgT=t}
 function load(i){cur=i;store.set('trecho',STAGES[i].id);if(T?.st!==STAGES[i])build(STAGES[i])}
 function start(){gar=false;audio();load(cur);clearFx();place(PRE);C.sujo=0;best=RECORDES?store.get(recKey(T.st)):null;time=0;cd=3.6;cpi=0;splits=[];rec=[];gi=0;ni=0;lastC=9;
- $('best').textContent=best?'Melhor '+fmt(best.t):T.st.name;$('prog').innerHTML=T.cps.map(c=>`<i class="cp" style="left:${(c-PRE)/T.st.len*100}%"></i>`).join('')+(best?.g?'<i class="gh" id="pg"></i>':'')+'<i id="pc"></i>';$('msg').classList.remove('on');for(const q of T.notes)q.said=0;noteK='';show('count');snapCam();document.activeElement?.blur()}
+ $('best').textContent=best?'Melhor '+fmt(best.t):T.st.name;$('prog').innerHTML=T.cps.map(c=>`<i class="cp" style="left:${(c-PRE)/T.st.len*100}%"></i>`).join('')+(best?.g?'<i class="gh" id="pg"></i>':'')+'<i id="pc"></i>';$('msg').classList.remove('on');for(const q of T.notes)q.said=0;cala();chamaCopiloto(T.notes);noteK='';show('count');snapCam();document.activeElement?.blur()}
 function togglePause(){if(mode==='pause'){audio();show(ret)}else if(mode==='run'||mode==='count'){ret=mode;show('pause');$('cont').focus()}}
 function finish(){const t=time,old=best?.t;splits.push(t);const nw=!old||t<old;if(RECORDES&&nw)store.set(recKey(T.st),{t,sp:splits,g:rec});
  $('ft').textContent=fmt(t);$('fd').textContent=!RECORDES?`${T.st.name}, ${M.name}`:nw?(old?`Novo recorde: ${(old-t).toFixed(2).replace('.',',')} s mais rápido.`:'Primeiro tempo registrado. Agora corra contra o seu fantasma.'):`Faltou ${(t-old).toFixed(2).replace('.',',')} s para o seu recorde.`;
  $('split').innerHTML=splits.map((s,i)=>{const d=best?.sp?.[i]!=null?s-best.sp[i]:null;return`<tr><td>${i<3?'Parcial '+(i+1):'Chegada'}</td><td>${fmt(s)}</td><td class="${d<0?'good':'bad'}">${d==null?'':(d<0?'−':'+')+Math.abs(d).toFixed(2)}</td></tr>`}).join('');
  blip(880,.5);blip(1318,.7);show('end')}
 let lastC=9,noteK='';
-const WD=['','um','dois','três','quatro','cinco','seis'];
 const nCol=g=>g<3?'#ff6a59':g<5?'#ffd27a':'#a9e8cf';
 function noteH(q){if(q.lama)return`<div><svg viewBox="0 0 40 40" fill="none" stroke="#e0a873" stroke-width="4"><path d="M3 16q5.500-7 11 0t11 0 11 0M3 26q5.500-7 11 0t11 0 11 0"/></svg><b>Atoleiro</b></div>`;if(q.jump)return`<div><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4"><path d="M3 33h9l9-13 4 13h12"/><path d="M20 13l12-5m-7-3 7 3-3 7"/></svg><b>Salto</b></div>`;
  const e={1:[4,30],2:[2,20],3:[4,13],4:[9,9],5:[13,6],6:[16,4]}[q.g],x=20+(20-e[0]);const tx=clamp(x,6,35),ty=e[1],an=Math.atan2(ty-16,tx-20)*(q.g===1?1:1),p=(o)=>`${tx-Math.cos(an+o)*9} ${ty-Math.sin(an+o)*9}`;
@@ -63,7 +62,7 @@ function noteH(q){if(q.lama)return`<div><svg viewBox="0 0 40 40" fill="none" str
 function hud(dt){$('tm').textContent=fmt(time);$('kmh').textContent=Math.round(Math.abs(C.vf)*3.6);$('gear').textContent=C.vf<-.5?'R':C.gear;$('rpm').firstChild.style.cssText=`transform:scaleX(${C.rpm});background:${C.rpm>.9?'var(--hot)':'var(--ice)'}`;
  $('pc').style.left=clamp((C.s-PRE)/T.st.len*100,0,100)+'%';
  const N=T.notes;while(ni<N.length&&N[ni].s<C.s-4)ni++;const l=N.slice(ni,ni+2).filter(q=>q.s-C.s<260),k=l.map(q=>q.s).join();if(k!==noteK){noteK=k;$('note').innerHTML=l.map(noteH).join('')}
- const q=N[ni];if(q&&!q.said&&mode==='run'&&q.s-C.s<Math.max(60,C.vf*2.8)){q.said=1;const x=N[ni+1];const w=q=>q.jump?'salto':q.lama?'atoleiro':`${q.dir>0?'esquerda':'direita'} ${WD[q.g]}${q.long?' longa':''}`;let t=w(q);if(x&&x.s-q.s<65){t+=', '+w(x);x.said=1}say(t)}
+ const q=N[ni];if(q&&!q.said&&mode==='run'&&q.s-C.s<Math.max(60,C.vf*2.8)){q.said=1;const x=N[ni+1];const ks=[nota(q)];if(x&&x.s-q.s<65){ks.push(nota(x));x.said=1}diz(ks)}
  if(msgT>0&&(msgT-=dt)<=0)$('msg').classList.remove('on')}
 
 /* ---------- Câmera e desenho ---------- */

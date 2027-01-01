@@ -77,6 +77,10 @@ Todas as faixas estão em domínio público (CC0) e vieram do OpenGameArt. O vol
 | Rhythm Garden | congusbongus | Brasil | https://opengameart.org/content/rhythm-garden |
 | Tropical Loop | wipics | Brasil | https://opengameart.org/content/tropical-loop |
 
+## Vozes do copiloto
+
+Faber, Cadu e Jeff foram geradas com o [Piper](https://huggingface.co/rhasspy/piper-voices), a partir de gravações em domínio público (CC0). Em **Opções**, escolha uma delas ou o sorteio a cada corrida.
+
 ## Arquivos
 
 | Arquivo | Conteúdo |
@@ -87,6 +91,7 @@ Todas as faixas estão em domínio público (CC0) e vieram do OpenGameArt. O vol
 | `js/sprites.js` | Árvores, casas e placas em pixel art |
 | `js/shaders.js` | Iluminação, céu, água e efeitos |
 | `js/efeitos.js` | Poeira, marcas de pneu e som |
+| `js/vozes.js` | Vozes do copiloto |
 | `js/musica.js` | Listas de músicas e passagem entre faixas |
 | `js/jogo.js` | Física, câmera e corrida |
 | `js/menu.js` | Menu, seleção e opções |
