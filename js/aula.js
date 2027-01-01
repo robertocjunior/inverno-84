@@ -16,13 +16,13 @@ const AULAS=[
  {nome:'Comandos',txt:'Acelerar, virar, frear, ré e voltar à pista',passos:[
   {id:'c1',txt:'Vamos começar pelo básico. Acelere e siga pela estrada.',teclas:'↑ ou W',pad:'RT',ate:()=>C.vf>13},
   {id:'c2',txt:'Agora vire para um lado e depois para o outro.',teclas:'← → ou A D',pad:'Direcional esquerdo',ate:a=>a.esq>.25&&a.dir>.25},
-  {id:'c3',txt:'Freie até parar.',teclas:'↓ ou S',pad:'LT',ate:a=>Math.abs(C.vf)<1.2&&a.freou},
+  {id:'c3',txt:'Use o freio até parar.',teclas:'↓ ou S',pad:'LT',ate:a=>Math.abs(C.vf)<1.2&&a.freou},
   {id:'c4',txt:'Continue segurando o freio, e o carro anda de ré.',teclas:'↓ ou S',pad:'LT',ate:()=>C.vf<-2.5},
   {id:'c5',txt:'Se sair da estrada ou ficar preso, você pode voltar para a pista. Experimente.',teclas:'R',pad:'Y',ate:a=>a.voltou},
   {id:'c6',txt:'Troque a câmera e escolha a que enxerga melhor.',teclas:'C',ate:a=>camM!==a.cam||a.pad&&a.lido}],
   fim:{id:'c7',txt:'Esses são os comandos principais.'}},
  {nome:'Curvas',txt:'Frear antes, sair acelerando e usar o freio de mão',passos:[
-  {id:'v1',txt:'Em uma curva, freie ainda na reta, vire, e só acelere na saída.',trava:true},
+  {id:'v1',txt:'Em uma curva, use o freio ainda na reta, vire, e só acelere na saída.',trava:true},
   {id:'v2',txt:'À frente há uma curva média para a esquerda. Reduza, vire e acelere.',teclas:'↓ depois ←',pad:'LT e direcional',ate:()=>C.s>CV[0][1]+15},
   {id:'v3',txt:'A próxima é fechada, para a direita. Vire e dê um toque no freio de mão.',teclas:'→ + Espaço',pad:'Direcional + A',ate:a=>a.puxou&&C.s>CV[1][0]-15,volta:[CV[1][1]+12,CV[1][0]-130,'v3e']},
   {id:'v4',txt:'Solte o freio de mão, aponte para a saída e acelere.',teclas:'↑',pad:'RT',ate:()=>C.s>CV[1][1]+25&&C.vf>9},
@@ -35,7 +35,7 @@ const AULAS=[
   {id:'n4',txt:'O aviso também aparece no alto da tela. Siga as notas até o fim do trecho.',some:true,ate:()=>C.s>MK.m[3]-25}],
   fim:{id:'n5',txt:'É assim que o copiloto ajuda você na corrida.'}},
  {nome:'Estrada',txt:'Salto, atoleiro, relógio e chegada',notas:true,passos:[
-  {id:'e1',txt:'Antes de um salto, deixe o carro reto e não freie no ar.',trava:true},
+  {id:'e1',txt:'Antes de um salto, deixe o carro reto e não use o freio no ar.',trava:true},
   {id:'e2',txt:'Acelere. O salto está logo à frente.',teclas:'↑',pad:'RT',ate:()=>C.s>MK.salto+22&&C.air<.16},
   {id:'e3',txt:'Agora vem um atoleiro. Entre com velocidade e continue acelerando.',teclas:'↑',pad:'RT',ate:()=>C.s>MK.lama+26},
   {id:'e4',txt:'A corrida tem três parciais e a chegada. Fora da pista, o carro perde tempo. Siga até o portão.',ate:()=>C.s>T.fin}],
