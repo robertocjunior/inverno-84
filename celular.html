@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inverno 84: rally no navegador</title>
+<meta name="description" content="Rally contra o relógio no navegador: barro em Linhares, lama na Transamazônica, areia em Regência e neve no norte.">
+<meta name="theme-color" content="#0c1420">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1420;color:#eef4f7;color-scheme:dark;font:500 19px/1.45 "Saira Condensed","Arial Narrow",sans-serif}
+h1,h2,p,figure,ul{margin:0}
+img{display:block;width:100%;height:auto}
+header img{height:62svh;object-fit:cover;object-position:50% 60%}
+main{max-width:640px;margin:auto;padding:26px 20px 48px;display:grid;gap:40px}
+h1{font-size:clamp(64px,21vw,120px);line-height:.86;font-weight:800;letter-spacing:-.02em}
+h2{font-size:32px;line-height:1.05;font-weight:800;margin-bottom:10px}
+.lead{font-size:22px;line-height:1.35;margin-top:14px}
+.pc{background:#ff4b38;color:#160403;padding:18px 20px 20px}
+.pc p{font-weight:500}
+button{font:inherit;font-weight:700;border:0;min-height:48px;padding:8px 20px;margin-top:14px;background:#160403;color:#fff;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #eef4f7;outline-offset:3px}
+figure{margin-inline:-20px}
+figcaption{padding:10px 20px 0;color:#b4c3cf}
+figcaption b{color:#eef4f7;font-size:22px;display:block;line-height:1.2}
+.pistas{display:grid;gap:26px}
+.d{color:#b4c3cf}
+a{color:#eef4f7}
+@media(min-width:640px){figure{margin-inline:0}figcaption{padding-inline:0}}
+</style>
+</head>
+<body>
+<header><img src="img/juparana.webp" width="1280" height="720" alt="Carro de rally azul derrapando em estrada de barro ao entardecer"></header>
+<main>
+<section><h1>Inverno 84</h1><p class="lead">Rally contra o relógio, direto no navegador. Entre de lado, saia acelerando e corra contra o seu próprio fantasma.</p></section>
+<section class="pc"><h2>Jogue no computador</h2><p>O jogo precisa de teclado ou controle. Mande o link para você mesmo e abra no PC.</p><button id="env">Enviar o link</button></section>
+<section class="pistas"><div><h2>Do barro à neve</h2><p>São 12 trechos: nove no Brasil e três no gelo. Cada piso tem a sua aderência.</p></div>
+<figure><img src="img/transamazonica.webp" width="1280" height="720" loading="lazy" alt="Jipe na lama da Transamazônica, debaixo de chuva"><figcaption><b>Transamazônica</b>Chuva, atoleiros e caminhão parado na beira da pista.</figcaption></figure>
+<figure><img src="img/colatina.webp" width="1280" height="720" loading="lazy" alt="Estrada de terra entre fileiras de café e pontões de granito"><figcaption><b>Cafezal de Colatina</b>Terra batida entre o café e os pontões de granito.</figcaption></figure>
+<figure><img src="img/regencia.webp" width="1280" height="720" loading="lazy" alt="Pista de areia com coqueiros ao lado do mar"><figcaption><b>Praia de Regência</b>Areia fofa na foz do Rio Doce. Errou, caiu no mar.</figcaption></figure>
+<p class="d">E mais: Cacau do Rio Doce, Lagoa Juparanã, Mata de Sooretama, Pedra Azul, Serra da Canastra, Sertão do Cariri, Vale Rubro, Linha do Norte e Passo Branco.</p></section>
+<section><h2>20 veículos</h2><p>De Lancia Stratos, Audi Quattro e Subaru Impreza a Troller T4, Toyota Bandeirante e Jeep Willys. Os jipes perdem nas retas e compensam nos atoleiros.</p></section>
+<p class="d">Grátis, sem instalar nada. Projeto de fã, sem vínculo com as marcas citadas. <a href="https://github.com/robertocjunior/inverno-84">Código no GitHub</a></p>
+</main>
+<script>
+const b=document.getElementById('env'),url=new URL('./',location.href).href;
+b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Inverno 84',url});else{await navigator.clipboard.writeText(url);b.textContent='Link copiado'}}catch(e){if(e.name!=='AbortError')b.textContent=url}};
+</script>
+</body>
+</html>
