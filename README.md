@@ -29,9 +29,9 @@ No menu, **Correr** leva à escolha do trecho, do veículo e da pintura, nessa o
 
 ![Escolha do veículo](docs/garagem.png)
 
-- **Carros:** Hatch 84, Bávaro Q4, Suábio 9 Duna, Leão 6 Rally, Turim Integral, Turim Cunha, Essex Escolta, Leão 5 Turbo, Gália Cinco Turbo, Plêiades Boxer, Trio Lâmina, Bretão Miúdo, Nagoya Celeste, Gália Flecha, Normando Berlineta, Essex R2, Nagoya Pioneiro e Jipe Recruta.
-- **Deserto e sertão:** Cearense 4x4, Trio Sertaneja, Nagoya Serrana, Essex Patrulha, Trio Pampa e Boreal X.
-- **Pinturas:** Original (própria de cada carro), Turim Listras, Bávaro Sport, Turim Tricolor, Plêiades Racing, Nagoya Clássica, Leão Sport, Gália Sport, Essex Motorsport, Lobo Motorsport, Seul Racing e Nagoya Racing.
+- **Carros:** Hatch 84, Quadra S1, Boxer 9 Raid, Savane 26, Theta 4WD, Cuneo V6, Convoy Mk2, Savane T16, Cinq Turbo, Impetus RS, Spear Evo, Pixie S, Celesta GT4, Xalia WR, Ventoux 10, GB 200, Bandit 4x4 e Wilson 51.
+- **Deserto e sertão:** Trekker T4, Trail 200, Hilltop, Warden V8, Pampero e Outlaw XR.
+- **Pinturas:** Original (própria de cada carro), Bellini Racing, Vier Sport, Tricolore Corse, Blue Star Rally, Castor Racing, Lion Sport, Rouge Sport, Cobalt Rally, Wolf Motorsport, Seoul WRT e Gazelle Racing.
 
 Os nomes de veículos e equipes são fictícios. Projeto de fã, sem vínculo com marcas, equipes ou competições reais.
 
