@@ -53,7 +53,7 @@ Os nomes de veículos e equipes são fictícios. Projeto de fã, sem vínculo co
 
 A câmera do capô é fixa.
 
-Controles de Xbox e compatíveis com XInput funcionam na corrida e nos menus. Ligue o controle e aperte um botão para o navegador reconhecer.
+Controles de Xbox, XInput e outros que o navegador reconheça no layout padrão, como os da GameSir, funcionam na corrida e nos menus. Ligue o controle e aperte um botão para o navegador reconhecer.
 
 | Controle | Na corrida | Nos menus |
 | --- | --- | --- |

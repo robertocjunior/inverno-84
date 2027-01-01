@@ -1,11 +1,12 @@
 'use strict';
 /* ---------- Controle ----------
-   Só Xbox e compatíveis com XInput, no layout padrão do navegador: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 View, 9 Menu, 12 a 15 direcional */
-const ehXbox=g=>!!g&&g.connected&&g.mapping==='standard'&&/x-?box|x-?input|045e/i.test(g.id);
+   Xbox, XInput e qualquer controle que o navegador entregue no layout padrão: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 View, 9 Menu, 12 a 15 direcional */
+/* o Chrome do Android põe controles que não conhece (GameSir e outros) na mesma ordem de botões, mas sem marcar 'standard' */
+const noAndroid=/Android/i.test(navigator.userAgent),serve=g=>g.mapping==='standard'||noAndroid&&g.buttons.length>=16&&g.axes.length>=4,ehPad=g=>!!g&&g.connected&&serve(g);
 let padI=-1,usaPad=false,vibra=store.get('vibra')!==false,pad0=-1,corrida0=-1,repete=0,vibraEm=0,avisouSom=false;
 const aperta=(g,n)=>g.buttons[n]?.value||+!!g.buttons[n]?.pressed,mexeu=g=>g.buttons.some((_,n)=>aperta(g,n)>.3)||g.axes.slice(0,4).some(v=>Math.abs(v)>.5);
 /* com mais de um ligado, vale o último usado */
-function controle(){const L=[...(navigator.getGamepads?.()||[])].filter(ehXbox);marcaPad(L.length>0);if(!L.length)return null;const n=L.find(g=>g.index!==padI&&mexeu(g)),a=L.find(g=>g.index===padI);if(n&&!(a&&mexeu(a)))padI=n.index;return L.find(g=>g.index===padI)||L[0]}
+function controle(){const L=[...(navigator.getGamepads?.()||[])].filter(ehPad);marcaPad(L.length>0);if(!L.length)return null;const n=L.find(g=>g.index!==padI&&mexeu(g)),a=L.find(g=>g.index===padI);if(n&&!(a&&mexeu(a)))padI=n.index;return L.find(g=>g.index===padI)||L[0]}
 function trocaEntrada(v){if(usaPad===v)return;usaPad=v;document.body.classList.toggle('pad',v)}
 /* zona morta reescalada e curva suave: movimento curto corrige, movimento inteiro esterça tudo */
 const eixo=(v,z=.14)=>Math.abs(v||0)<z?0:Math.sign(v)*((Math.min(Math.abs(v),1)-z)/(1-z))**1.4,gatilho=v=>v<.05?0:Math.min(1,(v-.05)/.9);
@@ -32,5 +33,5 @@ function treme(){const t=relogio();if(!vibra||t-vibraEm<90)return;if(!usaPad){if
  const f=clamp(C.hit*1.3+C.shake*.35,0,1),l=clamp(chao&&mode==='run'?(Math.abs(C.d)>5.8?sp*.014:0)+Math.max(0,Math.abs(C.vl)-3)*.035+(C.ag>.3?.4:0):0,0,.6);if(f<.06&&l<.06)return;vibraEm=t;
  Promise.resolve(a.playEffect('dual-rumble',{duration:130,strongMagnitude:f,weakMagnitude:Math.max(l,f*.6)})).catch(()=>{})}
 addEventListener('keydown',()=>trocaEntrada(false),true);addEventListener('pointerdown',()=>{if(!TOQUE)trocaEntrada(false)},true);
-addEventListener('gamepadconnected',e=>{const ok=ehXbox(e.gamepad);if(ok)trocaEntrada(true);if($('pop').hidden)pop(ok?'Controle conectado.':'Este controle ainda não é compatível. Use um de Xbox ou XInput.',[],ok?2500:6000)});
-addEventListener('gamepaddisconnected',e=>{if(!ehXbox({...{mapping:e.gamepad.mapping,id:e.gamepad.id},connected:true})||controle())return;const era=usaPad;trocaEntrada(false);if(era&&(mode==='run'||mode==='count')&&!vivo)togglePause();if($('pop').hidden)pop('Controle desconectado.',[],4000)});
+addEventListener('gamepadconnected',e=>{const ok=serve(e.gamepad);if(ok)trocaEntrada(true);if($('pop').hidden)pop(ok?'Controle conectado.':'Controle não reconhecido: '+e.gamepad.id.replace(/[<>&]/g,'').slice(0,60)+'. Se ele tiver modos, mude para Xbox ou XInput.',[],ok?2500:12000)});
+addEventListener('gamepaddisconnected',e=>{if(!serve(e.gamepad)||controle())return;const era=usaPad;trocaEntrada(false);if(era&&(mode==='run'||mode==='count')&&!vivo)togglePause();if($('pop').hidden)pop('Controle desconectado.',[],4000)});
