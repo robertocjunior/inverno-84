@@ -7,7 +7,7 @@ const km=s=>(s.len/1000).toFixed(1).replace('.',',')+' km';
 const melhor=s=>CARS.reduce((a,c)=>{const b=store.get(recKey(s,c));return b&&(!a||b.t<a.t)?{t:b.t,c}:a},null);
 function show(m){mode=m;document.body.classList.toggle('run',m==='run'||m==='count');for(const k of['titulo','opcoes','recordes','conta','duelos','novasenha','tutorial','creditos','convite'])$(k).hidden=m!=='menu'||tela!==k;$('sel').hidden=m!=='menu'||passo()<0;$('pause').hidden=m!=='pause';$('fim').hidden=m!=='end';$('hud').hidden=!(m==='run'||m==='count')}
 function passeio(){clearFx();place(PRE+20+Math.random()*T.st.len*.6);C.vx=Math.sin(C.a)*22;C.vz=Math.cos(C.a)*22;snapCam()}
-function abre(t){encerraAula();const era=gar;tela=t;if(t!=='carro'&&t!=='pintura')duelo=null;gar=t==='carro'||t==='pintura';cala();clearTimeout(troca);load(cur);
+function abre(t){encerraAula();dano=null;const era=gar;tela=t;if(t!=='carro'&&t!=='pintura')duelo=null;gar=t==='carro'||t==='pintura';cala();clearTimeout(troca);load(cur);
  if(gar){if(!era||mode!=='menu'){clearFx();place(PRE+24);cam.g=0}}else if(era||mode!=='menu'||T.st!==abre.st)passeio();abre.st=T.st;
  if(t==='mapa')aba.mapa=STAGES[cur].grupo;if(t==='carro')aba.carro=CLASSES.find(c=>c[1].includes(M))[0];
  show('menu');if(passo()>=0)desenha();if(t==='recordes')recordes();if(t==='opcoes')opcoes();if(t==='conta'||t==='titulo')telaConta();if(t==='opcoes')$('btroca').hidden=!conta;if(t==='duelos')telaDuelos(true);if(t==='tutorial')telaTutorial();$('trocada').hidden=$('motivo').hidden=true;if(t!=='conta')depois=null;$('rmapa').hidden=!conta||t!=='mapa';foco()}

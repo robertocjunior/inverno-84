@@ -23,6 +23,8 @@ Para ter a sua própria versão, com login e ranking, veja [como montar do zero]
 
 Cascalho, pedra, asfalto, gelo, neve, sal, areia, barro e lama têm aderência e arrasto diferentes. Poças e atoleiros freiam o carro, e os jipes sofrem menos com isso. São 33 trechos com nomes de lugares reais. O cenário é inspirado em cada lugar; o traçado é inventado.
 
+Cercas, muros, guard rails, troncos e pedras seguram o carro; arbustos, capim e balizas, não. O público fica atrás de grades que o carro não atravessa. As batidas amassam a lataria só na aparência, e cada corrida começa com o carro inteiro.
+
 ## Carros e equipes
 
 No menu, **Correr** leva à escolha do trecho, do veículo e da pintura, nessa ordem. Cada carro tem carroceria, física e som de motor próprios.
@@ -112,6 +114,7 @@ No ranking de um trecho, **Desafiar** põe o melhor tempo do adversário na pist
 | `js/sprites.js` | Árvores, casas e placas em pixel art |
 | `js/shaders.js` | Iluminação, céu, água e efeitos |
 | `js/creditos.js` | Créditos das músicas |
+| `js/dano.js` | Lataria amassada, só aparência |
 | `js/efeitos.js` | Poeira, marcas de pneu e som |
 | `js/vozes.js` | Vozes do copiloto |
 | `js/musica.js` | Listas de músicas e passagem entre faixas |

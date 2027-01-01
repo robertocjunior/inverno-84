@@ -32,11 +32,26 @@ function phys(dt,i){
  if(C.y<=g){if(C.vy<gv-4.5){const f=clamp((gv-C.vy)/14,0,1);C.ps-=f*2.5;C.shake=Math.max(C.shake,f*.7);thud(f*.8);for(let q=0;q<22*f;q++)spray(C.x+(Math.random()-.5)*2,g+.1,C.z+(Math.random()-.5)*3,C.vx*.5+(Math.random()-.5)*6,1+Math.random()*3,C.vz*.5+(Math.random()-.5)*6,.5,.9)}C.y=g;C.vy=Math.max(C.vy,gv)}
  C.air=C.y-g;
  T.nr(C.x,C.z,near);C.s=near.s;C.d=near.d;
- /* troncos, placas e casas */
- const S=T.spr;let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].z<C.z-5.5?a=m+1:b=m}
- for(;a<S.length&&S[a].z<C.z+5.5;a++){const e=S[a];if(!e.rad)continue;const dx=C.x-e.x,dz=C.z-e.z,R=e.rad+(M.raio||.95),d=Math.hypot(dx,dz);if(d>=R||d<.001||C.air>3)continue;
-  const ux=dx/d,uz=dz/d,vn=C.vx*ux+C.vz*uz;C.x=e.x+ux*R;C.z=e.z+uz*R;if(vn<0){C.vx-=ux*vn*1.35;C.vz-=uz*vn*1.35;C.vx*=.72;C.vz*=.72;const f=clamp(-vn/18,0,1);C.w+=(ux*c2-uz*s2)*f*1.5;if(f>.12){C.shake=Math.max(C.shake,f*1.3);C.hit=f;thud(f*1.4);for(let q=0;q<30*f;q++)spray(C.x-ux,C.y+Math.random()*2.5,C.z-uz,(Math.random()-.5)*7,Math.random()*3,(Math.random()-.5)*7,.55,1.2)}}}
+ colide(s2,c2);
  C.th=i.th;C.br=i.br||i.hb;C.spin+=(i.hb?0:C.vf+(i.th&&v<14?8:0))*dt/.335}
+/* o carro são três círculos: frente, meio e traseira */
+const PARTES=[1.15,-1.15,0];
+function colide(s2,c2){
+ /* barreiras, medidas ao longo da pista */
+ const rel=C.a-near.a,cr=Math.cos(rel),sr=Math.sin(rel),sh=Math.sin(near.a),ch=Math.cos(near.a),R=.95;
+ if(Math.abs(C.d)>4)for(const o of PARTES){const s=C.s+o*cr,d=C.d-o*sr,L=T.BR[d>0?1:0],ad=Math.abs(d),i0=Math.round(s/DS);let pen=0,ns=0,nd=0;
+  for(let i=i0-1;i<=i0+1;i++){const b=L[i];if(!b||b[1]===b[0]&&C.air>1.2)continue;const ds=s-clamp(s,i*DS-1,i*DS+1),dd=ad-clamp(ad,b[0],b[1]),m=Math.hypot(ds,dd);if(m>=R)continue;
+   /* já dentro da faixa: volta para o lado da pista */
+   if(m<.001){pen=ad-b[0]+R;ns=0;nd=-1;break}if(R-m>pen){pen=R-m;ns=ds/m;nd=dd/m}}
+  if(pen){nd*=Math.sign(d);bate(ns*sh-nd*ch,ns*ch+nd*sh,pen,o,true,s2,c2);break}}
+ /* troncos, pedras, placas, bichos e casas */
+ if(C.air>3)return;const S=T.spr;let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].z<C.z-14?a=m+1:b=m}
+ for(;a<S.length&&S[a].z<C.z+14;a++){const e=S[a];if(!e.rad||Math.abs(e.x-C.x)>e.rad+2.2||Math.abs(e.z-C.z)>e.rad+2.2)continue;
+  for(const o of PARTES){const dx=C.x+s2*o-e.x,dz=C.z+c2*o-e.z,Q=e.rad+R,d=Math.hypot(dx,dz);if(d<Q&&d>.001){bate(dx/d,dz/d,Q-d,o,false,s2,c2);break}}}}
+/* u: direção do empurrão. Barreira deixa o carro raspar; tronco e pedra seguram mais */
+function bate(ux,uz,pen,o,largo,s2,c2){C.x+=ux*pen;C.z+=uz*pen;const vn=C.vx*ux+C.vz*uz;if(vn>=0)return;const f=clamp(-vn/18,0,1),q=largo?1.2:1.35,k=largo?1-Math.min(.28,Math.max(0,-vn-1)*.03):.72;
+ C.vx=(C.vx-ux*vn*q)*k;C.vz=(C.vz-uz*vn*q)*k;C.w+=(ux*c2-uz*s2)*(f*(o>0?1.6:o<0?-1.6:.3)+(largo&&o>0?.07:0));if(f<=.07)return;amassa(ux,uz,o,f,largo);if(f<=.12)return;
+ C.shake=Math.max(C.shake,f*1.3);C.hit=f;thud(f*1.4);for(let n=0;n<30*f;n++)spray(C.x+s2*o-ux,C.y+Math.random()*1.5,C.z+c2*o-uz,(Math.random()-.5)*7,Math.random()*3,(Math.random()-.5)*7,.55,1.2)}
 function robot(){const v=Math.max(C.vf,0),ls=C.s+7+v*.62,[x,z]=T.side(ls,0);let e=Math.atan2(x-C.x,z-C.z)-C.a;e=Math.atan2(Math.sin(e),Math.cos(e));
  let mv=M.vm;for(let d=0;d<v*2.6+10;d+=4){const k=Math.abs(T.K[clamp((C.s+d)/DS|0,0,T.n-1)]);if(k>.003)mv=Math.min(mv,Math.sqrt(12*Math.min(T.st.gr,1.2)/k+2*9*Math.max(0,d-6)))}
  return{st:clamp(-e*2.7,-1,1),th:v<mv-1?1:0,br:v>mv+2?1:0,hb:0}}
@@ -47,7 +62,7 @@ const fmt=t=>{const c=Math.round(t*100);return`${c/6000|0}:${String((c/100|0)%60
 const dl=d=>`<small class="${d<0?'good':'bad'}">${d<0?'−':'+'}${Math.abs(d).toFixed(2)} s</small>`;
 function msg(h,t=1.6){$('msg').innerHTML=h;$('msg').classList.add('on');msgT=t}
 function load(i){cur=i;store.set('trecho',STAGES[i].id);if(T?.st!==STAGES[i])build(STAGES[i])}
-function start(){if(!livre(STAGES[cur])||!livre(M)){tela=livre(STAGES[cur])?'carro':'mapa';return pedeConta()}encerraAula();gar=false;audio();load(cur);clearFx();place(PRE);C.sujo=0;best=RECORDES?store.get(recKey(T.st)):null;if(best?.g)best.g=lerTrajeto(best.g);if(duelo&&!preparaDuelo())duelo=null;alvo=duelo||best;time=0;cd=3.6;cpi=0;splits=[];rec=[];gi=0;ni=0;lastC=9;
+function start(){if(!livre(STAGES[cur])||!livre(M)){tela=livre(STAGES[cur])?'carro':'mapa';return pedeConta()}encerraAula();gar=false;audio();load(cur);clearFx();place(PRE);C.sujo=0;consertaCarro();best=RECORDES?store.get(recKey(T.st)):null;if(best?.g)best.g=lerTrajeto(best.g);if(duelo&&!preparaDuelo())duelo=null;alvo=duelo||best;time=0;cd=3.6;cpi=0;splits=[];rec=[];gi=0;ni=0;lastC=9;
  $('nome').hidden=true;$('best').textContent=duelo?'Duelo contra '+duelo.nome:best?'Melhor '+fmt(best.t):T.st.name;$('prog').innerHTML=T.cps.map(c=>`<i class="cp" style="left:${(c-PRE)/T.st.len*100}%"></i>`).join('')+(alvo?.g?'<i class="gh" id="pg"></i>':'')+'<i id="pc"></i>';$('msg').classList.remove('on');for(const q of T.notes)q.said=0;cala();chamaCopiloto(T.notes);noteK='';show('count');snapCam();document.activeElement?.blur()}
 function togglePause(){if(mode==='pause'){audio();show(ret)}else if(mode==='run'||mode==='count'){ret=mode;show('pause');$('cont').focus()}}
 function finish(){const t=time,old=best?.t;splits.push(t);const nw=!old||t<old;if(RECORDES&&nw){const r={t,sp:splits,e:E.id};store.set(recKey(T.st),{...r,g:gravaTrajeto(rec)})||store.set(recKey(T.st),r)}
@@ -103,12 +118,12 @@ function camera(dt,t){olhar(dt);
    const w=5*(1-sst(0,.9,Math.hypot(ox,oy)));cam.t=[C.x+Math.sin(a)*w,C.y+.6+c.alt*.32,C.z+Math.cos(a)*w]}}
  if(!calm){const s=C.shake*.22+(mode==='run'?sp*.00035:0);for(let i=0;i<3;i++)cam.p[i]+=Math.sin(t*(47+i*13)+i)*s}
  if(innerHeight>innerWidth)fov*=1.2;cam.f=fov}
-let VP=null;const atual=()=>({m:M,car,wheel});
+let VP=null;const atual=g=>({m:M,car:!g&&dano?.de===car?dano.m:car,wheel});
 function carM(c,wh){const s=Math.sin(c.a),k=Math.cos(c.a);let Z=norm([s,c.p||0,k]),r0=c.r||0;let X=norm([k*Math.cos(r0),Math.sin(r0),-s*Math.cos(r0)]);const Y=norm([Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]]);
  const M=new Float32Array([...X,0,...Y,0,...Z,0,c.x,c.y,c.z,1]);if(!wh)return M;const[x,y,z,st,sp]=wh,cs=Math.cos(st),ss=Math.sin(st),cp=Math.cos(sp),sq=Math.sin(sp);
  return mul(M,new Float32Array([cs,0,-ss,0,ss*sq,cp,cs*sq,0,ss*cp,-sq,cs*cp,0,x,y,z,1]))}
 /* ghost: 1 é o azul do próprio recorde, 2 mostra a pintura do adversário */
-function drawCar(c,vp,ghost=0,{m:M,car,wheel}=atual()){use(pCar,{uVP:vp,uM:carM(c),uGhost:ghost,uPool:T.pool(c.x,c.z)});gl.bindVertexArray(car.v);gl.drawArrays(gl.TRIANGLES,0,car.n);gl.bindVertexArray(wheel.v);
+function drawCar(c,vp,ghost=0,{m:M,car,wheel}=atual(ghost)){use(pCar,{uVP:vp,uM:carM(c),uGhost:ghost,uPool:T.pool(c.x,c.z)});gl.bindVertexArray(car.v);gl.drawArrays(gl.TRIANGLES,0,car.n);gl.bindVertexArray(wheel.v);
  for(const x of[-M.w[0],M.w[0]])for(const z of[M.w[1],M.w[2]]){use(pCar,{uM:carM({...c,p:c.gp??c.p,r:c.gr??c.r},[x,M.wr||.335,z,z>0?-(c.st||0)*.5:0,c.spin||0])});gl.drawArrays(gl.TRIANGLES,0,wheel.n)}}
 function post(P,dst,src,o){gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.b:null);gl.viewport(0,0,dst?dst.w:cv.width,dst?dst.h:cv.height);tex(4,src.t);use(P,o);gl.drawArrays(gl.TRIANGLES,0,3)}
 function render(t,ghost){
