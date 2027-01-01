@@ -141,7 +141,7 @@ function render(t,ghost){
  tex(5,a.t);tex(6,b.t);tex(7,FB.r.t);post(pEnd,null,FB.s,{uRes:[W,Hh],uT:t%60,uHit:C.hit})}
 
 function step(dt){
- let i=mode==='run'?(aula?.passo?.trava?{st:0,th:0,br:0,hb:1}:auto?robot():input()):gar?{st:0,th:0,br:0,hb:1}:mode==='menu'?robot():{st:0,th:0,br:mode==='end'&&C.vf>1?1:0,hb:0};
+ let i=mode==='run'?(auto?robot():input()):gar?{st:0,th:0,br:0,hb:1}:mode==='menu'?robot():{st:0,th:0,br:mode==='end'&&C.vf>1?1:0,hb:0};
  if(mode==='count'){input();i={st:0,th:0,br:0,hb:1};cd-=dt;const n=Math.ceil(cd-.6);if(n!==lastC&&n<=3){lastC=n;if(n>0){msg(n,.8);blip(440,.18)}else{msg('Vai!',1);blip(880,.5);show('run');reage('largada',1)}}}
  const n=Math.max(1,Math.ceil(dt*120));for(let k=0;k<n;k++)phys(dt/n,i);if(gar)C.br=0;
  const e=T.gh(C.x+Math.sin(C.a)*1.3,C.z+Math.cos(C.a)*1.3),g=T.gh(C.x-Math.sin(C.a)*1.3,C.z-Math.cos(C.a)*1.3),l=T.gh(C.x+Math.cos(C.a)*.8,C.z-Math.sin(C.a)*.8),r=T.gh(C.x-Math.cos(C.a)*.8,C.z+Math.sin(C.a)*.8);

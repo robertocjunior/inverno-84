@@ -64,6 +64,7 @@ h2{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:800}
 #lista{width:380px;display:grid;gap:3px;align-self:flex-start;min-height:min(414px,54vh);align-content:start}
 #aula{position:absolute;left:clamp(16px,3vw,40px);top:clamp(96px,17vh,150px);width:min(400px,29vw);background:#070c14d9;padding:14px 20px;text-shadow:none}
 #aula small{color:var(--dim);font-size:16px}#aula p{margin:2px 0 8px;font-size:24px;line-height:1.2;font-weight:700}#aula kbd{display:inline-block;font:inherit;font-weight:700;font-size:20px;background:var(--ice);color:#0c1420;padding:2px 14px;margin-right:14px}#aula i{font-style:normal;color:var(--dim);font-size:16px}
+#aula.feito{box-shadow:inset 5px 0 #8fe6c3}#aula.feito i{color:#8fe6c3;font-weight:700}
 #aula .escala{display:flex;justify-content:space-between;margin:4px 0 8px}#aula .escala div{text-align:center;line-height:1}#aula .escala svg{width:46px;height:46px}#aula .escala b{display:block;font-size:20px}
 #modulos{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:min(620px,100%)}#modulos button{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;background:#101b29cc;padding:8px 18px;min-height:52px}#modulos button:hover{background:#1d2e42}#modulos button:focus-visible{background:var(--ice);color:#0c1420;outline:0}
 #modulos b{font-size:22px}#modulos span{font-size:18px;color:var(--dim);line-height:1.15}#modulos em{font-style:normal;font-weight:700;color:#8fe6c3}#modulos button:focus-visible :is(span,em){color:#3c4d5c}
