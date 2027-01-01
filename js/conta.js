@@ -6,14 +6,14 @@ const NUVEM={chave:'AIzaSyAQrou5646QcY2GxeR8WvliSs8yr49kago',dominio:'@inverno84
  login:'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',troca:'https://identitytoolkit.googleapis.com/v1/accounts:update',dados:'https://identitytoolkit.googleapis.com/v1/accounts:lookup',renova:'https://securetoken.googleapis.com/v1/token',
  raiz:'projects/inverno-84/databases/(default)/documents',banco:'https://firestore.googleapis.com/v1/'};
 /* conta: {uid,nome,rt}; a senha nunca é guardada */
-let conta=store.get('conta'),passe=null,renovando=null,nuvem={},tracos={},ranks={};
+let conta=store.get('conta'),passe=null,renovando=null,nuvem={},tracos={},ranks={},lideres={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 async function pede(url,corpo,cab={},metodo='POST'){const r=await fetch(url,{method:metodo,headers:{'Content-Type':'application/json',...cab},body:corpo&&(typeof corpo==='string'?corpo:JSON.stringify(corpo)),signal:AbortSignal.timeout(12000)});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error((j.error||j[0]?.error)?.message||'HTTP '+r.status),{http:r.status});return j}
 async function entra(nome,senha){nome=nome.trim().toLowerCase();if(nome.endsWith(NUVEM.dominio))nome=nome.slice(0,-NUVEM.dominio.length);
  const r=await pede(NUVEM.login+'?key='+NUVEM.chave,{email:nome+NUVEM.dominio,password:senha,returnSecureToken:true});
  conta={uid:r.localId,nome,rt:r.refreshToken};passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000};store.set('conta',conta);zeraConta();await sincroniza().catch(()=>{})}
-const zeraConta=()=>{nuvem={};tracos={};ranks={};duelos=[];duelosEm=0};
+const zeraConta=()=>{nuvem={};lideres={};tracos={};ranks={};duelos=[];duelosEm=0};
 function sai(){conta=passe=duelo=null;zeraConta();store.set('conta',null)}
 /* o passe vale uma hora; renova sozinho e sai da conta se ela foi desativada ou a senha mudou */
 async function token(){if(passe&&passe.ate>Date.now()+60000)return passe.id;const c=conta;
@@ -35,7 +35,9 @@ async function envia(s,m){const c=conta,b=store.get(recKey(s,m));if(!c||!b)retur
  if(t<n)W.push({update:{name:noTrecho(s,'tempos',c.uid),fields:{nome:txt(c.nome),carro:txt(m.id),t:num(t),sp:{arrayValue:{values:b.sp.map(num)}}}}});
  const traco=g&&g.length<=200000&&t<=n&&tracos[s.id]!==t;
  if(traco)W.push({update:{name:noTrecho(s,'fantasmas',c.uid),fields:{nome:txt(c.nome),carro:txt(m.id),pintura:txt(b.e||TEAMS[0].id),t:num(t),g:txt(g)}}});
- if(!W.length)return;await banco(':commit',{writes:W});if(conta!==c)return;if(t<n){nuvem[s.id]=t;delete ranks[s.id]}if(traco)tracos[s.id]=t}
+ if(!W.length)return;await banco(':commit',{writes:W});if(conta!==c)return;if(t<n){nuvem[s.id]=t;delete ranks[s.id];delete lideres[s.id]}if(traco)tracos[s.id]=t}
+/* só o primeiro de cada trecho, guardado por cinco minutos */
+const leLideres=()=>Promise.all(STAGES.filter(s=>!(Date.now()-lideres[s.id]?.em<300000)).map(async s=>{const c=conta,r=await banco(`/trechos/${s.id}:runQuery`,{structuredQuery:{from:[{collectionId:'tempos'}],orderBy:[{field:{fieldPath:'t'}}],limit:1}});if(conta!==c)return;const x=r.find(x=>x.document);lideres[s.id]={d:x?tempo(x.document):null,em:Date.now()}}));
 /* dez melhores do trecho, guardados por um minuto */
 async function ranking(s){const k=ranks[s.id];if(k&&Date.now()-k.em<60000)return k.l;
  const r=await banco(`/trechos/${s.id}:runQuery`,{structuredQuery:{from:[{collectionId:'tempos'}],orderBy:[{field:{fieldPath:'t'}}],limit:10}});
