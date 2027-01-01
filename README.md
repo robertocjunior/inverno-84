@@ -119,7 +119,7 @@ Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparec
 
 ## Duelos
 
-**Ao vivo:** no menu inicial ou em **Duelos**, convide quem está online. Os dois eliminam trechos, um de cada vez, até sobrar um; depois cada um escolhe o veículo, e a pintura é sorteada. Na pista, o adversário aparece como fantasma, em tempo real.
+**Ao vivo:** em **Duelos**, convide quem está online. Os dois eliminam trechos, um de cada vez, até sobrar um; depois cada um escolhe o veículo, e a pintura é sorteada. Na pista, o adversário aparece como fantasma, em tempo real.
 
 O Firestore só entrega o convite. Depois disso, os dois navegadores trocam dados direto, por WebRTC sobre UDP, sem servidor no meio. Um servidor STUN público informa a cada lado o próprio endereço. Algumas redes bloqueiam conexão direta; nesse caso, o jogo avisa. Quem joga um duelo ao vivo fica com o endereço IP visível para o adversário.
 

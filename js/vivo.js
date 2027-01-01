@@ -31,15 +31,15 @@ async function leOnline(){onlineEm=relogio();const c=conta,r=await banco(':runQu
 /* só com a aba visível, para poupar a cota grátis do banco */
 async function ronda(){if(!conta){if(chegou||envio){chegou=envio=null;pop()}online=null;return}if(document.hidden||barrado)return;
  if(relogio()-presenteEm>45000||presenteLivre!==disponivel())await marcaPresenca();
- if(disponivel())await leConvites();if(mode==='menu'&&(tela==='duelos'||tela==='titulo')&&relogio()-onlineEm>(tela==='duelos'?7000:18000))await leOnline()}
+ if(disponivel())await leConvites();if(mode==='menu'&&tela==='duelos'&&relogio()-onlineEm>7000)await leOnline()}
 function rodaRonda(){if(rondando)return;rondando=true;ronda().catch(x=>{if(x.http===403){barrado=true;telaOnline('O duelo ao vivo ainda não foi liberado no servidor.')}else telaOnline('Sem conexão.')}).finally(()=>rondando=false)}
 setInterval(rodaRonda,5000);
 function abreOnline(){barrado=false;onlineEm=-1e9;telaOnline();rodaRonda()}
-/* a mesma lista no menu inicial e em Duelos; quem estava com o foco continua com ele */
-function telaOnline(erro){const f=document.activeElement?.dataset.conv,foi=f!=null&&document.activeElement.closest('.ldu')?.id,quem=foi&&document.activeElement.dataset.uid;
- const h='<div><h3>Jogadores online</h3>'+(erro?`<p class="lead">${erro}</p>`:!online?'<p class="lead">Procurando...</p>':!online.length?'<p class="lead">Ninguém online agora.</p>':`<ul>${online.map((p,i)=>`<li><span>${esc(p.nome)}</span><button data-conv="${i}" data-uid="${esc(p.uid)}"${p.livre&&!envio?'':' disabled'}>${p.livre?'Convidar':'Ocupado'}</button></li>`).join('')}</ul>`)+'</div>';$('online').innerHTML=$('ontit').innerHTML=h;
+/* quem estava com o foco continua com ele */
+function telaOnline(erro){const f=document.activeElement?.dataset.conv,foi=f!=null&&document.activeElement.closest('#online')&&'online',quem=foi&&document.activeElement.dataset.uid;
+ const h='<div><h3>Jogadores online</h3>'+(erro?`<p class="lead">${erro}</p>`:!online?'<p class="lead">Procurando...</p>':!online.length?'<p class="lead">Ninguém online agora.</p>':`<ul>${online.map((p,i)=>`<li><span>${esc(p.nome)}</span><button data-conv="${i}" data-uid="${esc(p.uid)}"${p.livre&&!envio?'':' disabled'}>${p.livre?'Convidar':'Ocupado'}</button></li>`).join('')}</ul>`)+'</div>';$('online').innerHTML=h;
  if(foi){const b=[...$(foi).querySelectorAll('[data-uid]')].find(b=>b.dataset.uid===quem&&!b.disabled);b?b.focus({preventScroll:true}):foco()}}
-$('online').onclick=$('ontit').onclick=e=>{const b=e.target.closest('[data-conv]'),p=b&&online?.[b.dataset.conv];if(p)convida(p.uid,p.nome)};
+$('online').onclick=e=>{const b=e.target.closest('[data-conv]'),p=b&&online?.[b.dataset.conv];if(p)convida(p.uid,p.nome)};
 
 /* ---------- Conexão direta ---------- */
 function novaLiga(){const pc=new RTCPeerConnection(GELO),l={pc,fila:[],ctl:pc.createDataChannel('ctl',{negotiated:true,id:0}),pos:pc.createDataChannel('pos',{negotiated:true,id:1,ordered:false,maxRetransmits:0})};l.pos.binaryType='arraybuffer';
