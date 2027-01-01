@@ -3,7 +3,7 @@
 const VERSAO='?'+(document.currentScript.src.split('?')[1]||'');
 /* ---------- Copiloto ----------
    Cada copiloto é uma pasta em vozes/ com notas e reações gravadas em variações: e3l-1.mp3, batida-2.mp3... */
-const VOZES=[{id:'tecnico',nome:'Heitor'},{id:'empolgado',nome:'Juca'},{id:'veterano',nome:'Osvaldo'}];
+const VOZES=[{id:'tecnico',nome:'Otávio'},{id:'empolgado',nome:'Juca'},{id:'veterano',nome:'Osvaldo'}];
 const REACOES=['largada','reta','saida','batida','agua','voltou','pouso','derrapagem','parcial','lento','final','chegada'];
 const variacoes=k=>/^[ed]\d/.test(k)?2:3;
 let copiloto=store.get('copiloto'),daVez=null,falando=null,falas={},usadas={};
