@@ -96,7 +96,8 @@ function camera(dt,t){olhar(dt);
   cam.p=[x,Math.max(T.gh(x,z)+.55,C.y+[1.3,1.1,.9][k]+Math.sin(clamp(cam.oy+cam.py,-.25,1.2))*R),z];const sh=innerWidth>innerHeight?(passo()<0?1.9:.3):0,rx=-(cam.p[2]-C.z)/R,rz=(cam.p[0]-C.x)/R;cam.t=[C.x-rx*-sh,C.y+1.0,C.z-rz*-sh];fov=.95}
  else{const va=sp>4&&C.vf>0?Math.atan2(C.vx,C.vz):C.a;let ta=C.a+Math.atan2(Math.sin(va-C.a),Math.cos(va-C.a))*.55;let da=ta-cam.a;da=Math.atan2(Math.sin(da),Math.cos(da));cam.a+=da*(1-Math.exp(-dt*6));
   const c=M.cam,ox=cam.ox+cam.px,oy=cam.oy+cam.py;
-  if(camM===2){const a=C.a+clamp(ox,-2.6,2.6);cam.p=[C.x+f[0]*c.eye,C.y+c.eh,C.z+f[1]*c.eye];cam.t=[C.x+f[0]*c.eye+Math.sin(a)*12,C.y+c.eh-.75-C.p*11*Math.cos(ox)-clamp(oy,-.5,.6)*12,C.z+f[1]*c.eye+Math.cos(a)*12]}
+  /* a do capô é fixa */
+  if(camM===2){cam.ox=cam.oy=0;cam.p=[C.x+f[0]*c.eye,C.y+c.eh,C.z+f[1]*c.eye];cam.t=[C.x+f[0]*(c.eye+12),C.y+c.eh-.75-C.p*11,C.z+f[1]*(c.eye+12)]}
   else{const a=cam.a+ox,R0=(c.tras+[3.6,6][camM]+Math.max(0,c.alt-1.4)*2)*cam.zo+sp*.016,h0=c.alt*.45+[1.15,2.2][camM]*cam.zo,e=clamp(Math.atan2(h0,R0)+oy,.02,1.35),L=Math.hypot(R0,h0),R=L*Math.cos(e),x=C.x-Math.sin(a)*R,z=C.z-Math.cos(a)*R,base=c.alt*.55;
    const ty=Math.max(C.y+base+L*Math.sin(e),T.gh(x,z)+.7);cam.y=cam.y==null?ty:cam.y+(ty-cam.y)*(1-Math.exp(-dt*(cam.mexe?25:9)));cam.p=[x,cam.y,z];
    /* olhando em volta, a mira passa da pista à frente para o carro */

@@ -47,7 +47,7 @@ Projeto de fã, sem vínculo com as marcas e equipes citadas.
 | M | Som |
 | Esc ou P | Pausa |
 
-Também há suporte a controle de videogame; o direcional direito move a câmera. Recordes e fantasma estão desligados por enquanto (`RECORDES` em `js/base.js`).
+Também há suporte a controle de videogame; o direcional direito move a câmera. A câmera do capô é fixa. Recordes e fantasma estão desligados por enquanto (`RECORDES` em `js/base.js`).
 
 ## Músicas
 
