@@ -3,7 +3,7 @@
    Firebase pela API REST, sem SDK. A chave abaixo só identifica o projeto: quem protege os dados são o login
    e as regras em firebase/firestore.rules. Sem conta ou sem internet, o jogo funciona igual, só sem ranking. */
 const NUVEM={chave:'AIzaSyAQrou5646QcY2GxeR8WvliSs8yr49kago',dominio:'@inverno84.game',
- login:'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',renova:'https://securetoken.googleapis.com/v1/token',
+ login:'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',troca:'https://identitytoolkit.googleapis.com/v1/accounts:update',dados:'https://identitytoolkit.googleapis.com/v1/accounts:lookup',renova:'https://securetoken.googleapis.com/v1/token',
  raiz:'projects/inverno-84/databases/(default)/documents',banco:'https://firestore.googleapis.com/v1/'};
 /* conta: {uid,nome,rt}; a senha nunca é guardada */
 let conta=store.get('conta'),passe=null,renovando=null,nuvem={},tracos={},ranks={};
@@ -47,10 +47,25 @@ async function mostraRank(el,s,n,antes){if(!el)return;el.st=s;el.hidden=!conta;i
  try{if(antes)await antes.catch(()=>{});const l=await ranking(s);if(ok())el.innerHTML='<h4>Ranking</h4>'+tabelaRank(l,n)}catch{if(ok())el.innerHTML='<h4>Ranking</h4><p>Sem conexão com o ranking.</p>'}}
 
 /* ---------- Tela ---------- */
-function telaConta(){$('bconta').lastChild.textContent=conta?conta.nome:'';$('bconta').firstChild.textContent=conta?'Conta':'Entrar';$('fconta').hidden=!!conta;$('dentro').hidden=!conta;$('quem').textContent=conta?conta.nome:'';$('bduelos').hidden=!conta;const P=conta?pendentes():[];$('bduelos').lastChild.textContent=P.length||'';$('aviso').hidden=!P.length;if(P.length){const d=P[0];$('aviso').innerHTML=`<span><b>${esc(d.deNome)}</b> bateu seu tempo em ${esc(nomeTrecho(d.trecho))}</span><button class="alt">Revanche</button>`;$('aviso').lastChild.onclick=e=>desafia(d.trecho,d.de,d.deNome,e.target)}}
-const ERROS={INVALID_LOGIN_CREDENTIALS:'Usuário ou senha incorretos.',INVALID_PASSWORD:'Usuário ou senha incorretos.',EMAIL_NOT_FOUND:'Usuário ou senha incorretos.',INVALID_EMAIL:'Usuário ou senha incorretos.',USER_DISABLED:'Esta conta está desativada.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Espere alguns minutos e tente de novo.'};
+function telaConta(){$('bconta').lastChild.textContent=conta?conta.nome:'';$('bconta').firstChild.textContent=conta?'Conta':'Entrar';$('fconta').hidden=!!conta;$('btroca').hidden=!conta;$('dentro').hidden=!conta;$('quem').textContent=conta?conta.nome:'';$('bduelos').hidden=!conta;const P=conta?pendentes():[];$('bduelos').lastChild.textContent=P.length||'';$('aviso').hidden=!P.length;if(P.length){const d=P[0];$('aviso').innerHTML=`<span><b>${esc(d.deNome)}</b> bateu seu tempo em ${esc(nomeTrecho(d.trecho))}</span><button class="alt">Revanche</button>`;$('aviso').lastChild.onclick=e=>desafia(d.trecho,d.de,d.deNome,e.target)}}
+const ERROS={rede:'Sem conexão. Verifique a internet e tente de novo.',INVALID_LOGIN_CREDENTIALS:'Usuário ou senha incorretos.',INVALID_PASSWORD:'Usuário ou senha incorretos.',EMAIL_NOT_FOUND:'Usuário ou senha incorretos.',INVALID_EMAIL:'Usuário ou senha incorretos.',USER_DISABLED:'Esta conta está desativada.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Espere alguns minutos e tente de novo.'};
 $('fconta').onsubmit=async e=>{e.preventDefault();const b=$('bentra');if(b.disabled)return;b.disabled=true;b.textContent='Entrando...';$('erro').textContent='';
- try{await entra($('usuario').value,$('senha').value);$('senha').value='';telaConta();if(mode==='menu'&&tela==='conta')abre('titulo')}
- catch(x){$('erro').textContent=ERROS[x.message.split(' ')[0]]||(x.http?'Não foi possível entrar. Tente de novo.':'Sem conexão. Verifique a internet e tente de novo.');$('senha').select()}
+ try{await entra($('usuario').value,$('senha').value);$('senha').value='';const nova=await senhaInicial();telaConta();if(mode==='menu'&&tela==='conta')nova?pedeSenha(true):abre('titulo')}
+ catch(x){$('erro').textContent=ERROS[x.message.split(' ')[0]]||(x.http?'Não foi possível entrar. Tente de novo.':ERROS.rede);$('senha').select()}
  finally{b.disabled=false;b.textContent='Entrar'}};
+/* a senha ainda é a que o dono criou se nunca mudou desde a criação da conta */
+const senhaInicial=async()=>{try{const u=(await pede(NUVEM.dados+'?key='+NUVEM.chave,{idToken:await token()})).users[0];return Math.abs(u.passwordUpdatedAt-u.createdAt)<5000}catch{return false}};
+/* no primeiro acesso a pessoa acabou de entrar, então a senha atual não é pedida */
+let deOnde='titulo';
+function pedeSenha(primeira){deOnde=primeira||tela!=='opcoes'&&tela!=='conta'?'titulo':tela;const f=$('fsenha');f.reset();$('nsuser').value=conta.nome;campoAtual(!primeira);$('nstxt').textContent=primeira?'Este é o seu primeiro acesso. Crie uma senha só sua.':'Os outros computadores em que você entrou vão pedir a senha nova.';$('nsvolta').textContent=primeira?'Agora não':'Voltar';$('nserro').textContent='';abre('novasenha');(primeira?$('nova'):$('atual')).focus()}
+function campoAtual(v){$('latual').hidden=!v;$('atual').required=v}
+async function trocaSenha(atual,nova){const c=conta;if(atual!==null){const r=await pede(NUVEM.login+'?key='+NUVEM.chave,{email:c.nome+NUVEM.dominio,password:atual,returnSecureToken:true});passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000}}
+ const r=await pede(NUVEM.troca+'?key='+NUVEM.chave,{idToken:await token(),password:nova,returnSecureToken:true});if(conta!==c)return;if(r.idToken)passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000};if(r.refreshToken){c.rt=r.refreshToken;store.set('conta',c)}}
+$('fsenha').onsubmit=async e=>{e.preventDefault();const b=$('bsalva'),er=$('nserro'),pedeAtual=!$('latual').hidden,a=$('atual').value,n=$('nova').value;if(b.disabled)return;er.textContent='';
+ if(n.length<6)er.textContent='A senha nova precisa ter pelo menos 6 caracteres.';else if(n!==$('repete').value)er.textContent='As duas senhas novas são diferentes.';else if(pedeAtual&&a===n)er.textContent='A senha nova é igual à atual.';if(er.textContent)return;
+ b.disabled=true;b.textContent='Salvando...';
+ try{await trocaSenha(pedeAtual?a:null,n);$('fsenha').reset();telaConta();if(mode==='menu'&&tela==='novasenha'){abre('conta');$('trocada').hidden=false}}
+ catch(x){const k=x.message.split(' ')[0];if(/TOO_OLD|TOKEN_EXPIRED|INVALID_ID_TOKEN/.test(k)){campoAtual(true);er.textContent='Por segurança, digite também a senha atual.'}else er.textContent=/INVALID_LOGIN|INVALID_PASSWORD/.test(k)?'Senha atual incorreta.':k==='WEAK_PASSWORD'?'Senha fraca. Use pelo menos 6 caracteres.':ERROS[k]||(x.http?'Não foi possível trocar a senha. Tente de novo.':ERROS.rede)}
+ finally{b.disabled=false;b.textContent='Salvar senha'}};
+$('bsenha').onclick=$('btroca').onclick=()=>conta&&pedeSenha(false);
 $('bsair').onclick=()=>{sai();telaConta();foco()};

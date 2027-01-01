@@ -85,7 +85,7 @@ Três copilotos gravados em português com o [ElevenLabs](https://elevenlabs.io)
 
 O jogo roda sem conta. Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparece no ranking de cada trecho.
 
-- As contas são criadas no console do Firebase, em **Authentication > Usuários**, no formato `nome@inverno84.game`. No jogo, basta digitar `nome`.
+- As contas são criadas no console do Firebase, em **Authentication > Usuários**, no formato `nome@inverno84.game`. No jogo, basta digitar `nome`. No primeiro acesso, o jogo sugere trocar a senha; depois, a troca fica em **Opções** e em **Conta**.
 - O projeto usa o plano gratuito Spark.
 - As regras de acesso ficam em `firebase/firestore.rules`. Ao mudar o arquivo, publique o texto no console, em **Firestore Database > Regras**.
 - A `chave` em `js/conta.js` só identifica o projeto e não é secreta.
