@@ -13,7 +13,7 @@ const MAPA=(()=>{const a=[['r',700],['r',190],['c',1,4,.9],['r',210],['c',-1,2,1
  const fim=t=>PRE+pistaAula(1,0,t).len,m=pistaAula(1,1984,[...a,...b,...c]);m.marca.ini=fim(a);m.marca.fim=fim([...a,...b]);m.portoes=[fim(a.slice(0,1)),m.marca.ini,m.marca.fim];return m})();
 const PA=[pistaAula(0,1984,[['r',1600]]),
  MAPA,
- pistaAula(2,1986,[['r',240],['c',-1,5,.6],['s',290],['l',140],['r',110],['c',1,3,1.1],['r',100],['c',-1,4,.9],['r',120],['c',1,6,.6],['r',110]])];
+ pistaAula(2,1986,[['r',240],['c',-1,5,.6],['s',290],['l',140],['r',80],['c',-1,6,.45],['r',260],['c',1,3,1.1],['r',100],['c',-1,4,.9],['r',150],['c',1,6,.6],['r',230]])];
 /* ate: o que a pessoa precisa fazer; pos: até onde precisa chegar; trava: ouve com o carro parado */
 const AULAS=[
  {nome:'Comandos',txt:'Acelerar, virar, frear, freio de mão e voltar à pista',passos:[
@@ -35,25 +35,28 @@ const AULAS=[
   {id:'e0',txt:'A estrada tem obstáculos além das curvas. Neste módulo, você vai passar por um salto e por um atoleiro.',trava:true},
   {id:'e1',txt:'O primeiro é o salto. Deixe o carro reto um pouco antes da rampa. No ar, não vire nem use o freio.',pos:PA[2].marca.salto-110},
   {id:'e2',txt:'Deixe o carro reto e acelere.',teclas:'↑ ou W',pad:'RT',pos:PA[2].marca.salto+22},
-  {id:'e3',txt:'Agora vem um atoleiro. Entre com velocidade e continue acelerando.',teclas:'↑ ou W',pad:'RT',pos:PA[2].marca.curvas[2]},
+  {id:'e3',txt:'Agora vem um atoleiro. Entre com velocidade e continue acelerando.',teclas:'↑ ou W',pad:'RT',pos:PA[2].marca.lama+26},
+  {id:'e6',txt:'Os obstáculos acabaram. Agora siga o copiloto por mais duas curvas. Depois delas vem a chegada.',pos:PA[2].marca.curvas[3]},
   {id:'e4',txt:'A corrida tem três parciais e a chegada. Fora da pista, o carro perde tempo. Siga até o portão.',pos:PRE+PA[2].len}],
-  fim:{id:'e5',txt:'Tutorial concluído. Você está pronto para correr.'}}];
+  fim:{id:'e5',txt:'Você chegou ao fim. Agora já conhece os comandos, o copiloto e os obstáculos. Boa corrida.'}}];
 let aula=null;
 const feitas=()=>store.get('modulos')||[],arqAula=id=>falas['aula'+id]??=Object.assign(new Audio(`vozes/tutorial/${id}.mp3${VERSAO}`),{preload:'auto'});
 function iniciaAula(i){const antes=aula?.antes||[M,E],L=AULAS[i];duelo=alvo=best=null;gar=false;audio();cala();
  setCar(CARS.find(c=>c.id==='quattro'),TEAMS[0]);store.set('carro',antes[0].id);store.set('equipe',antes[1].id);
- if(T.st!==PA[i])build(PA[i]);const K0=PA[i].marca;if(K0.ini)T.notes=T.notes.filter(q=>q.s>K0.ini&&q.s<K0.fim);/* em Estrada, o narrador já anuncia o salto e o atoleiro, e fala durante a primeira e a última curva */
- for(const q of T.notes)q.said=+(i===2&&(q.jump||q.lama||q.s>K0.curvas[2]||q.s<K0.curvas[0]));
+ if(T.st!==PA[i])build(PA[i]);const K0=PA[i].marca;if(K0.ini)T.notes=T.notes.filter(q=>q.s>K0.ini&&q.s<K0.fim);/* em Estrada, o copiloto só fala as duas curvas entre as explicações do narrador */
+ for(const q of T.notes)q.said=+(i===2&&(q.s<K0.curvas[1]||q.s>K0.curvas[3]));
  clearFx();place((K0.ini||PRE)+14);C.sujo=0;time=0;cpi=9;splits=[];rec=[];ni=0;noteK='';$('note').innerHTML='';camM=0;
  aula={i,p:-1,antes};chamaCopiloto();daVez=VOZES.find(v=>v.id==='veterano');
  for(const p of[...L.passos,L.fim])arqAula(p.id);for(const q of T.notes)arqVoz(daVez,nota(q),1);
  $('best').textContent=L.nome;$('prog').innerHTML='<i id="pc"></i>';$('prog').hidden=true;$('nome').hidden=true;$('msg').classList.remove('on');show('run');snapCam();document.activeElement?.blur();proximoPasso()}
+/* em Estrada, o copiloto espera o narrador acabar e mais uma pausa curta */
+const narrando=()=>aula?.i===2&&(!!aula.fala||aula.t<aula.livre);
 function encerraAula(){if(!aula)return;const a=aula.antes;aula=null;$('aula').hidden=true;$('prog').hidden=false;cala();setCar(a[0],a[1])}
 /* fala e devolve o controle da fila para as notas quando acaba; ler é o tempo de leitura quando não há voz */
-function falaAula(){const a=aula,{id,txt}=a.passo;cala();reagindo=false;a.fala=null;a.ler=a.t+1+txt.length*.055;if(!sound||!voice)return;const e=falando=a.fala=arqAula(id),acabou=()=>{if(a.fala===e){a.fala=null;a.ler=a.t+.3}if(falando===e)proxima()};
+function falaAula(){const a=aula,{id,txt}=a.passo;cala();reagindo=false;a.fala=null;a.ler=a.t+1+txt.length*.055;if(!sound||!voice)return;const e=falando=a.fala=arqAula(id),acabou=()=>{if(a.fala===e){a.fala=null;a.ler=a.t+.3;a.livre=a.t+1.2}if(falando===e)proxima()};
  e.currentTime=0;e.onended=acabou;e.onerror=()=>{if(a.fala===e)a.fala=null;if(falando===e)proxima()};e.play().catch(e.onerror)}
 function proximoPasso(){const a=aula,L=AULAS[a.i];a.p++;const p=L.passos[a.p]||L.fim,fim=p===L.fim;if(fim){blip(880,.3);blip(1318,.4);store.set('modulos',[...new Set([...feitas(),a.i])])}
- a.pad=!![...(navigator.getGamepads?.()||[])].find(Boolean);Object.assign(a,{t:0,esq:0,dir:0,puxou:0,freou:false,voltou:false,feito:false,lembrou:0,cam:camM,passo:p});
+ a.pad=!![...(navigator.getGamepads?.()||[])].find(Boolean);Object.assign(a,{t:0,livre:0,esq:0,dir:0,puxou:0,freou:false,voltou:false,feito:false,lembrou:0,cam:camM,passo:p});
  /* fora da estrada, a ré pode estar bloqueada por uma árvore */
  if(p.id==='c4'&&Math.abs(C.d)>4.5){place(C.s);snapCam()}
  const k=a.pad?p.pad:p.teclas;$('aula').hidden=false;$('aula').className='';$('aula').innerHTML=`<small>${L.nome}${fim?', concluído':`, passo ${a.p+1} de ${L.passos.length}`}</small><p>${p.txt}</p>${p.escala?'<div class="escala">'+[1,2,3,4,5,6].map(g=>noteH({g,dir:1}).replace(/Esquerda /,'')).join('')+'</div>':''}${k?`<kbd>${k}</kbd>`:''}<i>${fim?'Enter continua':'Enter pula este passo'}</i>`;falaAula()}

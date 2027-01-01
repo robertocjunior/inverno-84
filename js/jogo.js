@@ -62,7 +62,7 @@ function noteH(q){if(q.lama)return`<div><svg viewBox="0 0 40 40" fill="none" str
 function hud(dt){$('tm').textContent=fmt(time);$('kmh').textContent=Math.round(Math.abs(C.vf)*3.6);$('gear').textContent=C.vf<-.5?'R':C.gear;$('rpm').firstChild.style.cssText=`transform:scaleX(${C.rpm});background:${C.rpm>.9?'var(--hot)':'var(--ice)'}`;
  $('pc').style.left=clamp((C.s-PRE)/T.st.len*100,0,100)+'%';
  const N=T.notes;while(ni<N.length&&N[ni].s<C.s-4)ni++;const l=N.slice(ni,ni+2).filter(q=>q.s-C.s<260),k=l.map(q=>q.s).join();if(k!==noteK){noteK=k;$('note').innerHTML=l.map(noteH).join('')}
- const q=N[ni];if(q&&!q.said&&mode==='run'&&q.s-C.s<avisoNota()){q.said=1;const x=N[ni+1];const ks=[nota(q)];if(x&&x.s-q.s<65){ks.push(nota(x));x.said=1}diz(ks)}
+ const q=N[ni];if(q&&!q.said&&mode==='run'&&!narrando()&&q.s-C.s<avisoNota()){q.said=1;const x=N[ni+1];const ks=[nota(q)];if(x&&x.s-q.s<65){ks.push(nota(x));x.said=1}diz(ks)}
  if(msgT>0&&(msgT-=dt)<=0)$('msg').classList.remove('on')}
 
 /* ---------- Câmera e desenho ---------- */
