@@ -61,10 +61,10 @@ const dl=d=>`<small class="${d<0?'good':'bad'}">${d<0?'−':'+'}${Math.abs(d).to
 function msg(h,t=1.6){$('msg').innerHTML=h;$('msg').classList.add('on');msgT=t}
 function load(i){cur=i;store.set('trecho',STAGES[i].id);if(T?.st!==STAGES[i])build(STAGES[i])}
 function start(){if(!livre(STAGES[cur])||!livre(M)){tela=livre(STAGES[cur])?'carro':'mapa';return pedeConta()}encerraAula();gar=false;audio();load(cur);clearFx();place(PRE,vivo?vivo.lado*1.9:0);C.sujo=0;consertaCarro();best=RECORDES?store.get(recKey(T.st)):null;if(best?.g)best.g=lerTrajeto(best.g);if(duelo&&!preparaDuelo())duelo=null;alvo=vivo?{sp:vivo.sp}:duelo||best;time=0;cd=3.6;cpi=0;splits=[];rec=[];gi=0;ni=0;lastC=9;
- $('nome').hidden=true;$('best').textContent=vivo?'Duelo contra '+vivo.nome:duelo?'Duelo contra '+duelo.nome:best?'Melhor '+fmt(best.t):T.st.name;$('prog').innerHTML=T.cps.map(c=>`<i class="cp" style="left:${(c-PRE)/T.st.len*100}%"></i>`).join('')+(vivo||alvo?.g?'<i class="gh" id="pg"></i>':'')+'<i id="pc"></i>';$('msg').classList.remove('on');for(const q of T.notes)q.said=0;cala();chamaCopiloto(T.notes);noteK='';show('count');snapCam();document.activeElement?.blur()}
+ $('nome').hidden=true;$('best').textContent=vivo?'Duelo contra '+vivo.nome:duelo?'Duelo contra '+duelo.nome:best?'Melhor '+fmt(best.t):T.st.name;$('prog').innerHTML=T.cps.map(c=>`<i class="cp" style="left:${(c-PRE)/T.st.len*100}%"></i>`).join('')+(vivo||duelo&&alvo?.g?'<i class="gh" id="pg"></i>':'')+'<i id="pc"></i>';$('msg').classList.remove('on');for(const q of T.notes)q.said=0;cala();chamaCopiloto(T.notes);noteK='';show('count');snapCam();document.activeElement?.blur()}
 function togglePause(){if(vivo)return perguntaSair();if(mode==='pause'){audio();show(ret)}else if(mode==='run'||mode==='count'){ret=mode;show('pause');$('cont').focus()}}
 function finish(){const t=time,old=best?.t;splits.push(t);const nw=!old||t<old;if(RECORDES&&nw){const r={t,sp:splits,e:E.id};store.set(recKey(T.st),{...r,g:gravaTrajeto(rec)})||store.set(recKey(T.st),r)}
- $('ft').textContent=fmt(t);$('fd').textContent=!RECORDES?`${T.st.name}, ${M.name}`:nw?(old?`Novo recorde: ${(old-t).toFixed(2).replace('.',',')} s mais rápido.`:'Primeiro tempo registrado. Agora corra contra o seu fantasma.'):`Faltou ${(t-old).toFixed(2).replace('.',',')} s para o seu recorde.`;
+ $('ft').textContent=fmt(t);$('fd').textContent=!RECORDES?`${T.st.name}, ${M.name}`:nw?(old?`Novo recorde: ${(old-t).toFixed(2).replace('.',',')} s mais rápido.`:'Primeiro tempo registrado. Agora tente baixar esse tempo.'):`Faltou ${(t-old).toFixed(2).replace('.',',')} s para o seu recorde.`;
  $('split').innerHTML=splits.map((s,i)=>{const d=alvo?.sp?.[i]!=null?s-alvo.sp[i]:null;return`<tr><td>${i<3?'Parcial '+(i+1):'Chegada'}</td><td>${fmt(s)}</td><td class="${d<0?'good':'bad'}">${d==null?'':(d<0?'−':'+')+Math.abs(d).toFixed(2)}</td></tr>`}).join('');
  blip(880,.5);blip(1318,.7);show('end');fimDuelo(t,nw);if(vivo)fimVivo(t,nw);mostraRank($('rank'),T.st,5,auto?null:envia(T.st,M).finally(()=>duelo&&fechaDuelo()));cala();for(const q of T.notes)q.said=1;reageChegada(nw&&!!old)}
 let lastC=9,noteK='';
@@ -126,7 +126,7 @@ let VP=null;const atual=g=>({m:M,car:!g&&dano?.de===car?dano.m:car,wheel});
 function carM(c,wh){const s=Math.sin(c.a),k=Math.cos(c.a);let Z=norm([s,c.p||0,k]),r0=c.r||0;let X=norm([k*Math.cos(r0),Math.sin(r0),-s*Math.cos(r0)]);const Y=norm([Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]]);
  const M=new Float32Array([...X,0,...Y,0,...Z,0,c.x,c.y,c.z,1]);if(!wh)return M;const[x,y,z,st,sp]=wh,cs=Math.cos(st),ss=Math.sin(st),cp=Math.cos(sp),sq=Math.sin(sp);
  return mul(M,new Float32Array([cs,0,-ss,0,ss*sq,cp,cs*sq,0,ss*cp,-sq,cs*cp,0,x,y,z,1]))}
-/* ghost: 1 é o azul do próprio recorde, 2 mostra a pintura do adversário */
+/* ghost: desenha translúcido, como fantasma do adversário */
 function drawCar(c,vp,ghost=0,{m:M,car,wheel}=atual(ghost),P=pCar){use(P,{uVP:vp,uM:carM(c),uGhost:ghost,uPool:T.pool(c.x,c.z),uSol:T.sol(c.x,c.z)});gl.bindVertexArray(car.v);gl.drawArrays(gl.TRIANGLES,0,car.n);gl.bindVertexArray(wheel.v);
  for(const x of[-M.w[0],M.w[0]])for(const z of[M.w[1],M.w[2]]){use(P,{uM:carM({...c,p:c.gp??c.p,r:c.gr??c.r},[x,M.wr||.335,z,z>0?-(c.st||0)*.5:0,c.spin||0])});gl.drawArrays(gl.TRIANGLES,0,wheel.n)}}
 function post(P,dst,src,o){gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.b:null);gl.viewport(0,0,dst?dst.w:cv.width,dst?dst.h:cv.height);tex(4,src.t);use(P,o);gl.drawArrays(gl.TRIANGLES,0,3)}
@@ -159,7 +159,8 @@ function render(t,ghost){
  post(pComp,FB.c,FB.s,G);
  if(T.yw!=null){use(pAgua,{...G,uAg:st.agua.cor,uMar:st.agua.mar||0});gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.f.b);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
- if(ghost){use(pCar,G);drawCar(ghost,vp,vivo||duelo?2:1,(vivo||duelo)?.v)}
+ /* primeiro só a profundidade, para o lado de dentro do fantasma não aparecer */
+ if(ghost){const v=(vivo||duelo)?.v;use(pCar,G);gl.colorMask(false,false,false,false);drawCar(ghost,vp,1,v);gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);drawCar(ghost,vp,1,v);gl.disable(gl.BLEND)}
  /* nuvem de neve levantada */
  let m=0;for(const p of puf)if(p.l>0){pD.set([p.x,p.y,p.z,p.s*(1.6-p.l/p.m),Math.min(1,p.l/p.m*1.1)*.62,p.r],m*6);m++}
  if(m){gl.bindBuffer(gl.ARRAY_BUFFER,pB);gl.bufferSubData(gl.ARRAY_BUFFER,0,pD,0,m*6);use(pPuf,G);gl.bindVertexArray(pV);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,m)}
@@ -204,5 +205,5 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=
   /* ao vivo o relógio não espera: quadro lento vira vários passos */
   if(vivo)for(let r=clamp(raw,.001,.25);r>0;r-=.05)step(Math.min(r,.05));else step(dt);camera(dt,t)}
  quadroControle();
- let gh=null;if(vivo){if(mode==='run'||mode==='count')gh=fantasmaVivo(dt);enviaPos()}else if(mode==='run'&&alvo?.g){const k=time/.1,j=k|0,A=alvo.g[j],B=alvo.g[j+1];if(A&&B){const f=k-j;gh={x:mix(A[0],B[0],f),y:mix(A[1],B[1],f),z:mix(A[2],B[2],f),a:mix(A[3],B[3],f),p:duelo?clamp((B[1]-A[1])/Math.max(1,Math.hypot(B[0]-A[0],B[2]-A[2])),-.4,.4):0,r:0,spin:duelo?duelo.s[j]/.335:0};const far=Math.hypot(gh.x-C.x,gh.z-C.z)>(duelo?3:4.5);const e=$('pg');if(e){T.nr(gh.x,gh.z,near);e.style.left=clamp((near.s-PRE)/T.st.len*100,0,100)+'%'}if(!far)gh=null}}
+ let gh=null;if(vivo){if(mode==='run'||mode==='count')gh=fantasmaVivo(dt);enviaPos()}else if(mode==='run'&&duelo&&alvo?.g){const k=time/.1,j=k|0,A=alvo.g[j],B=alvo.g[j+1];if(A&&B){const f=k-j;gh={x:mix(A[0],B[0],f),y:mix(A[1],B[1],f),z:mix(A[2],B[2],f),a:mix(A[3],B[3],f),p:clamp((B[1]-A[1])/Math.max(1,Math.hypot(B[0]-A[0],B[2]-A[2])),-.4,.4),r:0,spin:duelo.s[j]/.335};const far=Math.hypot(gh.x-C.x,gh.z-C.z)>2.6;const e=$('pg');if(e){T.nr(gh.x,gh.z,near);e.style.left=clamp((near.s-PRE)/T.st.len*100,0,100)+'%'}if(!far)gh=null}}
  render(t,gh);if(mode==='run'||mode==='count')hud(dt);if(vivo)hudVivo(gh);else if(duelo)hudDuelo(gh);sfx();trilha(dt)}

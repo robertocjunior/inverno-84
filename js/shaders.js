@@ -97,17 +97,20 @@ const pCar=prog(`layout(location=0)in vec3 aP;layout(location=1)in vec4 aC;unifo
 void main(){vec4 p=uM*vec4(aP,1.);vP=p.xyz;vQ=aP;vC=aC;gl_Position=uVP*p;}`,
 `in vec3 vP,vQ;in vec4 vC;out vec4 o;uniform float uGhost,uSujo,uSol;uniform vec2 uPool;
 void main(){vec3 N=normalize(cross(dFdx(vP),dFdy(vP)));vec3 V=normalize(vP-uCam);if(dot(N,V)>0.)N=-N;
- if(uGhost>.5){ivec2 q=ivec2(gl_FragCoord.xy);if((q.x+q.y)%2==0)discard;if(uGhost<1.5){float f=pow(1.-abs(dot(N,V)),2.);o=vec4(vec3(.16,.55,.85)*(.25+f*1.6),1.);return;}}
  vec3 al=vC.rgb*vC.rgb;float m=vC.a;
- float bar=texture(uNoise,vQ.zy*.35+vQ.x*.2).r*.6+texture(uNoise,vQ.zy*1.3).g*.4;bar=uSujo*smoothstep(.1,.45,bar+.55-vQ.y*.72)*(m<1.||m>3.5?1.:m>2.5?.35:0.);al=mix(al,uPuf*.55,bar*.85);
+ float bar=texture(uNoise,vQ.zy*.35+vQ.x*.2).r*.6+texture(uNoise,vQ.zy*1.3).g*.4;bar=(uGhost>.5?0.:uSujo)*smoothstep(.1,.45,bar+.55-vQ.y*.72)*(m<1.||m>3.5?1.:m>2.5?.35:0.);al=mix(al,uPuf*.55,bar*.85);
  float sol=uSol*(uGhost>.5?1.:somb(vP+N*.05,-.07));vec3 L=uAmb*(.95+.55*N.y)+uSunC*max(dot(N,uSun),0.)*.62*sol+vec3(1.7,.72,.3)*uPool.x*(.5+.5*N.y)+vec3(1.9,.16,.1)*uPool.y*(.5+.5*N.y);
  vec3 c=al*L;vec3 R=reflect(V,N);float fr=pow(1.-max(dot(N,-V),0.),4.);
  float g=(m>2.5&&m<3.5?1.:m<.5?.32:.05)*(1.-bar*.9);
  c+=g*(mix(fogc(R),uZen,smoothstep(0.,.6,R.y))*(.12+fr*.7)+uSunC*pow(max(dot(R,uSun),0.),40.)*.9*sol);
  c+=uSunC*fr*.16*max(dot(V,uSun),0.)*uSol;
- if(m>.5&&m<1.5)c=vec3(1.9,.07,.04)*(.7+uBrake*2.6);
+ if(m>.5&&m<1.5)c=vec3(1.9,.07,.04)*(.7+(uGhost>.5?0.:uBrake)*2.6);
  if(m>1.5&&m<2.5)c=vec3(1.,.85,.62)*(1.+uHead*1.3);
- o=vec4(fog(c,vP),g*(.14+fr*.7));}`);
+ c=fog(c,vP);
+ /* fantasma: a própria pintura, translúcida e um pouco mais clara, com contorno de luz; some ao chegar perto */
+ if(uGhost>.5){float bo=pow(1.-max(dot(N,-V),0.),2.5);vec3 w=uAmb*1.5+uSunC*.3+.05;c+=al*.1;c=mix(c,w*(dot(c,vec3(.33))/(dot(w,vec3(.33))+.01)*.6+.4),.15)+w*bo*.6;
+  o=vec4(c,clamp(.62+bo*.3,0.,.9)*smoothstep(2.4,6.5,length(vP.xz-uCarP.xz)));return;}
+ o=vec4(c,g*(.14+fr*.7));}`);
 
 const pSky=prog(FS,`in vec2 vU;out vec4 o;uniform vec3 uR,uU,uF;uniform vec2 uTan;
 float nz(float a,float f,float y){return texture(uNoise,vec2(a*f,y)).r;}
