@@ -9,7 +9,7 @@ WebGL2 puro, sem bibliotecas e sem etapa de build.
 
 https://robertocjunior.github.io/inverno-84/
 
-Também funciona abrindo `index.html` direto do disco. O jogo é para computador: celulares e tablets abrem `celular.html`, uma página de apresentação.
+Também funciona abrindo `index.html` direto do disco. No celular e no tablet, o jogo roda sempre em tela cheia e deitado, com botões na tela. No iPhone, o Safari só permite tela cheia pelo ícone criado em **Compartilhar**, **Adicionar à Tela de Início**.
 
 Para ter a sua própria versão, com login e ranking, veja [como montar do zero](docs/do-zero.md). Para desfazer, [como apagar tudo](docs/apagar.md).
 
@@ -67,6 +67,8 @@ Controles de Xbox e compatíveis com XInput funcionam na corrida e nos menus. Li
 | LB e RB | | Trocar a categoria |
 | View | Pular passo do tutorial ou aceitar convite de duelo | Aceitar convite de duelo |
 | Menu | Pausa | Avançar |
+
+No celular, deslize o dedo no lado esquerdo para virar e use os pedais do lado direito. Arrastar no meio da tela move a câmera. Com um controle de Xbox ou XInput ligado, os botões de toque somem.
 
 ## Músicas
 
@@ -138,6 +140,7 @@ O Firestore só entrega o convite. Depois disso, os dois navegadores trocam dado
 | `js/vozes.js` | Vozes do copiloto |
 | `js/musica.js` | Listas de músicas e passagem entre faixas |
 | `js/jogo.js` | Física, câmera e corrida |
+| `js/toque.js` | Celular: tela cheia, botões de toque e som |
 | `js/controle.js` | Controle de Xbox e XInput, com vibração |
 | `js/conta.js` | Login, envio de tempos e ranking |
 | `js/duelo.js` | Duelos, fantasma do adversário e placar |

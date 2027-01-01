@@ -69,7 +69,7 @@ No primeiro uso, o Google avisa que não verificou o app. É esperado, porque o 
 
 ## 5. Últimos ajustes
 
-- Em `index.html`, troque o endereço de `og:image` pelo do seu site. Em `celular.html`, o link do código.
+- Em `index.html`, troque o endereço de `og:image` pelo do seu site.
 - Sempre que mudar arquivos em `js/`, `css/` ou `vozes/`, aumente o número `?v=` em `index.html` e `admin.html`. Sem isso, o navegador pode usar a versão antiga.
 - Envie as mudanças para a `main`. O Pages publica sozinho.
 

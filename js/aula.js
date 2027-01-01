@@ -39,8 +39,10 @@ const AULAS=[
   {id:'e6',txt:'Os obstáculos acabaram. Agora siga o copiloto por mais duas curvas. Depois delas vem a chegada.',pos:PA[2].marca.curvas[3]},
   {id:'e4',txt:'A corrida tem três parciais e a chegada. Fora da pista, o carro perde tempo. Siga até o portão.',pos:PRE+PA[2].len}],
   fim:{id:'e5',txt:'Você chegou ao fim. Agora já conhece os comandos, o copiloto e os obstáculos. Boa corrida.'}}];
+/* o que fazer em cada passo com os botões na tela */
+const NO_TOQUE={c1:'Acelera',c2:'Deslize o dedo no lado esquerdo',c3:'Freio',c4:'Freio',h1:'Direção + Mão',c5:'Pista',c6:'Câmera',e2:'Acelera',e3:'Acelera'};
 let aula=null;
-const feitas=()=>store.get('modulos')||[],arqAula=id=>falas['aula'+id]??=Object.assign(new Audio(`vozes/tutorial/${id}.mp3${VERSAO}`),{preload:'auto'});
+const feitas=()=>store.get('modulos')||[],arqAula=id=>falas['aula'+id]??=novaFala(`vozes/tutorial/${id}.mp3${VERSAO}`);
 function iniciaAula(i){const antes=aula?.antes||[M,E],L=AULAS[i];duelo=alvo=best=null;gar=false;audio();cala();
  setCar(CARS.find(c=>c.id==='quattro'),TEAMS[0]);store.set('carro',antes[0].id);store.set('equipe',antes[1].id);consertaCarro();
  if(T.st!==PA[i])build(PA[i]);const K0=PA[i].marca;if(K0.ini)T.notes=T.notes.filter(q=>q.s>K0.ini&&q.s<K0.fim);/* em Estrada, o copiloto só fala as duas curvas entre as explicações do narrador */
@@ -59,7 +61,7 @@ function proximoPasso(){const a=aula,L=AULAS[a.i];a.p++;const p=L.passos[a.p]||L
  a.pad=usaPad;Object.assign(a,{t:0,livre:0,esq:0,dir:0,puxou:0,freou:false,voltou:false,feito:false,lembrou:0,cam:camM,passo:p});
  /* fora da estrada, a ré pode estar bloqueada por uma árvore */
  if(p.id==='c4'&&Math.abs(C.d)>4.5){place(C.s);snapCam()}
- const k=a.pad?p.pad:p.teclas;$('aula').hidden=false;$('aula').className='';$('aula').innerHTML=`<small>${L.nome}${fim?', concluído':`, passo ${a.p+1} de ${L.passos.length}`}</small><p>${p.txt}</p>${p.escala?'<div class="escala">'+[1,2,3,4,5,6].map(g=>noteH({g,dir:1}).replace(/Esquerda /,'')).join('')+'</div>':''}${k?`<kbd>${k}</kbd>`:''}<i>${(a.pad?'View':'Enter')+(fim?' continua':' pula este passo')}</i>`;falaAula()}
+ const k=a.pad?p.pad:TOQUE?NO_TOQUE[p.id]:p.teclas;$('aula').hidden=false;$('aula').className='';$('aula').innerHTML=`<small>${L.nome}${fim?', concluído':`, passo ${a.p+1} de ${L.passos.length}`}</small><p>${p.txt}</p>${p.escala?'<div class="escala">'+[1,2,3,4,5,6].map(g=>noteH({g,dir:1}).replace(/Esquerda /,'')).join('')+'</div>':''}${k?`<kbd>${k}</kbd>`:''}<i>${a.pad?'View'+(fim?' continua':' pula este passo'):TOQUE?'Toque aqui para '+(fim?'continuar':'pular'):'Enter'+(fim?' continua':' pula este passo')}</i>`;falaAula()}
 function pulaPasso(){const a=aula;if(!a||mode!=='run')return;if(a.passo===AULAS[a.i].fim)return fechaAula();
  /* ao pular um trecho de pista, leva o carro para onde o próximo passo começa */
  if(C.s<a.passo.pos){place(a.passo.pos+5);snapCam()}proximoPasso()}

@@ -5,7 +5,7 @@ const ehXbox=g=>!!g&&g.connected&&g.mapping==='standard'&&/x-?box|x-?input|045e/
 let padI=-1,usaPad=false,vibra=store.get('vibra')!==false,pad0=-1,corrida0=-1,repete=0,vibraEm=0,avisouSom=false;
 const aperta=(g,n)=>g.buttons[n]?.value||+!!g.buttons[n]?.pressed,mexeu=g=>g.buttons.some((_,n)=>aperta(g,n)>.3)||g.axes.slice(0,4).some(v=>Math.abs(v)>.5);
 /* com mais de um ligado, vale o último usado */
-function controle(){const L=[...(navigator.getGamepads?.()||[])].filter(ehXbox);if(!L.length)return null;const n=L.find(g=>g.index!==padI&&mexeu(g)),a=L.find(g=>g.index===padI);if(n&&!(a&&mexeu(a)))padI=n.index;return L.find(g=>g.index===padI)||L[0]}
+function controle(){const L=[...(navigator.getGamepads?.()||[])].filter(ehXbox);marcaPad(L.length>0);if(!L.length)return null;const n=L.find(g=>g.index!==padI&&mexeu(g)),a=L.find(g=>g.index===padI);if(n&&!(a&&mexeu(a)))padI=n.index;return L.find(g=>g.index===padI)||L[0]}
 function trocaEntrada(v){if(usaPad===v)return;usaPad=v;document.body.classList.toggle('pad',v)}
 /* zona morta reescalada e curva suave: movimento curto corrige, movimento inteiro esterça tudo */
 const eixo=(v,z=.14)=>Math.abs(v||0)<z?0:Math.sign(v)*((Math.min(Math.abs(v),1)-z)/(1-z))**1.4,gatilho=v=>v<.05?0:Math.min(1,(v-.05)/.9);
@@ -28,9 +28,9 @@ function controleMenu(){const g=controle();if(!g)return;if(mexeu(g))trocaEntrada
 function popPad(sim){const e=$('pop'),b=!e.hidden&&e.querySelector(sim?'.go':'.alt');if(b)b.click()}
 function quadroControle(){const c=mode==='run'||mode==='count';if(c&&!sobreposto())pad0=-1;else controleMenu();if(c)treme()}
 /* vibração: batida no motor forte; derrapagem, atoleiro e fora da pista no leve */
-function treme(){const t=relogio();if(!vibra||!usaPad||t-vibraEm<90)return;const g=controle(),a=g?.vibrationActuator;if(!a?.playEffect)return;const sp=Math.hypot(C.vx,C.vz),chao=C.air<.16;
+function treme(){const t=relogio();if(!vibra||t-vibraEm<90)return;if(!usaPad){if(TOQUE&&C.hit>.25){vibraEm=t+200;navigator.vibrate?.(Math.round(C.hit*70))}return}const g=controle(),a=g?.vibrationActuator;if(!a?.playEffect)return;const sp=Math.hypot(C.vx,C.vz),chao=C.air<.16;
  const f=clamp(C.hit*1.3+C.shake*.35,0,1),l=clamp(chao&&mode==='run'?(Math.abs(C.d)>5.8?sp*.014:0)+Math.max(0,Math.abs(C.vl)-3)*.035+(C.ag>.3?.4:0):0,0,.6);if(f<.06&&l<.06)return;vibraEm=t;
  Promise.resolve(a.playEffect('dual-rumble',{duration:130,strongMagnitude:f,weakMagnitude:Math.max(l,f*.6)})).catch(()=>{})}
-addEventListener('keydown',()=>trocaEntrada(false),true);addEventListener('pointerdown',()=>trocaEntrada(false),true);
+addEventListener('keydown',()=>trocaEntrada(false),true);addEventListener('pointerdown',()=>{if(!TOQUE)trocaEntrada(false)},true);
 addEventListener('gamepadconnected',e=>{const ok=ehXbox(e.gamepad);if(ok)trocaEntrada(true);if($('pop').hidden)pop(ok?'Controle conectado.':'Este controle ainda não é compatível. Use um de Xbox ou XInput.',[],ok?2500:6000)});
 addEventListener('gamepaddisconnected',e=>{if(!ehXbox({...{mapping:e.gamepad.mapping,id:e.gamepad.id},connected:true})||controle())return;const era=usaPad;trocaEntrada(false);if(era&&(mode==='run'||mode==='count')&&!vivo)togglePause();if($('pop').hidden)pop('Controle desconectado.',[],4000)});

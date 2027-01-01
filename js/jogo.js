@@ -7,7 +7,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagNa
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(!vivo&&(mode==='run'||mode==='count'))togglePause()});
 let gasLargada=0;
-const input=()=>leControle({st:(K.r?1:0)-(K.l?1:0),th:K.up?1:0,br:K.dn?1:0,hb:K.hb?1:0});
+const input=()=>leControle(leToque({st:(K.r?1:0)-(K.l?1:0),th:K.up?1:0,br:K.dn?1:0,hb:K.hb?1:0}));
 
 /* ---------- Física ---------- */
 const C={},near={},GR=g=>[0,11,18,26,35,48][g]*M.vm/47;
@@ -83,10 +83,10 @@ const cam={p:[0,0,0],t:[0,0,0],a:0,f:1.1,d:0},mul=(a,b)=>{const o=new Float32Arr
 const snapCam=()=>{cam.a=C.a;cam.y=null;cam.shot=0;cam.ox=cam.oy=0};
 /* olhar em volta: arrastar com o mouse, Q e E, ou o direcional direito; a roda muda a distância */
 Object.assign(cam,{ox:0,oy:0,px:0,py:0,zo:clamp(store.get('zoom')||1,.7,1.8),mexe:false,solta:9});
-const naTela=e=>!e.target.closest?.('button,#lista,#tabela,a')&&(mode!=='pause');
-addEventListener('pointerdown',e=>{if(e.button<3&&naTela(e)){cam.mexe=true;cam.solta=0;cam.mx=e.clientX;cam.my=e.clientY}});
-addEventListener('pointermove',e=>{if(!cam.mexe)return;if(!e.buttons){cam.mexe=false;return}cam.ox-=(e.clientX-cam.mx)*.006;cam.oy=clamp(cam.oy+(e.clientY-cam.my)*.004,-.5,1.2);cam.mx=e.clientX;cam.my=e.clientY;cam.solta=0});
-for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>cam.mexe=false);
+const naTela=e=>!e.target.closest?.('button,#lista,#tabela,#tq,#lado,a')&&(mode!=='pause');
+addEventListener('pointerdown',e=>{if(e.button<3&&naTela(e)){cam.mexe=true;cam.id=e.pointerId;cam.solta=0;cam.mx=e.clientX;cam.my=e.clientY}});
+addEventListener('pointermove',e=>{if(!cam.mexe||e.pointerId!==cam.id)return;if(!e.buttons){cam.mexe=false;return}cam.ox-=(e.clientX-cam.mx)*.006;cam.oy=clamp(cam.oy+(e.clientY-cam.my)*.004,-.5,1.2);cam.mx=e.clientX;cam.my=e.clientY;cam.solta=0});
+for(const n of['pointerup','pointercancel','blur'])addEventListener(n,e=>{if(n==='blur'||e.pointerId===cam.id)cam.mexe=false});
 addEventListener('contextmenu',e=>{if(naTela(e))e.preventDefault()});
 addEventListener('wheel',e=>{if(!naTela(e)||e.ctrlKey||mode==='menu'&&!gar)return;cam.zo=clamp(cam.zo*Math.exp(Math.sign(e.deltaY)*.08),.7,1.8);store.set('zoom',cam.zo)},{passive:true});
 function olhar(dt){const g=controle(),z=v=>eixo(v,.18),corre=mode==='run'||mode==='count',s=1-Math.exp(-dt*9);

@@ -12,13 +12,13 @@ const FAIXAS={
 const VOL={menu:.5,corrida:.36,pausa:.14};
 let som=null,saindo=[],lugar='',fila={},ultima='',semTrilha=false;
 function sorteia(l){let f=fila[l];if(!f?.length){f=fila[l]=FAIXAS[l].map(a=>[Math.random(),a]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);if(f.length>1&&f[0]===ultima)f.push(f.shift())}return ultima=f.shift()}
-function toca(l){if(som)saindo.push(som);lugar=l;const e=som=new Audio('musicas/'+sorteia(l)+'.mp3');e.volume=0;
+function toca(l){if(som)saindo.push(som);lugar=l;const e=som=novaMusica('musicas/'+sorteia(l)+'.mp3');e.volume=0;
  e.onended=()=>{if(som===e){som=null;toca(lugar)}};
  /* sem o arquivo, volta a trilha sintetizada */
  e.onerror=()=>{if(som===e){som=null;semTrilha=true}};
  e.play().catch(()=>{})}
 /* chamada a cada quadro: escolhe a lista do lugar e faz a passagem entre as faixas */
-function trilha(dt){if(!AC||semTrilha)return;const corre=mode!=='menu',l=corre?T.st.grupo:'menu',liga=sound&&musica&&!document.hidden;
+function trilha(dt){if(!AC||semTrilha||TOQUE&&!tocadores.length)return;const corre=mode!=='menu',l=corre?T.st.grupo:'menu',liga=sound&&musica&&!document.hidden;
  saindo=saindo.filter(e=>{e.volume=Math.max(0,e.volume-dt*.6);if(e.volume>0&&liga)return true;e.pause();e.removeAttribute('src');return false});
  if(!liga){if(som&&!som.paused)som.pause();return}
  if(!som||l!==lugar){toca(l);return}
