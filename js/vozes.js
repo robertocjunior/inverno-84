@@ -1,4 +1,6 @@
 'use strict';
+/* mesma versão dos scripts, para o navegador não repetir áudio antigo */
+const VERSAO='?'+(document.currentScript.src.split('?')[1]||'');
 /* ---------- Copiloto ----------
    Cada copiloto é uma pasta em vozes/ com notas e reações gravadas em variações: e3l-1.mp3, batida-2.mp3... */
 const VOZES=[{id:'tecnico',nome:'Técnico'},{id:'empolgado',nome:'Empolgado'},{id:'veterano',nome:'Veterano'}];
@@ -7,7 +9,7 @@ const variacoes=k=>/^[ed]\d/.test(k)?2:3;
 let copiloto=store.get('copiloto'),daVez=null,falando=null,falas={},usadas={};
 if(copiloto!=='sorteio'&&!VOZES.some(v=>v.id===copiloto))copiloto=VOZES[0].id;
 const nota=q=>q.jump?'salto':q.lama?'atoleiro':(q.dir>0?'e':'d')+q.g+(q.long?'l':'');
-const arqVoz=(v,k,n)=>falas[v.id+k+n]??=Object.assign(new Audio(`vozes/${v.id}/${k}-${n}.mp3`),{preload:'auto'});
+const arqVoz=(v,k,n)=>falas[v.id+k+n]??=Object.assign(new Audio(`vozes/${v.id}/${k}-${n}.mp3${VERSAO}`),{preload:'auto'});
 /* 'sorteio' escolhe um copiloto por corrida; as falas do trecho são carregadas antes da largada */
 function chamaCopiloto(notas=[]){daVez=VOZES.find(v=>v.id===copiloto)||VOZES[Math.random()*VOZES.length|0];zeraReacoes();
  if(voice&&notas.length)for(const k of new Set([...notas.map(nota),...REACOES]))for(let n=1;n<=variacoes(k);n++)arqVoz(daVez,k,n)}

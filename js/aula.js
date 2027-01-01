@@ -42,7 +42,7 @@ const AULAS=[
   fim:{id:'e5',txt:'Tutorial concluído. Você está pronto para correr.'}}];
 const AVISOS={v3e:'O freio de mão não foi usado. Vamos repetir a curva.'};
 let aula=null;
-const feitas=()=>store.get('aulas')||[],arqAula=id=>falas['aula'+id]??=Object.assign(new Audio(`vozes/tutorial/${id}.mp3`),{preload:'auto'});
+const feitas=()=>store.get('aulas')||[],arqAula=id=>falas['aula'+id]??=Object.assign(new Audio(`vozes/tutorial/${id}.mp3${VERSAO}`),{preload:'auto'});
 function iniciaAula(i){const antes=aula?.antes||[M,E],L=AULAS[i];duelo=alvo=best=null;gar=false;audio();cala();
  setCar(CARS.find(c=>c.id==='quattro'),TEAMS[0]);store.set('carro',antes[0].id);store.set('equipe',antes[1].id);
  if(T.st!==ESCOLA)build(ESCOLA);T.todas??=T.notes;T.notes=L.notas?T.todas.filter(q=>q.s>MK.m[i]&&q.s<MK.m[i+1]):[];for(const q of T.notes)q.said=0;
