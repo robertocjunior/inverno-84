@@ -81,6 +81,15 @@ Todas as faixas estão em domínio público (CC0) e vieram do OpenGameArt. O vol
 
 Três copilotos gravados em português com o [ElevenLabs](https://elevenlabs.io): **Técnico**, **Empolgado** e **Veterano**. Cada um tem 82 falas, com variações da mesma nota e reações ao que acontece na corrida, como batida, salto e saída de pista. As notas de curva têm prioridade sobre as reações. Em **Opções**, escolha um deles ou o sorteio a cada corrida.
 
+## Conta e ranking
+
+O jogo roda sem conta. Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparece no ranking de cada trecho.
+
+- As contas são criadas no console do Firebase, em **Authentication > Usuários**, no formato `nome@inverno84.game`. No jogo, basta digitar `nome`.
+- O projeto usa o plano gratuito Spark.
+- As regras de acesso ficam em `firebase/firestore.rules`. Ao mudar o arquivo, publique o texto no console, em **Firestore Database > Regras**.
+- A `chave` em `js/conta.js` só identifica o projeto e não é secreta.
+
 ## Arquivos
 
 | Arquivo | Conteúdo |
@@ -94,6 +103,7 @@ Três copilotos gravados em português com o [ElevenLabs](https://elevenlabs.io)
 | `js/vozes.js` | Vozes do copiloto |
 | `js/musica.js` | Listas de músicas e passagem entre faixas |
 | `js/jogo.js` | Física, câmera e corrida |
+| `js/conta.js` | Login, envio de tempos e ranking |
 | `js/menu.js` | Menu, seleção e opções |
 
 Ao alterar um arquivo de `js/` ou `css/`, aumente o número em `?v=` no `index.html` para o navegador não usar a versão antiga.

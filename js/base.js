@@ -9,4 +9,4 @@ const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t
 const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
 const store={get(k){try{return JSON.parse(localStorage.getItem('inverno84.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('inverno84.'+k,JSON.stringify(v))}catch{}}};
 /* recordes e fantasma desligados por enquanto; true traz tudo de volta, com os tempos já salvos */
-const RECORDES=false;
+const RECORDES=true;

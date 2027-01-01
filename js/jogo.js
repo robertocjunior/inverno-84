@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- Entrada ---------- */
 const K={},KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'up',KeyW:'up',ArrowDown:'dn',KeyS:'dn',Space:'hb',KeyQ:'olhaE',KeyE:'olhaD'};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.code];
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT'&&e.code!=='Escape')return;const k=KM[e.code];
  if(mode==='run'||mode==='count'){if(k){K[k]=1;e.preventDefault()}}else if(teclaMenu(e))return;if(e.repeat)return;
  if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyC'&&mode==='run')camM=(camM+1)%3;if(e.code==='KeyM')setSound(!sound);if(e.code==='KeyR'&&mode==='run')recover()});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
@@ -53,7 +53,7 @@ function togglePause(){if(mode==='pause'){audio();show(ret)}else if(mode==='run'
 function finish(){const t=time,old=best?.t;splits.push(t);const nw=!old||t<old;if(RECORDES&&nw)store.set(recKey(T.st),{t,sp:splits,g:rec});
  $('ft').textContent=fmt(t);$('fd').textContent=!RECORDES?`${T.st.name}, ${M.name}`:nw?(old?`Novo recorde: ${(old-t).toFixed(2).replace('.',',')} s mais rápido.`:'Primeiro tempo registrado. Agora corra contra o seu fantasma.'):`Faltou ${(t-old).toFixed(2).replace('.',',')} s para o seu recorde.`;
  $('split').innerHTML=splits.map((s,i)=>{const d=best?.sp?.[i]!=null?s-best.sp[i]:null;return`<tr><td>${i<3?'Parcial '+(i+1):'Chegada'}</td><td>${fmt(s)}</td><td class="${d<0?'good':'bad'}">${d==null?'':(d<0?'−':'+')+Math.abs(d).toFixed(2)}</td></tr>`}).join('');
- blip(880,.5);blip(1318,.7);show('end');cala();for(const q of T.notes)q.said=1;reage('chegada',0)}
+ blip(880,.5);blip(1318,.7);show('end');mostraRank($('rank'),T.st,5,auto?null:envia(T.st,M));cala();for(const q of T.notes)q.said=1;reage('chegada',0)}
 let lastC=9,noteK='';
 const nCol=g=>g<3?'#ff6a59':g<5?'#ffd27a':'#a9e8cf';
 function noteH(q){if(q.lama)return`<div><svg viewBox="0 0 40 40" fill="none" stroke="#e0a873" stroke-width="4"><path d="M3 16q5.500-7 11 0t11 0 11 0M3 26q5.500-7 11 0t11 0 11 0"/></svg><b>Atoleiro</b></div>`;if(q.jump)return`<div><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4"><path d="M3 33h9l9-13 4 13h12"/><path d="M20 13l12-5m-7-3 7 3-3 7"/></svg><b>Salto</b></div>`;

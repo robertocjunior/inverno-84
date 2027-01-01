@@ -5,24 +5,26 @@ let tela='titulo',aba={},troca=0;
 const PASSOS=[['mapa','Trecho'],['carro','Veículo'],['pintura','Pintura']],passo=()=>PASSOS.findIndex(p=>p[0]===tela);
 const km=s=>(s.len/1000).toFixed(1).replace('.',',')+' km';
 const melhor=s=>CARS.reduce((a,c)=>{const b=store.get(recKey(s,c));return b&&(!a||b.t<a.t)?{t:b.t,c}:a},null);
-function show(m){mode=m;document.body.classList.toggle('run',m==='run'||m==='count');for(const k of['titulo','opcoes','recordes'])$(k).hidden=m!=='menu'||tela!==k;$('sel').hidden=m!=='menu'||passo()<0;$('pause').hidden=m!=='pause';$('fim').hidden=m!=='end';$('hud').hidden=!(m==='run'||m==='count')}
+function show(m){mode=m;document.body.classList.toggle('run',m==='run'||m==='count');for(const k of['titulo','opcoes','recordes','conta'])$(k).hidden=m!=='menu'||tela!==k;$('sel').hidden=m!=='menu'||passo()<0;$('pause').hidden=m!=='pause';$('fim').hidden=m!=='end';$('hud').hidden=!(m==='run'||m==='count')}
 function passeio(){clearFx();place(PRE+20+Math.random()*T.st.len*.6);C.vx=Math.sin(C.a)*22;C.vz=Math.cos(C.a)*22;snapCam()}
 function abre(t){const era=gar;tela=t;gar=t==='carro'||t==='pintura';cala();clearTimeout(troca);load(cur);
  if(gar){if(!era||mode!=='menu'){clearFx();place(PRE+24);cam.g=0}}else if(era||mode!=='menu'||T.st!==abre.st)passeio();abre.st=T.st;
  if(t==='mapa')aba.mapa=STAGES[cur].grupo;if(t==='carro')aba.carro=CLASSES.find(c=>c[1].includes(M))[0];
- show('menu');if(passo()>=0)desenha();if(t==='recordes')recordes();if(t==='opcoes')opcoes();foco()}
+ show('menu');if(passo()>=0)desenha();if(t==='recordes')recordes();if(t==='opcoes')opcoes();if(t==='conta')telaConta();$('rmapa').hidden=!conta||t!=='mapa';foco()}
 function foco(){const s=[...document.querySelectorAll('.screen')].find(e=>!e.hidden);(s?.querySelector('#lista [aria-pressed=true]')||s?.querySelector('.go,[data-foco]')||s?.querySelector('button'))?.focus({preventScroll:tela==='recordes'});if(tela==='recordes')$('recordes').scrollTop=0}
 const volta=()=>abre(passo()>0?PASSOS[passo()-1][0]:'titulo'),avanca=()=>{audio();passo()<2?abre(PASSOS[passo()+1][0]):start()};
 /* cada passo: abas, itens da aba, item atual e como escolher */
 const TELAS={
  mapa:{abas:GRUPOS,itens:()=>STAGES.filter(s=>s.grupo===aba.mapa),atual:()=>STAGES[cur],linha:s=>`<b>${s.name}</b><span>${s.sub}</span>`,ok:'Escolher veículo',
-  usa(s){cur=STAGES.indexOf(s);clearTimeout(troca);troca=setTimeout(()=>{load(cur);abre.st=T.st;passeio();infoMapa()},140)}},
+  usa(s){cur=STAGES.indexOf(s);clearTimeout(troca);troca=setTimeout(()=>{load(cur);abre.st=T.st;passeio();infoMapa();rankMapa()},140)}},
  carro:{abas:CLASSES.map(c=>c[0]),itens:()=>CLASSES.find(c=>c[0]===aba.carro)[1],atual:()=>M,linha:c=>`<b>${c.name}</b>`,ok:'Escolher pintura',usa:c=>setCar(c,E)},
  pintura:{abas:null,itens:()=>TEAMS,atual:()=>E,linha:e=>`<b>${e.name}</b><i>${(p=>[p.a,p.b,p.c])(paint(M,e)).map(c=>`<u style="background:${c}"></u>`).join('')}</i>`,ok:'Largar',usa:e=>setCar(M,e)}};
 function desenha(){const t=TELAS[tela],a=t.atual(),p=passo();
  $('passos').innerHTML=PASSOS.map(([k,n],i)=>`<li${i===p?' aria-current="step"':''}><button data-p="${k}"${i>p?' disabled':''}>${i+1}. ${n}${i<p?`<span>${i?M.name:STAGES[cur].name}</span>`:''}</button></li>`).join('');
  $('abas').hidden=!t.abas;$('abas').innerHTML=(t.abas||[]).map(n=>`<button data-aba="${n}" aria-pressed="${n===aba[tela]}">${n}</button>`).join('');
- $('lista').className=tela;$('lista').innerHTML=t.itens().map((e,i)=>`<button data-i="${i}" aria-pressed="${e===a}">${t.linha(e)}</button>`).join('');$('ok').textContent=t.ok;tela==='mapa'?infoMapa():infoCarro()}
+ $('lista').className=tela;$('lista').innerHTML=t.itens().map((e,i)=>`<button data-i="${i}" aria-pressed="${e===a}">${t.linha(e)}</button>`).join('');$('ok').textContent=t.ok;if(tela==='mapa'){infoMapa();rankMapa()}else infoCarro()}
+/* o ranking fica fora do #info para não recarregar a cada redesenho */
+const rankMapa=()=>mostraRank($('rmapa'),STAGES[cur],5);
 function infoMapa(){const s=STAGES[cur],b=melhor(s),pronto=T?.st===s;let d='',vb='0 0 100 40',ini='',n='';
  if(pronto){const P=[];for(let i=PRE/DS|0;i<=T.fin/DS;i+=5)P.push([T.Z[i],T.X[i]]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,m=w*.03;
   vb=`${x0-m} ${y0-m} ${w+2*m} ${h+2*m}`;d='M'+P.map(p=>p.map(v=>v.toFixed(0)).join(' ')).join('L');const c=(p,k)=>`<circle class="${k}" cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${(w*.014).toFixed(0)}"/>`;ini=c(P[0],'ini')+c(P.at(-1),'fin');n=T.notes.filter(q=>q.g).length}
@@ -43,7 +45,7 @@ function comando(c){const s=[...document.querySelectorAll('.screen')].find(e=>!e
  if(mode==='menu'&&passo()>=0){const t=TELAS[tela],L=t.itens(),i=L.indexOf(t.atual());
   if(h&&t.abas){const A=t.abas;mudaAba(A[(A.indexOf(aba[tela])+v+A.length)%A.length])}else escolhe(clamp(i+(t.abas||h?v:v*2),0,L.length-1));return true}
  if(tela==='recordes'&&mode==='menu'&&!h){$('recordes').scrollBy({top:v*120});return true}
- const B=[...s.querySelectorAll('button')],i=B.indexOf(document.activeElement);B[(i+v+B.length)%B.length]?.focus();return true}
+ const B=[...s.querySelectorAll('button,input')].filter(e=>e.offsetParent),i=B.indexOf(document.activeElement);B[(i+v+B.length)%B.length]?.focus();return true}
 function teclaMenu(e){const c={ArrowUp:'cima',ArrowDown:'baixo',ArrowLeft:'esq',ArrowRight:'dir',Escape:'volta'}[e.code];if(!c)return false;e.preventDefault();return e.repeat&&c==='volta'?true:comando(c)}
 let pad0=0;
 function controleMenu(){const g=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!g)return;const x=g.axes[0]||0,y=g.axes[1]||0,b=n=>g.buttons[n]?.value>.5;
@@ -51,7 +53,7 @@ function controleMenu(){const g=[...(navigator.getGamepads?.()||[])].find(Boolea
  const novo=m&~pad0;pad0=m;for(let i=0;i<7;i++)if(novo>>i&1){if(i===6&&mode==='pause')togglePause();else comando(L[i][0]);break}}
 
 /* ---------- Botões ---------- */
-$('jogar').onclick=()=>{audio();abre('mapa')};if(RECORDES)$('brec').onclick=()=>abre('recordes');else $('brec').remove();$('bopc').onclick=()=>abre('opcoes');
+$('jogar').onclick=()=>{audio();abre('mapa')};if(RECORDES)$('brec').onclick=()=>abre('recordes');else $('brec').remove();$('bconta').onclick=()=>abre('conta');$('bopc').onclick=()=>abre('opcoes');
 for(const t of['pointerdown','keydown'])addEventListener(t,()=>audio(),{once:true,capture:true});
 $('ok').onclick=avanca;for(const b of document.querySelectorAll('[data-volta]'))b.onclick=()=>volta();
 $('passos').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled&&b.dataset.p!==tela)abre(b.dataset.p)};
@@ -61,6 +63,6 @@ $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();b
 $('snd').onclick=()=>{setSound(!sound);audio()};$('mus').onclick=()=>{musica=!musica;store.set('musica',musica);audio();opcoes()};$('voz').onclick=()=>{audio();trocaCopiloto();opcoes()};
 $('cont').onclick=togglePause;$('pz').onclick=togglePause;
 for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{const a=b.dataset.a;if(a==='re')start();else if(a==='next'){const L=STAGES.filter(s=>s.grupo===STAGES[cur].grupo);cur=STAGES.indexOf(L[(L.indexOf(STAGES[cur])+1)%L.length]);start()}else abre(a)};
-abre('titulo');requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
+telaConta();abre('titulo');sincroniza().catch(()=>{});requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
 window.jogo={C,cam,STAGES,CARS,TEAMS,get T(){return T},get M(){return M},get tela(){return tela},get mode(){return mode},get time(){return time},get fps(){return[qH,slow/fc]},auto(v){auto=v},ir(s){place(s);snapCam()},abre,
  correr(s,c){cur=STAGES.findIndex(e=>e.id===s);setCar(CARS.find(e=>e.id===c)||M,E);start()},sim(sec){for(let i=0;i<sec*60&&(mode==='run'||mode==='count');i++)step(1/60)}};

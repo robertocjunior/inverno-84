@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Melhor tempo de cada jogador em cada trecho
+    match /trechos/{trecho}/tempos/{uid} {
+      allow read: if request.auth != null;
+      allow create: if valido(trecho, uid);
+      allow update: if valido(trecho, uid) && request.resource.data.t < resource.data.t;
+    }
+    function valido(trecho, uid) {
+      let d = request.resource.data;
+      return request.auth != null
+        && request.auth.uid == uid
+        && trecho.matches('^[a-z0-9]{2,30}$')
+        && d.keys().hasOnly(['nome', 'carro', 't', 'sp'])
+        && d.keys().hasAll(['nome', 'carro', 't', 'sp'])
+        && d.nome is string
+        && d.nome + '@inverno84.game' == request.auth.token.email
+        && d.carro is string && d.carro.size() <= 30
+        && d.t is number && d.t > 20 && d.t < 3600
+        && d.sp is list && d.sp.size() == 4;
+    }
+  }
+}

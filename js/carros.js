@@ -183,4 +183,4 @@ function enquadra(c){const p=c.pts;if(!c.cam){let alt=0,tras=0,frente=0;const V=
  M.cam=c.cam}
 setCar(M,E);
 /* recorde e fantasma por carro; o Lince mantém a chave antiga */
-const recKey=(st,m=M)=>'melhor.'+st.id+(m===CARS[0]?'':'.'+m.id);
+const recKey=(st,m=M)=>'melhor.'+(conta?conta.uid+'.':'')+st.id+(m===CARS[0]?'':'.'+m.id);
