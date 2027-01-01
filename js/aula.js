@@ -18,12 +18,12 @@ const PA=[pistaAula(0,1984,[['r',1600]]),
 const AULAS=[
  {nome:'Comandos',txt:'Acelerar, virar, frear, freio de mão e voltar à pista',passos:[
   {id:'c1',txt:'Vamos começar pelo básico. Acelere e siga pela estrada.',teclas:'↑ ou W',pad:'RT',ate:()=>C.vf>13},
-  {id:'c2',txt:'Agora vire para um lado e depois para o outro.',teclas:'← → ou A D',pad:'Direcional esquerdo',ate:a=>a.esq>.25&&a.dir>.25},
+  {id:'c2',txt:'Agora vire para um lado e depois para o outro.',teclas:'← → ou A D',pad:'Analógico esquerdo',ate:a=>a.esq>.25&&a.dir>.25},
   {id:'c3',txt:'Use o freio até parar.',teclas:'↓ ou S',pad:'LT',ate:a=>Math.abs(C.vf)<1.2&&a.freou},
   {id:'c4',txt:'Continue segurando o freio, e o carro anda de ré.',teclas:'↓ ou S',pad:'LT',ate:()=>C.vf<-2.5},
-  {id:'h1',txt:'Agora acelere, vire e puxe o freio de mão. O carro gira mais rápido, e isso ajuda nas curvas fechadas.',teclas:'← ou → + Espaço',pad:'Direcional + A',ate:a=>a.puxou>.3},
+  {id:'h1',txt:'Agora acelere, vire e puxe o freio de mão. O carro gira mais rápido, e isso ajuda nas curvas fechadas.',teclas:'← ou → + Espaço',pad:'Analógico esquerdo + A',ate:a=>a.puxou>.3},
   {id:'c5',txt:'Se sair da estrada ou ficar preso, você pode voltar para a pista. Experimente.',teclas:'R',pad:'Y',ate:a=>a.voltou},
-  {id:'c6',txt:'Troque a câmera e escolha a que enxerga melhor.',teclas:'C',ate:a=>camM!==a.cam||a.pad}],
+  {id:'c6',txt:'Troque a câmera e escolha a que enxerga melhor.',teclas:'C',pad:'X',ate:a=>camM!==a.cam}],
   fim:{id:'c7',txt:'Esses são os comandos principais.'}},
  {nome:'Copiloto',txt:'O que querem dizer o lado, o número e longa',passos:[
   {id:'n1',txt:'O copiloto descreve a estrada antes de você chegar. Primeiro o lado, depois o número.',trava:true},
@@ -56,10 +56,10 @@ function encerraAula(){if(!aula)return;const a=aula.antes;aula=null;$('aula').hi
 function falaAula(){const a=aula,{id,txt}=a.passo;cala();reagindo=false;a.fala=null;a.ler=a.t+1+txt.length*.055;if(!sound||!voice)return;const e=falando=a.fala=arqAula(id),acabou=()=>{if(a.fala===e){a.fala=null;a.ler=a.t+.3;a.livre=a.t+1.2}if(falando===e)proxima()};
  e.currentTime=0;e.onended=acabou;e.onerror=()=>{if(a.fala===e)a.fala=null;if(falando===e)proxima()};e.play().catch(e.onerror)}
 function proximoPasso(){const a=aula,L=AULAS[a.i];a.p++;const p=L.passos[a.p]||L.fim,fim=p===L.fim;if(fim){blip(880,.3);blip(1318,.4);store.set('modulos',[...new Set([...feitas(),a.i])])}
- a.pad=!![...(navigator.getGamepads?.()||[])].find(Boolean);Object.assign(a,{t:0,livre:0,esq:0,dir:0,puxou:0,freou:false,voltou:false,feito:false,lembrou:0,cam:camM,passo:p});
+ a.pad=usaPad;Object.assign(a,{t:0,livre:0,esq:0,dir:0,puxou:0,freou:false,voltou:false,feito:false,lembrou:0,cam:camM,passo:p});
  /* fora da estrada, a ré pode estar bloqueada por uma árvore */
  if(p.id==='c4'&&Math.abs(C.d)>4.5){place(C.s);snapCam()}
- const k=a.pad?p.pad:p.teclas;$('aula').hidden=false;$('aula').className='';$('aula').innerHTML=`<small>${L.nome}${fim?', concluído':`, passo ${a.p+1} de ${L.passos.length}`}</small><p>${p.txt}</p>${p.escala?'<div class="escala">'+[1,2,3,4,5,6].map(g=>noteH({g,dir:1}).replace(/Esquerda /,'')).join('')+'</div>':''}${k?`<kbd>${k}</kbd>`:''}<i>${fim?'Enter continua':'Enter pula este passo'}</i>`;falaAula()}
+ const k=a.pad?p.pad:p.teclas;$('aula').hidden=false;$('aula').className='';$('aula').innerHTML=`<small>${L.nome}${fim?', concluído':`, passo ${a.p+1} de ${L.passos.length}`}</small><p>${p.txt}</p>${p.escala?'<div class="escala">'+[1,2,3,4,5,6].map(g=>noteH({g,dir:1}).replace(/Esquerda /,'')).join('')+'</div>':''}${k?`<kbd>${k}</kbd>`:''}<i>${(a.pad?'View':'Enter')+(fim?' continua':' pula este passo')}</i>`;falaAula()}
 function pulaPasso(){const a=aula;if(!a||mode!=='run')return;if(a.passo===AULAS[a.i].fim)return fechaAula();
  /* ao pular um trecho de pista, leva o carro para onde o próximo passo começa */
  if(C.s<a.passo.pos){place(a.passo.pos+5);snapCam()}proximoPasso()}

@@ -6,10 +6,8 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagNa
  if(aula&&e.code==='Enter'&&mode==='run')pulaPasso();if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyC'&&mode==='run')camM=(camM+1)%3;if(e.code==='KeyM')setSound(!sound);if(e.code==='KeyR'&&mode==='run')recover()});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(!vivo&&(mode==='run'||mode==='count'))togglePause()});
-let padP=0;
-function input(){const i={st:(K.r?1:0)-(K.l?1:0),th:K.up?1:0,br:K.dn?1:0,hb:K.hb?1:0};
- const g=[...(navigator.getGamepads?.()||[])].find(Boolean);if(g){const x=g.axes[0]||0,b=n=>g.buttons[n]?.value||0;if(Math.abs(x)>.12)i.st=clamp(Math.sign(x)*(Math.abs(x)-.12)/.82,-1,1);if(b(14))i.st=-1;if(b(15))i.st=1;i.th=Math.max(i.th,b(7));i.br=Math.max(i.br,b(6));i.hb=Math.max(i.hb,b(0));
-  const p=b(9)>.5;if(p&&!padP)togglePause();padP=p;if(b(3)>.5&&mode==='run'&&!i.y)recover()}return i}
+let gasLargada=0;
+const input=()=>leControle({st:(K.r?1:0)-(K.l?1:0),th:K.up?1:0,br:K.dn?1:0,hb:K.hb?1:0});
 
 /* ---------- Física ---------- */
 const C={},near={},GR=g=>[0,11,18,26,35,48][g]*M.vm/47;
@@ -91,7 +89,7 @@ addEventListener('pointermove',e=>{if(!cam.mexe)return;if(!e.buttons){cam.mexe=f
 for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>cam.mexe=false);
 addEventListener('contextmenu',e=>{if(naTela(e))e.preventDefault()});
 addEventListener('wheel',e=>{if(!naTela(e)||e.ctrlKey||mode==='menu'&&!gar)return;cam.zo=clamp(cam.zo*Math.exp(Math.sign(e.deltaY)*.08),.7,1.8);store.set('zoom',cam.zo)},{passive:true});
-function olhar(dt){const g=[...(navigator.getGamepads?.()||[])].find(Boolean),z=v=>Math.abs(v||0)>.15?v:0,corre=mode==='run'||mode==='count',s=1-Math.exp(-dt*9);
+function olhar(dt){const g=controle(),z=v=>eixo(v,.18),corre=mode==='run'||mode==='count',s=1-Math.exp(-dt*9);
  const tx=(corre?(K.olhaE?1.5:0)-(K.olhaD?1.5:0):0)-z(g?.axes[2])*2.6,ty=z(g?.axes[3])*.7;cam.px+=(tx-cam.px)*s;cam.py+=(ty-cam.py)*s;if(Math.abs(tx)+Math.abs(ty)>0)cam.solta=Math.min(cam.solta,1);
  if(!cam.mexe)cam.solta+=dt;cam.ox=Math.atan2(Math.sin(cam.ox),Math.cos(cam.ox));
  /* volta para trás do carro pouco depois de soltar */
@@ -157,13 +155,13 @@ function render(t,ghost){
 
 function step(dt){
  let i=mode==='run'?(aula?.passo?.trava?{st:0,th:0,br:0,hb:1}:auto?robot():input()):gar?{st:0,th:0,br:0,hb:1}:mode==='menu'?robot():{st:0,th:0,br:mode==='end'&&C.vf>1?1:0,hb:0};
- if(mode==='count'){input();i={st:0,th:0,br:0,hb:1};cd=vivo?cdVivo():cd-dt;const n=Math.ceil(cd-.6);if(n!==lastC&&n<=3){lastC=n;if(n>0){msg(n,.8);blip(440,.18)}else{msg('Vai!',1);blip(880,.5);show('run');reage('largada',1)}}}
+ if(mode==='count'){gasLargada=input().th;i={st:0,th:0,br:0,hb:1};cd=vivo?cdVivo():cd-dt;const n=Math.ceil(cd-.6);if(n!==lastC&&n<=3){lastC=n;if(n>0){msg(n,.8);blip(440,.18)}else{msg('Vai!',1);blip(880,.5);show('run');reage('largada',1)}}}
  const n=Math.max(1,Math.ceil(dt*120));for(let k=0;k<n;k++)phys(dt/n,i);if(gar)C.br=0;
  const e=T.gh(C.x+Math.sin(C.a)*1.3,C.z+Math.cos(C.a)*1.3),g=T.gh(C.x-Math.sin(C.a)*1.3,C.z-Math.cos(C.a)*1.3),l=T.gh(C.x+Math.cos(C.a)*.8,C.z-Math.sin(C.a)*.8),r=T.gh(C.x-Math.cos(C.a)*.8,C.z+Math.sin(C.a)*.8);
  const gnd=C.air<.16,sp=Math.hypot(C.vx,C.vz);C.pp=(e-g)/2.6;const q=1-Math.exp(-dt*(gnd?16:1.6));C.p+=((gnd?C.pp:clamp(C.vy/Math.max(sp,10),-.25,.2))-C.p)*q;C.r+=((gnd?(l-r)/1.6:0)-C.r)*q;
  C.ps+=((C.th?.55:0)-(C.br&&sp>2?.9:0)-C.ps)*(1-Math.exp(-dt*7));C.rs+=(clamp(C.vl*.011,-.1,.1)*(gnd?1:.3)-C.rs)*(1-Math.exp(-dt*8));
  C.shake*=Math.exp(-dt*6);C.hit*=Math.exp(-dt*9);
- const v=Math.abs(C.vf);if(v>GR(C.gear)*.97&&C.gear<5&&gnd)C.gear++;else if(C.gear>1&&v<GR(C.gear-1)*.8)C.gear--;const rp=clamp(.25+.75*(v-GR(C.gear-1)*.55)/(GR(C.gear)-GR(C.gear-1)*.55)+(gnd?0:.2),.16,1);C.rpm+=(Math.max(rp,mode==='count'&&K.up?.8:0)-C.rpm)*(1-Math.exp(-dt*12));
+ const v=Math.abs(C.vf);if(v>GR(C.gear)*.97&&C.gear<5&&gnd)C.gear++;else if(C.gear>1&&v<GR(C.gear-1)*.8)C.gear--;const rp=clamp(.25+.75*(v-GR(C.gear-1)*.55)/(GR(C.gear)-GR(C.gear-1)*.55)+(gnd?0:.2),.16,1);C.rpm+=(Math.max(rp,mode==='count'?gasLargada*.8:0)-C.rpm)*(1-Math.exp(-dt*12));
  const st=T.st,sl=Math.abs(C.vl),off=Math.abs(C.d)>5.8;
  for(const w of[0,1]){const s=w?1:-1,x=C.x-Math.sin(C.a)*1.2+Math.cos(C.a)*.8*s,z=C.z-Math.cos(C.a)*1.2-Math.sin(C.a)*.8*s;track(w,x,z,gnd&&sp>1,clamp(.28+sl*.06+(off?.25:0),0,.75));
   const am=gnd?(sp*.022+sl*.16+(off?sp*.05:0)+(C.th&&sp<12&&mode!=='count'?.25:0)):0;let k=am*dt*42*(st.po>1?.8:1);if(C.ag>.3&&w===0&&sp>4){for(let j=0;j<3;j++){const R=Math.random;spray(C.x+(R()-.5)*1.8,C.y+.1,C.z+(R()-.5)*1.8,C.vx*.55+(R()-.5)*8,2+R()*3.5,C.vz*.55+(R()-.5)*8,.22+R()*.2,.5+R()*.4)}C.sujo=Math.min(1,(C.sujo||0)+dt*.5)}while(k>0){if(Math.random()<k){const R=Math.random;spray(x+(R()-.5)*.4,C.y+.15,z+(R()-.5)*.4,C.vx*.35+(R()-.5)*2.5+Math.cos(C.a)*C.vl*-.25,.8+R()*1.6+sl*.12,C.vz*.35+(R()-.5)*2.5+Math.sin(C.a)*C.vl*.25,.28*st.po+R()*.3+am*.1,(.5+R()*.7)*st.po)}k--}}
@@ -186,6 +184,6 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=
  if(mode!=='pause'){
   /* ao vivo o relógio não espera: quadro lento vira vários passos */
   if(vivo)for(let r=clamp(raw,.001,.25);r>0;r-=.05)step(Math.min(r,.05));else step(dt);camera(dt,t)}
- if(mode!=='run'&&mode!=='count')controleMenu();else pad0=-1;
+ quadroControle();
  let gh=null;if(vivo){if(mode==='run'||mode==='count')gh=fantasmaVivo(dt);enviaPos()}else if(mode==='run'&&alvo?.g){const k=time/.1,j=k|0,A=alvo.g[j],B=alvo.g[j+1];if(A&&B){const f=k-j;gh={x:mix(A[0],B[0],f),y:mix(A[1],B[1],f),z:mix(A[2],B[2],f),a:mix(A[3],B[3],f),p:duelo?clamp((B[1]-A[1])/Math.max(1,Math.hypot(B[0]-A[0],B[2]-A[2])),-.4,.4):0,r:0,spin:duelo?duelo.s[j]/.335:0};const far=Math.hypot(gh.x-C.x,gh.z-C.z)>(duelo?3:4.5);const e=$('pg');if(e){T.nr(gh.x,gh.z,near);e.style.left=clamp((near.s-PRE)/T.st.len*100,0,100)+'%'}if(!far)gh=null}}
  render(t,gh);if(mode==='run'||mode==='count')hud(dt);if(vivo)hudVivo(gh);else if(duelo)hudDuelo(gh);sfx();trilha(dt)}

@@ -39,7 +39,7 @@ function recordes(busca=true){if(!conta)return abre('conta');const c=conta,nada=
  $('tabela').innerHTML=`<thead><tr><th>Trecho</th><th>Recorde</th><th>Piloto</th><th>Seu tempo</th></tr></thead>`+GRUPOS.map(g=>`<tbody><tr><th colspan="4">${g}</th></tr>${STAGES.filter(s=>s.grupo===g).map(s=>{const b=melhor(s),l=lideres[s.id]?.d;
   return`<tr${l?.uid===c.uid?' class="eu"':''}><td>${s.name}</td><td>${l?fmt(l.t):l===null?nada:busca==='erro'?'':'...'}</td><td>${l?`${esc(l.nome)}<small>${esc(CARS.find(m=>m.id===l.carro)?.name||'')}</small>`:''}</td><td>${b?fmt(b.t):nada}</td></tr>`}).join('')}</tbody>`).join('');$('recordes').scrollTop=topo;
  if(busca===true)leLideres().then(()=>false,()=>'erro').then(r=>{if(conta===c&&mode==='menu'&&tela==='recordes')recordes(r)})}
-function opcoes(){$('voz').lastChild.textContent=nomeCopiloto();for(const[k,v]of[['snd',sound],['mus',musica]]){$(k).setAttribute('aria-checked',v);$(k).lastChild.textContent=v?'Ligado':'Desligado'}}
+function opcoes(){$('voz').lastChild.textContent=nomeCopiloto();for(const[k,v]of[['snd',sound],['mus',musica],['vib',vibra]]){$(k).setAttribute('aria-checked',v);$(k).lastChild.textContent=v?'Ligado':'Desligado'}}
 function setSound(v){sound=v;store.set('som',v);if(AC)au.m.gain.value=v?.7:0;if(!v)cala();opcoes()}
 
 /* setas, Enter e Esc; o controle usa os mesmos comandos */
@@ -50,13 +50,12 @@ function comando(c){if(c==='volta'&&vivo){perguntaSair();return true}const s=[..
  if(mode==='menu'&&passo()>=0){const t=TELAS[tela],L=t.itens(),i=L.indexOf(t.atual());
   if(h&&t.abas){const A=t.abas;mudaAba(A[(A.indexOf(aba[tela])+v+A.length)%A.length])}else escolhe(clamp(i+(t.abas||h?v:v*2),0,L.length-1));return true}
  if(tela==='recordes'&&mode==='menu'&&!h){$('recordes').scrollBy({top:v*120});return true}
+ if(tela==='veto'&&mode==='menu'&&s.id==='veto'&&vizinho(c))return true;
  const B=[...s.querySelectorAll('button,input')].filter(e=>e.offsetParent&&!e.disabled),i=B.indexOf(document.activeElement);B[(i+v+B.length)%B.length]?.focus();return true}
+/* na grade de trechos, vai para o botão mais perto na direção pedida */
+function vizinho(c){const a=document.activeElement?.getBoundingClientRect(),h=c==='esq'||c==='dir',v=c==='cima'||c==='esq'?-1:1;if(!a||document.activeElement.tagName!=='BUTTON')return false;let m=1e9,o=null;
+ for(const b of $('veto').querySelectorAll('button:not(:disabled)')){const r=b.getBoundingClientRect(),dx=r.left-a.left,dy=r.top-a.top,f=(h?dx:dy)*v,l=Math.abs(h?dy:dx);if(f>4&&(!h||l<r.height/2)&&f+l*2<m){m=f+l*2;o=b}}o?.focus();return true}
 function teclaMenu(e){const c={ArrowUp:'cima',ArrowDown:'baixo',ArrowLeft:'esq',ArrowRight:'dir',Escape:'volta'}[e.code];if(!c)return false;e.preventDefault();return e.repeat&&c==='volta'?true:comando(c)}
-let pad0=0;
-function controleMenu(){const g=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!g)return;const x=g.axes[0]||0,y=g.axes[1]||0,b=n=>g.buttons[n]?.value>.5;
- const L=[['cima',b(12)||y<-.6],['baixo',b(13)||y>.6],['esq',b(14)||x<-.6||b(4)],['dir',b(15)||x>.6||b(5)],['ok',b(0)],['volta',b(1)],['ok',b(9)]];let m=0;L.forEach(([,v],i)=>{if(v)m|=1<<i});padP=b(9);
- const novo=m&~pad0;pad0=m;for(let i=0;i<7;i++)if(novo>>i&1){if(i===6&&mode==='pause')togglePause();else comando(L[i][0]);break}}
-
 /* ---------- Botões ---------- */
 $('jogar').onclick=()=>{audio();abre('mapa')};if(RECORDES)$('brec').onclick=()=>abre('recordes');else $('brec').remove();$('bconta').onclick=()=>abre('conta');$('bduelos').onclick=()=>abre('duelos');$('bopc').onclick=()=>abre('opcoes');
 for(const t of['pointerdown','keydown'])addEventListener(t,()=>audio(),{once:true,capture:true});
@@ -65,7 +64,7 @@ $('passos').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled&&b.
 $('abas').onclick=e=>{const b=e.target.closest('button');if(b)mudaAba(b.dataset.aba)};
 /* primeiro clique mostra, clicar de novo no escolhido avança */
 $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();b.getAttribute('aria-pressed')==='true'?avanca():escolhe(+b.dataset.i)};
-$('snd').onclick=()=>{setSound(!sound);audio()};$('mus').onclick=()=>{musica=!musica;store.set('musica',musica);audio();opcoes()};$('voz').onclick=()=>{audio();trocaCopiloto();opcoes()};
+$('snd').onclick=()=>{setSound(!sound);audio()};$('mus').onclick=()=>{musica=!musica;store.set('musica',musica);audio();opcoes()};$('vib').onclick=()=>{vibra=!vibra;store.set('vibra',vibra);if(vibra)controle()?.vibrationActuator?.playEffect?.('dual-rumble',{duration:250,strongMagnitude:.7,weakMagnitude:.7});opcoes()};$('voz').onclick=()=>{audio();trocaCopiloto();opcoes()};
 $('cont').onclick=togglePause;$('pz').onclick=togglePause;
 for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{const a=b.dataset.a;if(a==='re')aula?iniciaAula(aula.i):start();else if(a==='next'){duelo=null;const L=STAGES.filter(s=>conta?s.grupo===STAGES[cur].grupo:livre(s));cur=STAGES.indexOf(L[(L.indexOf(STAGES[cur])+1)%L.length]);start()}else abre(a)};
 soLivres();telaConta();abre('titulo');sincroniza().catch(()=>{});requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});

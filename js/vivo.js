@@ -25,7 +25,7 @@ async function leConvites(){const c=conta,r=await banco(':runQuery',{structuredQ
  if(!f){if(chegou){chegou=null;pop()}return}
  const de=f.de.stringValue,em=f.em.timestampValue;if(chegou?.em===em)return;
  chegou={de,em,nome:f.deNome.stringValue,oferta:f.oferta.stringValue};blip(660,.2);setTimeout(()=>blip(990,.3),160);
- pop(`<b>${esc(chegou.nome)}</b> convidou você para um duelo.`,[['Aceitar','go',aceita],['Recusar','alt',recusa]])}
+ pop(`<b>${esc(chegou.nome)}</b> convidou você para um duelo.<small class="so-pad">View aceita, Y recusa no menu</small>`,[['Aceitar','go',aceita],['Recusar','alt',recusa]])}
 async function leOnline(){onlineEm=relogio();const c=conta,r=await banco(':runQuery',{structuredQuery:{from:[{collectionId:'presenca'}],where:{fieldFilter:{field:{fieldPath:'em'},op:'GREATER_THAN',value:{timestampValue:new Date(Date.now()+desvio-100000).toISOString()}}},orderBy:[{field:{fieldPath:'em'},direction:'DESCENDING'}],limit:30}});
  if(conta!==c)return;online=r.filter(x=>x.document).map(({document:d})=>({uid:d.name.split('/').pop(),nome:d.fields.nome.stringValue,livre:d.fields.livre.booleanValue})).filter(p=>p.uid!==c.uid);telaOnline()}
 /* só com a aba visível, para poupar a cota grátis do banco */

@@ -49,7 +49,7 @@ h2{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:800}
 .menu button:hover{background:#1d2e42}.menu button:focus-visible{background:var(--ice);color:#0c1420;outline:0}
 .menu .go{font-size:32px;font-weight:800;background:var(--hot);color:#160403;padding-block:10px}.menu .go:hover{background:#ff6a59}
 .op{width:min(420px,100%)}.op button{display:flex;justify-content:space-between;font-size:22px}.op span{font-weight:500}
-.teclas{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 28px;max-width:660px}
+.teclas{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:2px 28px;max-width:720px}
 .teclas div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #fff3;padding:5px 0}.teclas dt{font-weight:700}.teclas dd{margin:0;color:var(--dim)}
 #sel{gap:14px;padding-block:8.5vh;background:linear-gradient(90deg,#070c14e6,#070c1499 36%,#070c1400 52%,#070c1400 62%,#070c1480 74%,#070c14c0)}
 /* tudo em lugar fixo: passos e abas no topo, botões no rodapé; só a lista e a ficha rolam */
@@ -120,3 +120,6 @@ body.vivo .solo,body.vivo .rank button,body:not(.vivo) .duplo{display:none}#vrev
 #vmapas button:disabled{cursor:default}#vmapas .fora{opacity:.45}#vmapas .fora b{text-decoration:line-through}#vmapas .final{background:var(--ice);color:#0c1420}#vmapas .final :is(small,span){color:#3c4d5c}
 #vespera{background:#000;align-items:center;justify-content:center;gap:26px;z-index:4}#vespera>:first-child{margin-top:0}#vesp{font-size:34px;font-weight:700}#ptempo:not(:empty){margin-right:12px}
 #duelos>:first-child{margin-top:0}#online{min-height:128px;align-content:start}#online ul{max-height:232px;overflow-y:auto;scrollbar-width:thin}
+/* controle */
+body.pad .so-teclado,body:not(.pad) .so-pad{display:none!important}body.pad button:focus{outline:3px solid var(--ice);outline-offset:2px}body.pad .menu button:focus{background:var(--ice);color:#0c1420;outline:0}body.pad .menu button:focus span{color:inherit}#pop small{display:block;color:var(--dim);font-size:16px;margin-top:4px}
+#opcoes{gap:12px;padding-block:7.5vh}@media(max-height:760px){.op button{min-height:38px;padding-block:3px}}

@@ -51,7 +51,22 @@ Os nomes de veículos e equipes são fictícios. Projeto de fã, sem vínculo co
 | M | Som |
 | Esc ou P | Pausa |
 
-Também há suporte a controle de videogame; o direcional direito move a câmera. A câmera do capô é fixa.
+A câmera do capô é fixa.
+
+Controles de Xbox e compatíveis com XInput funcionam na corrida e nos menus. Ligue o controle e aperte um botão para o navegador reconhecer.
+
+| Controle | Na corrida | Nos menus |
+| --- | --- | --- |
+| RT e LT | Acelerar e frear | |
+| Analógico esquerdo | Virar | Navegar |
+| Analógico direito | Mover a câmera | Girar o carro ou rolar a lista |
+| A | Freio de mão | Avançar |
+| B | | Voltar |
+| X | Trocar câmera | |
+| Y | Voltar à pista | Recusar convite de duelo |
+| LB e RB | | Trocar a categoria |
+| View | Pular passo do tutorial ou aceitar convite de duelo | Aceitar convite de duelo |
+| Menu | Pausa | Avançar |
 
 ## Músicas
 
@@ -123,6 +138,7 @@ O Firestore só entrega o convite. Depois disso, os dois navegadores trocam dado
 | `js/vozes.js` | Vozes do copiloto |
 | `js/musica.js` | Listas de músicas e passagem entre faixas |
 | `js/jogo.js` | Física, câmera e corrida |
+| `js/controle.js` | Controle de Xbox e XInput, com vibração |
 | `js/conta.js` | Login, envio de tempos e ranking |
 | `js/duelo.js` | Duelos, fantasma do adversário e placar |
 | `js/vivo.js` | Duelo ao vivo: convite, conexão direta, escolhas e sincronia |
