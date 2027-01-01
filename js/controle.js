@@ -13,11 +13,11 @@ const eixo=(v,z=.14)=>Math.abs(v||0)<z?0:Math.sign(v)*((Math.min(Math.abs(v),1)-
 const sobreposto=()=>!$('vsai').hidden,botoesPad=g=>g.buttons.reduce((m,_,n)=>aperta(g,n)>.5?m|1<<n:m,0);
 /* corrida: soma ao teclado; ações valem uma vez por aperto */
 function leControle(i){const g=controle();if(!g)return i;if(mexeu(g))trocaEntrada(true);const b=n=>aperta(g,n),m=botoesPad(g),novo=n=>m&~corrida0&1<<n,x=eixo(g.axes[0]);
- if(x)i.st=x;if(b(14)>.5)i.st=-1;if(b(15)>.5)i.st=1;i.th=Math.max(i.th,gatilho(b(7)));i.br=Math.max(i.br,gatilho(b(6)));
- if(!sobreposto()){if(b(0)>.5)i.hb=1;const pausa=novo(9),pula=novo(8),cam=novo(2),volta=novo(3);corrida0=m;
+ if(x)i.st=x;if(b(14)>.5)i.st=-1;if(b(15)>.5)i.st=1;i.th=Math.max(i.th,gatilho(b(botoes.gas)));i.br=Math.max(i.br,gatilho(b(botoes.fre)));
+ if(!sobreposto()){if(b(botoes.hb)>.5)i.hb=1;const pausa=novo(9),pula=novo(8),cam=novo(botoes.cam),volta=novo(botoes.rec);corrida0=m;
   if(pausa)togglePause();else if(mode==='run'){if(pula){if(aula)pulaPasso();else popPad(true)}if(cam)camM=(camM+1)%3;if(volta)recover()}}else corrida0=m;return i}
 /* menus: direcional repete ao segurar; o resto vale uma vez */
-function controleMenu(){const g=controle();if(!g)return;if(mexeu(g))trocaEntrada(true);const x=g.axes[0]||0,y=g.axes[1]||0,b=n=>aperta(g,n)>.5,t=relogio();corrida0=botoesPad(g);
+function controleMenu(){const g=controle();if(!g)return;if(captando())return captaPad(g);if(mexeu(g))trocaEntrada(true);const x=g.axes[0]||0,y=g.axes[1]||0,b=n=>aperta(g,n)>.5,t=relogio();corrida0=botoesPad(g);
  const L=[['cima',b(12)||y<-.6],['baixo',b(13)||y>.6],['esq',b(14)||x<-.6],['dir',b(15)||x>.6],['aba-',b(4)],['aba+',b(5)],['ok',b(0)],['volta',b(1)],['menu',b(9)],['view',b(8)],['y',b(3)]];let m=0;L.forEach(([,v],i)=>{if(v)m|=1<<i});
  let novo=m&~pad0;const seta=m&15;if(novo&15)repete=t+420;else if(seta&&seta===(pad0&15)&&t>repete){novo|=seta;repete=t+120}pad0=m;
  const r=eixo(g.axes[3],.25),s=r&&[...document.querySelectorAll('.screen')].find(e=>!e.hidden);if(s){const e=s.id==='sel'?null:s;e?.scrollBy(0,r*16)}

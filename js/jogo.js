@@ -1,9 +1,10 @@
 'use strict';
 /* ---------- Entrada ---------- */
-const K={},KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'up',KeyW:'up',ArrowDown:'dn',KeyS:'dn',Space:'hb',KeyQ:'olhaE',KeyE:'olhaD'};
+/* KM, em comandos.js, diz a ação de cada tecla */
+const K={};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT'&&e.code!=='Escape')return;const k=KM[e.code];
  if(mode==='run'||mode==='count'){if(k){K[k]=1;e.preventDefault()}}else if(teclaMenu(e))return;if(e.repeat)return;
- if(aula&&e.code==='Enter'&&mode==='run')pulaPasso();if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyC'&&mode==='run')camM=(camM+1)%3;if(e.code==='KeyM')setSound(!sound);if(e.code==='KeyR'&&mode==='run')recover()});
+ if(aula&&e.code==='Enter'&&mode==='run')pulaPasso();if(e.code==='Escape'||k==='pausa')togglePause();if(k==='cam'&&mode==='run')camM=(camM+1)%3;if(k==='som')setSound(!sound);if(k==='rec'&&mode==='run')recover()});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(!vivo&&(mode==='run'||mode==='count'))togglePause()});
 let gasLargada=0;

@@ -51,6 +51,8 @@ Os nomes de veículos e equipes são fictícios. Projeto de fã, sem vínculo co
 | M | Som |
 | Esc ou P | Pausa |
 
+As teclas e os botões do controle podem ser trocados em **Opções > Comandos**. Esc, mouse e analógicos são fixos. A escolha fica guardada no navegador.
+
 A câmera do capô é fixa.
 
 Controles de Xbox, XInput e outros que o navegador reconheça no layout padrão, como os da GameSir, funcionam na corrida e nos menus. Ligue o controle e aperte um botão para o navegador reconhecer.

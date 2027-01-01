@@ -17,13 +17,13 @@ const PA=[pistaAula(0,1984,[['r',1600]]),
 /* ate: o que a pessoa precisa fazer; pos: até onde precisa chegar; trava: ouve com o carro parado */
 const AULAS=[
  {nome:'Comandos',txt:'Acelerar, virar, frear, freio de mão e voltar à pista',passos:[
-  {id:'c1',txt:'Vamos começar pelo básico. Acelere e siga pela estrada.',teclas:'↑ ou W',pad:'RT',ate:()=>C.vf>13},
-  {id:'c2',txt:'Agora vire para um lado e depois para o outro.',teclas:'← → ou A D',pad:'Analógico esquerdo',ate:a=>a.esq>.25&&a.dir>.25},
-  {id:'c3',txt:'Use o freio até parar.',teclas:'↓ ou S',pad:'LT',ate:a=>Math.abs(C.vf)<1.2&&a.freou},
-  {id:'c4',txt:'Continue segurando o freio, e o carro anda de ré.',teclas:'↓ ou S',pad:'LT',ate:()=>C.vf<-2.5},
-  {id:'h1',txt:'Agora acelere, vire e puxe o freio de mão. O carro gira mais rápido, e isso ajuda nas curvas fechadas.',teclas:'← ou → + Espaço',pad:'Analógico esquerdo + A',ate:a=>a.puxou>.3},
-  {id:'c5',txt:'Se sair da estrada ou ficar preso, você pode voltar para a pista. Experimente.',teclas:'R',pad:'Y',ate:a=>a.voltou},
-  {id:'c6',txt:'Troque a câmera e escolha a que enxerga melhor.',teclas:'C',pad:'X',ate:a=>camM!==a.cam}],
+  {id:'c1',txt:'Vamos começar pelo básico. Acelere e siga pela estrada.',get teclas(){return dica('up')},get pad(){return botao('gas')},ate:()=>C.vf>13},
+  {id:'c2',txt:'Agora vire para um lado e depois para o outro.',get teclas(){return dicaLados()},pad:'Analógico esquerdo',ate:a=>a.esq>.25&&a.dir>.25},
+  {id:'c3',txt:'Use o freio até parar.',get teclas(){return dica('dn')},get pad(){return botao('fre')},ate:a=>Math.abs(C.vf)<1.2&&a.freou},
+  {id:'c4',txt:'Continue segurando o freio, e o carro anda de ré.',get teclas(){return dica('dn')},get pad(){return botao('fre')},ate:()=>C.vf<-2.5},
+  {id:'h1',txt:'Agora acelere, vire e puxe o freio de mão. O carro gira mais rápido, e isso ajuda nas curvas fechadas.',get teclas(){return tecla1('l')+' ou '+tecla1('r')+' + '+tecla1('hb')},get pad(){return'Analógico esquerdo + '+botao('hb')},ate:a=>a.puxou>.3},
+  {id:'c5',txt:'Se sair da estrada ou ficar preso, você pode voltar para a pista. Experimente.',get teclas(){return dica('rec')},get pad(){return botao('rec')},ate:a=>a.voltou},
+  {id:'c6',txt:'Troque a câmera e escolha a que enxerga melhor.',get teclas(){return dica('cam')},get pad(){return botao('cam')},ate:a=>camM!==a.cam}],
   fim:{id:'c7',txt:'Esses são os comandos principais.'}},
  {nome:'Copiloto',txt:'O que querem dizer o lado, o número e longa',passos:[
   {id:'n1',txt:'O copiloto descreve a estrada antes de você chegar. Primeiro o lado, depois o número.',trava:true},
@@ -34,8 +34,8 @@ const AULAS=[
  {nome:'Estrada',txt:'Salto, atoleiro, relógio e chegada',passos:[
   {id:'e0',txt:'A estrada tem obstáculos além das curvas. Neste módulo, você vai passar por um salto e por um atoleiro.',trava:true},
   {id:'e1',txt:'O primeiro é o salto. Deixe o carro reto um pouco antes da rampa. No ar, não vire nem use o freio.',pos:PA[2].marca.salto-110},
-  {id:'e2',txt:'Deixe o carro reto e acelere.',teclas:'↑ ou W',pad:'RT',pos:PA[2].marca.salto+22},
-  {id:'e3',txt:'Agora vem um atoleiro. Entre com velocidade e continue acelerando.',teclas:'↑ ou W',pad:'RT',pos:PA[2].marca.lama+26},
+  {id:'e2',txt:'Deixe o carro reto e acelere.',get teclas(){return dica('up')},get pad(){return botao('gas')},pos:PA[2].marca.salto+22},
+  {id:'e3',txt:'Agora vem um atoleiro. Entre com velocidade e continue acelerando.',get teclas(){return dica('up')},get pad(){return botao('gas')},pos:PA[2].marca.lama+26},
   {id:'e6',txt:'Os obstáculos acabaram. Agora siga o copiloto por mais duas curvas. Depois delas vem a chegada.',pos:PA[2].marca.curvas[3]},
   {id:'e4',txt:'A corrida tem três parciais e a chegada. Fora da pista, o carro perde tempo. Siga até o portão.',pos:PRE+PA[2].len}],
   fim:{id:'e5',txt:'Você chegou ao fim. Agora já conhece os comandos, o copiloto e os obstáculos. Boa corrida.'}}];
