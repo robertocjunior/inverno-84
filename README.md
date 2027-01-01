@@ -87,7 +87,7 @@ O jogo roda sem conta. Visitantes têm um trecho e um veículo de cada categoria
 
 O tutorial fica em Opções e tem três módulos, cada um com o seu trecho (`js/aula.js`). Ele é oferecido no primeiro acesso de cada conta.
 
-`admin.html` cria jogadores e mostra o uso do Firebase. O botão só aparece para quem tem um documento em `admins/{uid}` no Firestore, criado pelo console. A página não guarda segredos: as ações exigem autorização da conta Google dona do projeto. Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparece no ranking de cada trecho.
+`admin.html` lista e cria jogadores e troca senhas. O botão só aparece para quem tem um documento em `admins/{uid}` no Firestore, criado pelo console. A página não guarda segredos: as ações exigem autorização da conta Google dona do projeto. Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparece no ranking de cada trecho.
 
 - As contas são criadas no console do Firebase, em **Authentication > Usuários**, no formato `nome@inverno84.game`. No jogo, basta digitar `nome`. No primeiro acesso, o jogo sugere trocar a senha; depois, a troca fica em **Opções** e em **Conta**.
 - O projeto usa o plano gratuito Spark.

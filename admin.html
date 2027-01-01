@@ -2,21 +2,21 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://monitoring.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; style-src 'self' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; style-src 'self' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Administração, Inverno 84</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=29">
+<link rel="stylesheet" href="css/admin.css?v=30">
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="js/admin.js?v=29" defer></script>
+<script src="js/admin.js?v=30" defer></script>
 </head>
 <body>
 <header><h1>Administração</h1><a href="./">Voltar ao jogo</a></header>
 <p id="estado" role="status">Verificando a sua conta...</p>
 <section id="porta" hidden>
-  <p>Para criar jogadores e ver o uso, confirme com a conta Google dona do projeto. A autorização vale por uma hora, só nesta aba, e não fica guardada.</p>
+  <p>Para gerenciar os jogadores, confirme com a conta Google dona do projeto. A autorização vale por uma hora, só nesta aba, e não fica guardada.</p>
   <button id="bgoogle" class="go">Continuar com o Google</button>
 </section>
 <main id="painel" hidden>
@@ -32,10 +32,15 @@
     <div id="pronto" hidden><p></p><button id="copia">Copiar convite</button></div>
   </section>
   <section>
-    <h2>Uso do Firebase hoje</h2>
-    <div id="uso"></div>
-    <p class="dica">Plano grátis. Se um limite acabar, o serviço para até a cota renovar; não há cobrança. Os números podem atrasar alguns minutos.</p>
-    <button id="atualiza">Atualizar</button>
+    <h2>Trocar senha</h2>
+    <form id="troca" autocomplete="off">
+      <label>Jogador<select id="quem" required></select></label>
+      <label>Senha nova<span class="junto"><input id="outra" required minlength="6" maxlength="60" spellcheck="false"><button type="button" id="gera2">Gerar</button></span></label>
+      <p class="dica">Use se alguém esquecer a senha. Os tempos e duelos continuam na conta.</p>
+      <button class="go" id="salva">Trocar senha</button>
+      <p id="erro2" role="alert"></p>
+    </form>
+    <div id="pronto2" hidden><p></p><button id="copia2">Copiar mensagem</button></div>
   </section>
   <section class="larga">
     <h2>Jogadores <span id="total"></span></h2>
