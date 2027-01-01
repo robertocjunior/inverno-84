@@ -80,11 +80,8 @@ const CARS=[
  {id:'x3',name:'Can-Am Maverick X3',sub:'UTV: gaiola, suspensão longa e quase nenhum peso',ac:13.6,vm:43.5,gr:3.1,sl:.9,tw:2.15,al:1.75,bk:15,hz:1.35,of:.35,lift:.26,wr:.41,nose:2,gaiola:1,dy:-.16,
   S:[[-1.5,.42,.6,.76,.5,.56,.5],[-1.35,.34,.58,.84,.6,.66,.58],[-.7,.26,.5,.78,.68,.74,.68],[.45,.26,.5,.76,.68,.74,.66],[1.15,.3,.52,.74,.6,.68,.54],[1.66,.36,.46,.52,.36,.44,.32]],
   P:[[-1.15],[-.75,1.42],[.05,1.45],[.72]],cw:[.68,.56],w:[.84,1.2,-1.2],eyes:1,arch:[.08,.53],tl:[.34,.5,.6,.68],o:{a:'#f0bd25',b:'#17181c',c:'#17181c',rim:'#2a2d33',st:'tras',n:8}},
- {id:'atego',name:'Mercedes-Benz Atego',sub:'Caminhão de prova: demora a parar e não sente atoleiro',ac:10.6,vm:42.5,gr:2.85,sl:.5,tw:1.3,al:2.1,bk:11.5,hz:.42,of:.22,lift:.42,wr:.52,nose:1,camera:1.45,olho:1.75,raio:1.2,bau:1,dy:.1,
-  S:[[-2.75,.42,.66,.86,.94,.98,.98],[-2.65,.36,.66,.9,1,1.03,1.02],[-1,.34,.66,.9,1,1.03,1.02],[.7,.34,.66,.94,1,1.04,1.03],[2.1,.34,.7,1.12,1.01,1.05,1.03],[2.32,.38,.72,1.1,.96,1,.97]],
-  P:[[.72],[.8,2.08],[2,2.1],[2.28]],cw:[1.02,.94],w:[1,1.52,-1.62],arch:[.07,.64],tl:[.72,.94,.6,.74],rack:'farois',o:{a:'#f0f0ec',b:'#1d49b8',c:'#f2c230',rim:'#d8dbe0',st:'duo',n:5}}
 ];
-const CLASSES=[['Clássicos','lince mini escort a110 stratos'],['Anos 80 e 90','quattro t16 r5 rs200 delta celica'],['WRC','impreza evo p206 xsara'],['Dakar e Sertões','dakar pajero hilux ranger l200 t4 x3 atego'],['Jipes','willys band']].map(([n,l])=>[n,l.split(' ').map(i=>CARS.find(c=>c.id===i))]);
+const CLASSES=[['Clássicos','lince mini escort a110 stratos'],['Anos 80 e 90','quattro t16 r5 rs200 delta celica'],['WRC','impreza evo p206 xsara'],['Dakar e Sertões','dakar pajero hilux ranger l200 t4 x3'],['Jipes','willys band']].map(([n,l])=>[n,l.split(' ').map(i=>CARS.find(c=>c.id===i))]);
 /* a cor principal, b secundária, c detalhe, n número; st estilo da pintura. Original usa a pintura do carro */
 const TEAMS=[
  {id:'original',name:'Original'},
@@ -160,7 +157,6 @@ const carMesh=(M,E)=>mesh(q=>{
    box(q,s*.3-.2,s*.3+.2,.5+up,.62+up,-.55,-.1,DRK,4);box(q,s*.3-.2,s*.3+.2,.6+up,1.16+up,-.68,-.55,DRK,4);box(q,s*.3-.19,s*.3+.19,.62+up,1.02+up,-.52,-.28,N===DRK?'#b5352a':A,4);box(q,s*.3-.13,s*.3+.13,1.04+up,1.3+up,-.52,-.24,s>0?WHT:D===A?N:A);box(q,s*.3-.1,s*.3+.1,1.12+up,1.22+up,-.245,-.23,GLS,3)}
   for(let i=1;i<qn;i++)tubo([-tw,Q[i][1],Q[i][0]],[tw,Q[i][1],Q[i][0]],D);box(q,-tw,tw,yt-.01,yt+.03,Q[1][0],Q[2][0]+.06,A);box(q,-.4,.4,yt+.03,yt+.13,Q[2][0]-.02,Q[2][0]+.06,WHT,2);disco(0,top0(-1.1)+.2,-1.2,W*.85,.1)}
  /* baú do caminhão */
- if(M.bau){const z0=B[0]+.05,z1=Q[0][0]-.1,y=S[1][3],X=1.06;box(q,-X,X,y+.02,y+1.02,z0,z1,A);box(q,-X-.01,X+.01,y+.3,y+.62,z0-.01,z1+.01,D);box(q,-X-.015,X+.015,y+.64,y+.7,z0-.015,z1+.015,N);box(q,-X+.05,X-.05,y+1.02,y+1.07,z0+.05,z1-.05,DRK,4);box(q,-.95,-.55,yt-.04,yt+.16,z1+.25,z1+.6,DRK,4)}
  if(M.scoop)box(q,-.16,.16,yt-.03,yt+.08,t1-.4,t1-.1,DRK,4);
  const u0=Q[1][0],v0=Q[1][1];
  if(M.wing==='teto')box(q,-tw-.03,tw+.03,v0-.01,v0+.05,u0-.32,u0+.06,D);

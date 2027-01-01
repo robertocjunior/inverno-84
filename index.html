@@ -5,12 +5,12 @@
 <script>/* celular e tablet: o jogo é para computador, abre a página de apresentação */if(matchMedia("(pointer:coarse) and (hover:none)").matches||/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent))location.replace("celular.html")</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Inverno 84</title>
-<meta name="description" content="Rally contra o relógio no navegador, em 33 trechos inspirados em lugares reais: WRC, Inverno, Dakar, Sertões e Brasil. 25 veículos.">
+<meta name="description" content="Rally contra o relógio no navegador, em 33 trechos inspirados em lugares reais: WRC, Inverno, Dakar, Sertões e Brasil. 24 veículos.">
 <meta property="og:title" content="Inverno 84">
 <meta property="og:description" content="Rally contra o relógio no navegador, dos clássicos do WRC ao barro do Brasil.">
 <meta property="og:image" content="https://robertocjunior.github.io/inverno-84/img/juparana.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/jogo.css?v=5">
+<link rel="stylesheet" href="css/jogo.css?v=6">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -27,7 +27,7 @@
 <main id="titulo" class="screen" hidden>
   <h1>Inverno 84</h1>
   <p class="lead">Rally contra o relógio, dos clássicos do WRC ao barro do Brasil.</p>
-  <nav class="menu"><button class="go" id="jogar">Correr</button><button id="rapida">Corrida rápida</button><button id="brec">Recordes</button><button id="bopc">Opções</button></nav>
+  <nav class="menu"><button class="go" id="jogar">Correr</button><button id="brec">Recordes</button><button id="bopc">Opções</button></nav>
 </main>
 <section id="sel" class="screen" hidden>
   <ol id="passos"></ol>
@@ -55,14 +55,14 @@
   <div class="row"><button class="go" data-a="re">Correr de novo</button><button class="alt" data-a="next">Próximo trecho</button><button class="alt" data-a="mapa">Trocar trecho</button><button class="alt" data-a="carro">Trocar veículo</button><button class="alt" data-a="titulo">Menu inicial</button></div>
 </section>
 
-<script src="js/base.js?v=5"></script>
-<script src="js/trechos.js?v=5"></script>
-<script src="js/shaders.js?v=5"></script>
-<script src="js/sprites.js?v=5"></script>
-<script src="js/carros.js?v=5"></script>
-<script src="js/pista.js?v=5"></script>
-<script src="js/efeitos.js?v=5"></script>
-<script src="js/jogo.js?v=5"></script>
-<script src="js/menu.js?v=5"></script>
+<script src="js/base.js?v=6"></script>
+<script src="js/trechos.js?v=6"></script>
+<script src="js/shaders.js?v=6"></script>
+<script src="js/sprites.js?v=6"></script>
+<script src="js/carros.js?v=6"></script>
+<script src="js/pista.js?v=6"></script>
+<script src="js/efeitos.js?v=6"></script>
+<script src="js/jogo.js?v=6"></script>
+<script src="js/menu.js?v=6"></script>
 </body>
 </html>

@@ -26,9 +26,9 @@ function desenha(){const t=TELAS[tela],a=t.atual(),p=passo();
 function infoMapa(){const s=STAGES[cur],b=melhor(s),pronto=T?.st===s;let d='',vb='0 0 100 40',ini='',n='';
  if(pronto){const P=[];for(let i=PRE/DS|0;i<=T.fin/DS;i+=5)P.push([T.Z[i],T.X[i]]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,m=w*.03;
   vb=`${x0-m} ${y0-m} ${w+2*m} ${h+2*m}`;d='M'+P.map(p=>p.map(v=>v.toFixed(0)).join(' ')).join('L');const c=(p,k)=>`<circle class="${k}" cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${(w*.014).toFixed(0)}"/>`;ini=c(P[0],'ini')+c(P.at(-1),'fin');n=T.notes.filter(q=>q.g).length}
- $('info').innerHTML=`<h3>${s.name}</h3><p>${s.txt}</p><svg viewBox="${vb}" role="img" aria-label="Traçado de ${s.name}"><path d="${d}"/>${ini}</svg><dl><div><dt>Piso</dt><dd>${s.piso}</dd></div><div><dt>Extensão</dt><dd>${km(s)}</dd></div><div><dt>Curvas</dt><dd>${n||'...'}</dd></div><div><dt>Recorde</dt><dd>${b?fmt(b.t):'Sem tempo'}</dd></div></dl>`}
+ $('info').innerHTML=`<h3>${s.name}</h3><p>${s.txt}</p><svg viewBox="${vb}" role="img" aria-label="Traçado de ${s.name}"><path d="${d}"/>${ini}</svg><dl><div><dt>Piso</dt><dd>${s.piso}</dd></div><div><dt>Extensão</dt><dd>${km(s)}</dd></div><div><dt>Curvas</dt><dd>${n||'...'}</dd></div>${RECORDES?`<div><dt>Recorde</dt><dd>${b?fmt(b.t):'Sem tempo'}</dd></div>`:''}</dl>`}
 function infoCarro(){const b=store.get(recKey(STAGES[cur]));
- $('info').innerHTML=`<h3>${M.name}</h3><p>${M.sub}</p><div id="stats">${[['Velocidade',(M.vm-38)/13],['Arranque',(M.ac-8)/6.4],['Aderência',(M.gr-M.sl*.5-1.6)/1.8],['Agilidade',(M.tw-1.1)/1.1],['Fora de estrada',1.3-(M.of||1)*.95]].map(([n,v])=>`<div>${n}<i><u style="width:${clamp(v,.08,1)*100}%"></u></i></div>`).join('')}</div><dl><div><dt>Trecho</dt><dd>${STAGES[cur].name}</dd></div><div><dt>Seu tempo com ele</dt><dd>${b?fmt(b.t):'Sem tempo'}</dd></div></dl>`}
+ $('info').innerHTML=`<h3>${M.name}</h3><p>${M.sub}</p><div id="stats">${[['Velocidade',(M.vm-38)/13],['Arranque',(M.ac-8)/6.4],['Aderência',(M.gr-M.sl*.5-1.6)/1.8],['Agilidade',(M.tw-1.1)/1.1],['Fora de estrada',1.3-(M.of||1)*.95]].map(([n,v])=>`<div>${n}<i><u style="width:${clamp(v,.08,1)*100}%"></u></i></div>`).join('')}</div><dl><div><dt>Trecho</dt><dd>${STAGES[cur].name}</dd></div>${RECORDES?`<div><dt>Seu tempo com ele</dt><dd>${b?fmt(b.t):'Sem tempo'}</dd></div>`:''}</dl>`}
 function escolhe(i){const t=TELAS[tela],e=t.itens()[i];if(!e)return;t.usa(e);for(const b of $('lista').children)b.setAttribute('aria-pressed',+b.dataset.i===i);const b=$('lista').children[i];b.focus();b.scrollIntoView({block:'nearest'});tela==='mapa'?infoMapa():infoCarro()}
 function mudaAba(n){const t=TELAS[tela];if(!t.abas)return;aba[tela]=n;const a=t.atual(),L=t.itens();if(!L.includes(a))t.usa(L[0]);desenha();foco()}
 function recordes(){$('tabela').innerHTML=GRUPOS.map(g=>`<tbody><tr><th colspan="3">${g}</th></tr>${STAGES.filter(s=>s.grupo===g).map(s=>{const b=melhor(s);return`<tr><td>${s.name}</td><td>${b?fmt(b.t):'<span>Sem tempo</span>'}</td><td>${b?b.c.name:''}</td></tr>`}).join('')}</tbody>`).join('')}
@@ -51,7 +51,7 @@ function controleMenu(){const g=[...(navigator.getGamepads?.()||[])].find(Boolea
  const novo=m&~pad0;pad0=m;for(let i=0;i<7;i++)if(novo>>i&1){if(i===6&&mode==='pause')togglePause();else comando(L[i][0]);break}}
 
 /* ---------- Botões ---------- */
-$('jogar').onclick=()=>{audio();abre('mapa')};$('rapida').onclick=()=>start();$('brec').onclick=()=>abre('recordes');$('bopc').onclick=()=>abre('opcoes');
+$('jogar').onclick=()=>{audio();abre('mapa')};if(RECORDES)$('brec').onclick=()=>abre('recordes');else $('brec').remove();$('bopc').onclick=()=>abre('opcoes');
 $('ok').onclick=avanca;for(const b of document.querySelectorAll('[data-volta]'))b.onclick=()=>volta();
 $('passos').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled&&b.dataset.p!==tela)abre(b.dataset.p)};
 $('abas').onclick=e=>{const b=e.target.closest('button');if(b)mudaAba(b.dataset.aba)};
@@ -60,8 +60,6 @@ $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();b
 $('snd').onclick=()=>{setSound(!sound);audio()};$('mus').onclick=()=>{musica=!musica;store.set('musica',musica);audio();opcoes()};$('voz').onclick=()=>{voice=!voice;store.set('voz',voice);opcoes()};
 $('cont').onclick=togglePause;$('pz').onclick=togglePause;
 for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{const a=b.dataset.a;if(a==='re')start();else if(a==='next'){const L=STAGES.filter(s=>s.grupo===STAGES[cur].grupo);cur=STAGES.indexOf(L[(L.indexOf(STAGES[cur])+1)%L.length]);start()}else abre(a)};
-/* o botão Corrida rápida repete a última escolha */
-$('rapida').title=`${STAGES[cur].name}, ${M.name}`;
 abre('titulo');requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
 window.jogo={C,cam,STAGES,CARS,TEAMS,get T(){return T},get M(){return M},get tela(){return tela},get mode(){return mode},get time(){return time},get fps(){return[qH,slow/fc]},auto(v){auto=v},ir(s){place(s);snapCam()},abre,
  correr(s,c){cur=STAGES.findIndex(e=>e.id===s);setCar(CARS.find(e=>e.id===c)||M,E);start()},sim(sec){for(let i=0;i<sec*60&&(mode==='run'||mode==='count');i++)step(1/60)}};
