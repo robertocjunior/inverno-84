@@ -65,7 +65,7 @@ void main(){vec3 v=iP-uCam;vec3 r=normalize(vec3(-v.z,0.,v.x)+1e-5);
  if(iS.z<50.)r=vec3(-cos(iS.z),0.,sin(iS.z));
  float sw=iL.z*sin(uT*1.4+iP.x*.3+iP.z*.21)*.022*iS.y*aC.y*aC.y;
  /* estacas: nunca mais finas que um pixel, para aparecerem de longe */
- float lg=iS.x<.6?max(iS.x,min(length(v)*.014,3.2)):iS.x;
+ float lg=iS.x<.6?max(iS.x,min(length(v)*.0135,2.6)):iS.x;
  vec3 p=iP+r*((aC.x-.5)*lg+sw);p.y+=aC.y*iS.y;
  float fx=iS.z<50.&&iS.x>12.&&dot(cross(r,vec3(0.,1.,0.)),v)>0.?1.-aC.x:aC.x;vU=vec2(mix(iU.x,iU.z,fx),mix(iU.w,iU.y,aC.y));vP=p;vR=r;vC=aC;vL=iL;vB=vec4(min(iU.x,iU.z),iU.y,max(iU.x,iU.z),iU.w);
  vRim=vec2(dot(uSun,r)*sign(iU.z-iU.x),-uSun.y-.25);gl_Position=uVP*vec4(p,1.);}`,
@@ -82,6 +82,8 @@ void main(){vec4 t=(vB.z-vB.x)*2048.<12.?textureLod(uAtlas,vU,0.):texture(uAtlas
  L+=vec3(1.7,.72,.3)*vL.x*1.4*(1.1-vC.y)+vec3(1.9,.16,.1)*vL.y*(1.1-vC.y);
  vec3 c=al*L+uSunC*rim*back*(.07+al*.55);
  vec3 e=texture(uEmis,vU).rgb;c+=e*e*3.4;
+ /* estaca distante reflete um pouco, para não sumir fora do farol */
+ if((vB.z-vB.x)*2048.<12.)c+=al*.3*smoothstep(30.,70.,length(vP-uCam));
  c=fog(c,vP);c+=e*e*.7;o=vec4(c,1.);}`);
 
 const pCar=prog(`layout(location=0)in vec3 aP;layout(location=1)in vec4 aC;uniform mat4 uVP,uM;out vec3 vP,vQ;out vec4 vC;
