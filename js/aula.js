@@ -13,7 +13,7 @@ const MAPA=(()=>{const a=[['r',700],['r',190],['c',1,4,.9],['r',210],['c',-1,2,1
  const fim=t=>PRE+pistaAula(1,0,t).len,m=pistaAula(1,1984,[...a,...b,...c]);m.marca.ini=fim(a);m.marca.fim=fim([...a,...b]);m.portoes=[fim(a.slice(0,1)),m.marca.ini,m.marca.fim];return m})();
 const PA=[pistaAula(0,1984,[['r',1600]]),
  MAPA,
- pistaAula(2,1986,[['s',1100],['r',60],['l',760],['r',620]])];
+ pistaAula(2,1986,[['r',170],['c',-1,5,.7],['r',60],['c',1,4,.9],['s',230],['c',-1,4,.9],['l',240],['c',1,3,1.1],['r',100],['c',-1,4,.9],['r',120],['c',1,6,.6],['r',110]])];
 /* ate: o que a pessoa precisa fazer; pos: até onde precisa chegar; trava: ouve com o carro parado */
 const AULAS=[
  {nome:'Comandos',txt:'Acelerar, virar, frear, freio de mão e voltar à pista',passos:[
@@ -32,16 +32,17 @@ const AULAS=[
   {id:'n4',txt:'O aviso também aparece no alto da tela. Siga as notas até o fim do trecho.',pos:MAPA.marca.fim-25}],
   fim:{id:'n5',txt:'É assim que o copiloto ajuda você na corrida.'}},
  {nome:'Estrada',txt:'Salto, atoleiro, relógio e chegada',passos:[
-  {id:'e1',txt:'Antes de um salto, deixe o carro reto e não use o freio no ar.',pos:PA[2].marca.salto-250},
-  {id:'e2',txt:'Acelere. O salto está logo à frente.',teclas:'↑ ou W',pad:'RT',pos:PA[2].marca.salto+22},
-  {id:'e3',txt:'Agora vem um atoleiro. Entre com velocidade e continue acelerando.',teclas:'↑ ou W',pad:'RT',pos:PA[2].marca.lama+26},
+  {id:'e1',txt:'Antes de um salto, deixe o carro reto e não use o freio no ar.',pos:PA[2].marca.salto-100},
+  {id:'e2',txt:'Acelere. O salto está logo à frente.',teclas:'↑ ou W',pad:'RT',pos:PA[2].marca.curvas[2]},
+  {id:'e3',txt:'Agora vem um atoleiro. Entre com velocidade e continue acelerando.',teclas:'↑ ou W',pad:'RT',pos:PA[2].marca.curvas[4]},
   {id:'e4',txt:'A corrida tem três parciais e a chegada. Fora da pista, o carro perde tempo. Siga até o portão.',pos:PRE+PA[2].len}],
   fim:{id:'e5',txt:'Tutorial concluído. Você está pronto para correr.'}}];
 let aula=null;
 const feitas=()=>store.get('modulos')||[],arqAula=id=>falas['aula'+id]??=Object.assign(new Audio(`vozes/tutorial/${id}.mp3${VERSAO}`),{preload:'auto'});
 function iniciaAula(i){const antes=aula?.antes||[M,E],L=AULAS[i];duelo=alvo=best=null;gar=false;audio();cala();
  setCar(CARS.find(c=>c.id==='quattro'),TEAMS[0]);store.set('carro',antes[0].id);store.set('equipe',antes[1].id);
- if(T.st!==PA[i])build(PA[i]);const K0=PA[i].marca;if(K0.ini)T.notes=T.notes.filter(q=>q.s>K0.ini&&q.s<K0.fim);for(const q of T.notes)q.said=0;
+ if(T.st!==PA[i])build(PA[i]);const K0=PA[i].marca;if(K0.ini)T.notes=T.notes.filter(q=>q.s>K0.ini&&q.s<K0.fim);/* em Estrada, o narrador já anuncia o salto e o atoleiro, e fala durante a última curva */
+ for(const q of T.notes)q.said=+(i===2&&(q.jump||q.lama||q.s>K0.curvas[4]));
  clearFx();place((K0.ini||PRE)+14);C.sujo=0;time=0;cpi=9;splits=[];rec=[];ni=0;noteK='';$('note').innerHTML='';camM=0;
  aula={i,p:-1,antes};chamaCopiloto();daVez=VOZES.find(v=>v.id==='veterano');
  for(const p of[...L.passos,L.fim])arqAula(p.id);for(const q of T.notes)arqVoz(daVez,nota(q),1);
