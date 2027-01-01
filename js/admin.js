@@ -3,7 +3,7 @@
    Nada aqui é secreto. A marca em admins/{uid} só mostra o painel; quem autoriza de verdade é o Google: as chamadas abaixo
    só funcionam com a conta dona do projeto. A autorização fica nesta variável, some ao fechar a aba e vence em uma hora. */
 const PROJETO='inverno-84',CHAVE='AIzaSyAQrou5646QcY2GxeR8WvliSs8yr49kago',DOMINIO='@inverno84.game',
- CLIENTE='', /* ID do cliente OAuth (Web); é público */
+ CLIENTE='1056042609734-qou97qbr66fs9sncovb3u2f13g7efp82.apps.googleusercontent.com', /* ID do cliente OAuth (Web); é público */
  ESCOPOS='https://www.googleapis.com/auth/firebase',
  CONTAS='https://identitytoolkit.googleapis.com/v1/';
 const $=id=>document.getElementById(id),num=v=>v.toLocaleString('pt-BR'),diz=t=>{$('estado').textContent=t};
