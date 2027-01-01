@@ -55,7 +55,7 @@ function build(st){
  if(st.baliza)for(let s=PRE;s<PRE+st.len;s+=26)for(const sd of[-1,1]){const[x,z]=side(s,sd*6.9);if(clear(x,z,6.2))put(st.baliza,x,z,1.5,{flip:false})}
  for(const q of notes)if(!q.jump&&q.g<4)for(let k=0;k<(q.g<3?3:2);k++){const i=Math.round((q.s+14+k*9)/DS),[x,z]=side(i*DS,q.dir*9.2);if(clear(x,z,7.5))put('chev',x,z,1.9,{v:q.dir<0?1:0,flip:false,rad:.6})}
  const fans=(s,m)=>{for(let k=0;k<m;k++){const sd=r()<.5?-1:1,[x,z]=side(s+(r()-.5)*36,sd*(8.4+r()*3));if(clear(x,z,8))put('fan',x,z,1.75+r()*.2,{sway:1.5,sink:.05})}};
- const cps=[.25,.5,.75].map(f=>PRE+st.len*f),fin=PRE+st.len;
+ const cps=st.portoes||[.25,.5,.75].map(f=>PRE+st.len*f),fin=PRE+st.len;
  for(const[s,v]of[[PRE+6,0],...cps.map(c=>[c,1]),[fin,2]]){const[x,z,a]=side(s,0);put('gate',x,z,7.6,{v,ang:a,flip:false,sink:.3});glow(x,z,17,2,.3);fans(s,v===1?14:30)}
  for(const j of J)fans(j+18,9);
  if(st.casa)for(let s=PRE+60;s<PRE+st.len;s+=330+r()*260){const sd=r()<.5?-1:1,[x,z]=side(s,sd*(19+r()*6));if(!clear(x,z,15)||AG&&gh(x,z)<AG.y+1)continue;for(let i=spr.length;i--;)if(Math.hypot(spr[i].x-x,spr[i].z-z)<8)spr.splice(i,1);put(st.casa,x,z,5.6,{flip:false,rad:4,sink:.5});glow(x,z,13,1,.7)}

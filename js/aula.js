@@ -1,16 +1,20 @@
 'use strict';
 /* ---------- Tutorial ----------
-   Três módulos, cada um com o seu trecho, fora da lista de corridas. A explicação acontece com o carro andando.
+   Três módulos, cada um com o seu trecho, fora da lista de corridas. Comandos e Estrada explicam com o carro andando; Copiloto explica antes de largar.
    Um passo termina quando a pessoa faz o que foi pedido e a fala acaba: fazer antes conta, mas não corta a frase.
    A voz fica em vozes/tutorial/<passo>.mp3; sem o áudio, fica o texto na tela. */
 const RAIO={1:28,2:38,3:55,4:80,5:125,6:180};
 /* r reta, c curva (lado, número, ângulo), s reta com salto, l reta com atoleiro */
 function pistaAula(k,seed,traco){let s=PRE+10;const c=[],o={};for(const t of traco){const L=t[0]==='c'?Math.max(t[3]*RAIO[t[2]],16):t[1];if(t[0]==='c')c.push(s+L);if(t[0]==='s')o.salto=s+L*.45;if(t[0]==='l')o.lama=s+L*.5;s+=L}
  return{...STAGES.find(e=>e.id==='cacau'),id:'aula'+k,name:'Tutorial',sub:'',txt:'',seed,len:s-PRE,rel:.35,poca:0,atoleiro:0,traco,lamaEm:o.lama?[o.lama]:[],marca:{curvas:c,...o}}}
+/* mapa do módulo Copiloto: usa só o terceiro pedaço do traçado, com cinco curvas */
+const MAPA=(()=>{const a=[['r',700],['r',190],['c',1,4,.9],['r',210],['c',-1,2,1.3],['r',190],['c',1,2,1.2],['r',150]],
+ b=[['r',170],['c',-1,3,1.2],['r',140],['c',1,5,.9],['r',160],['c',-1,4,1.25],['r',170],['c',1,1,1.4],['r',150],['c',-1,6,.65],['r',170]],c=[['s',340],['r',60],['l',300],['r',330]];
+ const fim=t=>PRE+pistaAula(1,0,t).len,m=pistaAula(1,1984,[...a,...b,...c]);m.marca.ini=fim(a);m.marca.fim=fim([...a,...b]);m.portoes=[fim(a.slice(0,1)),m.marca.ini,m.marca.fim];return m})();
 const PA=[pistaAula(0,1984,[['r',1600]]),
- pistaAula(1,1985,[['r',560],['c',-1,3,1.05],['r',600],['c',1,1,1.4],['r',150],['c',-1,6,.65],['r',540],['c',1,4,1.2],['r',540],['c',-1,2,1.2],['r',170],['c',1,5,.9],['r',160],['c',-1,3,1],['r',150]]),
+ MAPA,
  pistaAula(2,1986,[['s',1100],['r',60],['l',760],['r',620]])];
-/* ate: o que a pessoa precisa fazer; pos: ou até onde precisa chegar */
+/* ate: o que a pessoa precisa fazer; pos: até onde precisa chegar; trava: ouve com o carro parado */
 const AULAS=[
  {nome:'Comandos',txt:'Acelerar, virar, frear, freio de mão e voltar à pista',passos:[
   {id:'c1',txt:'Vamos começar pelo básico. Acelere e siga pela estrada.',teclas:'↑ ou W',pad:'RT',ate:()=>C.vf>13},
@@ -22,10 +26,10 @@ const AULAS=[
   {id:'c6',txt:'Troque a câmera e escolha a que enxerga melhor.',teclas:'C',ate:a=>camM!==a.cam||a.pad}],
   fim:{id:'c7',txt:'Esses são os comandos principais.'}},
  {nome:'Copiloto',txt:'O que querem dizer o lado, o número e longa',passos:[
-  {id:'n1',txt:'O copiloto descreve a estrada antes de você chegar. Primeiro o lado, depois o número.',pos:PA[1].marca.curvas[0]+15},
-  {id:'n2',txt:'Quanto menor o número, mais fechada a curva. Um é quase parando. Seis é quase reta.',escala:true,pos:PA[1].marca.curvas[2]+15},
-  {id:'n3',txt:'Longa significa que a curva demora a terminar. Espere para acelerar.',pos:PA[1].marca.curvas[3]+15},
-  {id:'n4',txt:'O aviso também aparece no alto da tela. Siga as notas até o fim do trecho.',pos:PA[1].marca.curvas[6]+30}],
+  {id:'n1',txt:'O copiloto descreve a estrada antes de você chegar. Primeiro o lado, depois o número.',trava:true},
+  {id:'n2',txt:'Quanto menor o número, mais fechada a curva. Um é quase parando. Seis é quase reta.',trava:true,escala:true},
+  {id:'n3',txt:'Longa significa que a curva demora a terminar. Espere para acelerar.',trava:true},
+  {id:'n4',txt:'O aviso também aparece no alto da tela. Siga as notas até o fim do trecho.',pos:MAPA.marca.fim-25}],
   fim:{id:'n5',txt:'É assim que o copiloto ajuda você na corrida.'}},
  {nome:'Estrada',txt:'Salto, atoleiro, relógio e chegada',passos:[
   {id:'e1',txt:'Antes de um salto, deixe o carro reto e não use o freio no ar.',pos:PA[2].marca.salto-250},
@@ -37,8 +41,8 @@ let aula=null;
 const feitas=()=>store.get('modulos')||[],arqAula=id=>falas['aula'+id]??=Object.assign(new Audio(`vozes/tutorial/${id}.mp3${VERSAO}`),{preload:'auto'});
 function iniciaAula(i){const antes=aula?.antes||[M,E],L=AULAS[i];duelo=alvo=best=null;gar=false;audio();cala();
  setCar(CARS.find(c=>c.id==='quattro'),TEAMS[0]);store.set('carro',antes[0].id);store.set('equipe',antes[1].id);
- if(T.st!==PA[i])build(PA[i]);for(const q of T.notes)q.said=0;
- clearFx();place(PRE+14);C.sujo=0;time=0;cpi=9;splits=[];rec=[];ni=0;noteK='';$('note').innerHTML='';camM=0;
+ if(T.st!==PA[i])build(PA[i]);const K0=PA[i].marca;if(K0.ini)T.notes=T.notes.filter(q=>q.s>K0.ini&&q.s<K0.fim);for(const q of T.notes)q.said=0;
+ clearFx();place((K0.ini||PRE)+14);C.sujo=0;time=0;cpi=9;splits=[];rec=[];ni=0;noteK='';$('note').innerHTML='';camM=0;
  aula={i,p:-1,antes};chamaCopiloto();daVez=VOZES.find(v=>v.id==='veterano');
  for(const p of[...L.passos,L.fim])arqAula(p.id);for(const q of T.notes)arqVoz(daVez,nota(q),1);
  $('best').textContent=L.nome;$('prog').innerHTML='<i id="pc"></i>';$('prog').hidden=true;$('nome').hidden=true;$('msg').classList.remove('on');show('run');snapCam();document.activeElement?.blur();proximoPasso()}
@@ -63,6 +67,7 @@ function passoAula(dt,i){const a=aula,p=a.passo;a.t+=dt;if(C.st>.35)a.dir+=dt;if
  if(a.i===0&&C.s>T.fin-60){const v=C.vf;place(PRE+14);C.vx=Math.sin(C.a)*v;C.vz=Math.cos(C.a)*v;snapCam()}
  if(C.s>T.fin+POST-160){C.vx=C.vz=0}
  if(p===AULAS[a.i].fim){if(lido&&a.t>2.5)fechaAula();return}
+ if(p.trava){if(lido)proximoPasso();return}
  if(!a.feito&&(p.pos?C.s>p.pos&&C.air<.16:p.ate(a))){a.feito=true;if(!p.pos){blip(660,.2);$('aula').className='feito';$('aula').querySelector('i').textContent='Feito'}}
  if(a.feito){if(lido)proximoPasso();return}
  if(p.pos&&lido&&a.t>a.ler+1.5)$('aula').hidden=true;
