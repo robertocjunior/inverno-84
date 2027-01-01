@@ -137,7 +137,8 @@ O Firestore só entrega o convite. Depois disso, os dois navegadores trocam dado
 | `js/creditos.js` | Créditos das músicas |
 | `js/dano.js` | Lataria amassada, só aparência |
 | `js/efeitos.js` | Poeira, marcas de pneu e som |
-| `js/vozes.js` | Vozes do copiloto |
+| `js/vozes.js` | Vozes do copiloto e quando cada reação vale |
+| `js/falas.js` | Duração de cada fala gravada |
 | `js/musica.js` | Listas de músicas e passagem entre faixas |
 | `js/jogo.js` | Física, câmera e corrida |
 | `js/toque.js` | Celular: tela cheia, botões de toque e som |

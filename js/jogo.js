@@ -66,7 +66,7 @@ function togglePause(){if(vivo)return perguntaSair();if(mode==='pause'){audio();
 function finish(){const t=time,old=best?.t;splits.push(t);const nw=!old||t<old;if(RECORDES&&nw){const r={t,sp:splits,e:E.id};store.set(recKey(T.st),{...r,g:gravaTrajeto(rec)})||store.set(recKey(T.st),r)}
  $('ft').textContent=fmt(t);$('fd').textContent=!RECORDES?`${T.st.name}, ${M.name}`:nw?(old?`Novo recorde: ${(old-t).toFixed(2).replace('.',',')} s mais rápido.`:'Primeiro tempo registrado. Agora corra contra o seu fantasma.'):`Faltou ${(t-old).toFixed(2).replace('.',',')} s para o seu recorde.`;
  $('split').innerHTML=splits.map((s,i)=>{const d=alvo?.sp?.[i]!=null?s-alvo.sp[i]:null;return`<tr><td>${i<3?'Parcial '+(i+1):'Chegada'}</td><td>${fmt(s)}</td><td class="${d<0?'good':'bad'}">${d==null?'':(d<0?'−':'+')+Math.abs(d).toFixed(2)}</td></tr>`}).join('');
- blip(880,.5);blip(1318,.7);show('end');fimDuelo(t,nw);if(vivo)fimVivo(t,nw);mostraRank($('rank'),T.st,5,auto?null:envia(T.st,M).finally(()=>duelo&&fechaDuelo()));cala();for(const q of T.notes)q.said=1;reage('chegada',0)}
+ blip(880,.5);blip(1318,.7);show('end');fimDuelo(t,nw);if(vivo)fimVivo(t,nw);mostraRank($('rank'),T.st,5,auto?null:envia(T.st,M).finally(()=>duelo&&fechaDuelo()));cala();for(const q of T.notes)q.said=1;reageChegada(nw&&!!old)}
 let lastC=9,noteK='';
 const nCol=g=>g<3?'#ff6a59':g<5?'#ffd27a':'#a9e8cf';
 function noteH(q){if(q.lama)return`<div><svg viewBox="0 0 40 40" fill="none" stroke="#e0a873" stroke-width="4"><path d="M3 16q5.500-7 11 0t11 0 11 0M3 26q5.500-7 11 0t11 0 11 0"/></svg><b>Atoleiro</b></div>`;if(q.jump)return`<div><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4"><path d="M3 33h9l9-13 4 13h12"/><path d="M20 13l12-5m-7-3 7 3-3 7"/></svg><b>Salto</b></div>`;
@@ -169,7 +169,7 @@ function step(dt){
  for(const p of puf)if(p.l>0){p.l-=dt;p.vy-=2.6*dt;const d=Math.exp(-dt*1.8);p.vx*=d;p.vz*=d;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.s+=dt*.9}
  if(mode==='run'){time=vivo?Math.max(time,tVivo()):time+dt;while(time>=rec.length*.1)rec.push([+C.x.toFixed(2),+C.y.toFixed(2),+C.z.toFixed(2),+C.a.toFixed(3)]);
   if(aula){passoAula(dt,i);if(mode!=='run')return}
-  else if(cpi<3&&C.s>=T.cps[cpi]){const d=alvo?.sp?.[cpi]!=null?time-alvo.sp[cpi]:null;splits.push(time);if(vivo)fala({k:'parcial',i:cpi,t:time});cpi++;msg(`${fmt(time)}${d==null?'':dl(d)}`,2.2);blip(660,.25);reage('parcial')}
+  else if(cpi<3&&C.s>=T.cps[cpi]){const d=alvo?.sp?.[cpi]!=null?time-alvo.sp[cpi]:null;splits.push(time);if(vivo)fala({k:'parcial',i:cpi,t:time});cpi++;msg(`${fmt(time)}${d==null?'':dl(d)}`,2.2);blip(660,.25);reageParcial(d)}
   else if(cpi===3&&C.s>=T.fin)return finish();
   if(T.yw!=null&&C.y<T.yw-.35){for(let q=0;q<40;q++)spray(C.x+(Math.random()-.5)*3,T.yw,C.z+(Math.random()-.5)*3,(Math.random()-.5)*8,2+Math.random()*5,(Math.random()-.5)*8,.4,1);thud(.8);recover();msg('Água!',1.2);rc.fora=0;reage('agua',.8)}
   if(Math.abs(C.d)>75)recover();if(!aula)observa(dt)}
