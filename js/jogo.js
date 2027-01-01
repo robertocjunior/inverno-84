@@ -50,7 +50,7 @@ function colide(s2,c2){
   for(const o of PARTES){const dx=C.x+s2*o-e.x,dz=C.z+c2*o-e.z,Q=e.rad+R,d=Math.hypot(dx,dz);if(d<Q&&d>.001){bate(dx/d,dz/d,Q-d,o,false,s2,c2);break}}}}
 /* u: direção do empurrão. Barreira deixa o carro raspar; tronco e pedra seguram mais */
 function bate(ux,uz,pen,o,largo,s2,c2){C.x+=ux*pen;C.z+=uz*pen;const vn=C.vx*ux+C.vz*uz;if(vn>=0)return;const f=clamp(-vn/18,0,1),q=largo?1.2:1.35,k=largo?1-Math.min(.28,Math.max(0,-vn-1)*.03):.72;
- C.vx=(C.vx-ux*vn*q)*k;C.vz=(C.vz-uz*vn*q)*k;C.w+=(ux*c2-uz*s2)*(f*(o>0?1.6:o<0?-1.6:.3)+(largo&&o>0?.07:0));if(f<=.07)return;amassa(ux,uz,o,f,largo);if(f<=.12)return;
+ C.vx=(C.vx-ux*vn*q)*k;C.vz=(C.vz-uz*vn*q)*k;C.w+=(ux*c2-uz*s2)*(f*(o>0?1.6:o<0?-1.6:.3)+(largo&&o>0?.07:0));if(f<=.12)return;amassa(ux,uz,o,f,largo);
  C.shake=Math.max(C.shake,f*1.3);C.hit=f;thud(f*1.4);for(let n=0;n<30*f;n++)spray(C.x+s2*o-ux,C.y+Math.random()*1.5,C.z+c2*o-uz,(Math.random()-.5)*7,Math.random()*3,(Math.random()-.5)*7,.55,1.2)}
 function robot(){const v=Math.max(C.vf,0),ls=C.s+7+v*.62,[x,z]=T.side(ls,0);let e=Math.atan2(x-C.x,z-C.z)-C.a;e=Math.atan2(Math.sin(e),Math.cos(e));
  let mv=M.vm;for(let d=0;d<v*2.6+10;d+=4){const k=Math.abs(T.K[clamp((C.s+d)/DS|0,0,T.n-1)]);if(k>.003)mv=Math.min(mv,Math.sqrt(12*Math.min(T.st.gr,1.2)/k+2*9*Math.max(0,d-6)))}

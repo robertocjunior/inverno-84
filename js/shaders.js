@@ -64,11 +64,15 @@ uniform mat4 uVP;out vec2 vU;out vec3 vP,vR;out vec2 vC;flat out vec3 vL;flat ou
 void main(){vec3 v=iP-uCam;vec3 r=normalize(vec3(-v.z,0.,v.x)+1e-5);
  if(iS.z<50.)r=vec3(-cos(iS.z),0.,sin(iS.z));
  float sw=iL.z*sin(uT*1.4+iP.x*.3+iP.z*.21)*.022*iS.y*aC.y*aC.y;
- vec3 p=iP+r*((aC.x-.5)*iS.x+sw);p.y+=aC.y*iS.y;
+ /* estacas: nunca mais finas que um pixel, para aparecerem de longe */
+ float lg=iS.x<.6?max(iS.x,min(length(v)*.014,3.2)):iS.x;
+ vec3 p=iP+r*((aC.x-.5)*lg+sw);p.y+=aC.y*iS.y;
  float fx=iS.z<50.&&iS.x>12.&&dot(cross(r,vec3(0.,1.,0.)),v)>0.?1.-aC.x:aC.x;vU=vec2(mix(iU.x,iU.z,fx),mix(iU.w,iU.y,aC.y));vP=p;vR=r;vC=aC;vL=iL;vB=vec4(min(iU.x,iU.z),iU.y,max(iU.x,iU.z),iU.w);
  vRim=vec2(dot(uSun,r)*sign(iU.z-iU.x),-uSun.y-.25);gl_Position=uVP*vec4(p,1.);}`,
 `in vec2 vU,vC;in vec3 vP,vR;flat in vec3 vL;flat in vec2 vRim;flat in vec4 vB;uniform sampler2D uAtlas,uEmis;out vec4 o;
-void main(){vec4 t=texture(uAtlas,vU);if(t.a<.42)discard;vec3 al=t.rgb/t.a;al*=al;
+void main(){vec4 t=(vB.z-vB.x)*2048.<12.?textureLod(uAtlas,vU,0.):texture(uAtlas,vU);
+ /* de longe a textura reduzida fica mais transparente: o corte acompanha, para postes e cercas não sumirem */
+ vec2 gx=dFdx(vU)*2048.,gy=dFdy(vU)*2048.;if(t.a<mix(.42,.24,clamp(.5*log2(max(max(dot(gx,gx),dot(gy,gy)),1e-4))/3.,0.,1.)))discard;vec3 al=t.rgb/t.a;al*=al;
  vec3 F=normalize(cross(vR,vec3(0.,1.,0.)));if(dot(F,uCam-vP)<0.)F=-F;
  vec3 N=normalize(vR*(vC.x-.5)*1.7+F*.55+vec3(0.,.4,0.));
  vec2 ru=clamp(vU+normalize(vRim)*1.7/2048.,vB.xy,vB.zw);
