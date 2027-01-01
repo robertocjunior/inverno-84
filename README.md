@@ -68,7 +68,7 @@ Controles de Xbox e compatíveis com XInput funcionam na corrida e nos menus. Li
 | View | Pular passo do tutorial ou aceitar convite de duelo | Aceitar convite de duelo |
 | Menu | Pausa | Avançar |
 
-No celular, deslize o dedo no lado esquerdo para virar e use os pedais do lado direito. Arrastar no meio da tela move a câmera. Com um controle de Xbox ou XInput ligado, os botões de toque somem.
+No celular, a direção fica à esquerda e os pedais e o freio de mão, à direita. Em **Opções** ou na pausa dá para escolher entre direção deslizante, setas e volante e inverter os lados; a escolha fica guardada no aparelho. Arrastar no meio da tela move a câmera. Com um controle de Xbox ou XInput ligado, os botões de toque somem.
 
 ## Músicas
 

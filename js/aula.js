@@ -40,7 +40,7 @@ const AULAS=[
   {id:'e4',txt:'A corrida tem três parciais e a chegada. Fora da pista, o carro perde tempo. Siga até o portão.',pos:PRE+PA[2].len}],
   fim:{id:'e5',txt:'Você chegou ao fim. Agora já conhece os comandos, o copiloto e os obstáculos. Boa corrida.'}}];
 /* o que fazer em cada passo com os botões na tela */
-const NO_TOQUE={c1:'Acelera',c2:'Deslize o dedo no lado esquerdo',c3:'Freio',c4:'Freio',h1:'Direção + Mão',c5:'Pista',c6:'Câmera',e2:'Acelera',e3:'Acelera'};
+const NO_TOQUE={c1:'Pedal grande',get c2(){return{slider:'Deslize o dedo para os lados',setas:'Setas',volante:'Gire o volante'}[tqModo]},c3:'Pedal pequeno',c4:'Pedal pequeno',h1:'Direção + Alavanca',c5:'Pista',c6:'Câmera',e2:'Pedal grande',e3:'Pedal grande'};
 let aula=null;
 const feitas=()=>store.get('modulos')||[],arqAula=id=>falas['aula'+id]??=novaFala(`vozes/tutorial/${id}.mp3${VERSAO}`);
 function iniciaAula(i){const antes=aula?.antes||[M,E],L=AULAS[i];duelo=alvo=best=null;gar=false;audio();cala();
