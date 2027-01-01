@@ -11,7 +11,7 @@ function track(w,x,z,on,al){const p=tl[w];if(!on){tl[w]=null;return}if(!p){tl[w]
  tD.set([...A,...B,...C,...B,...D,...C],ti*24);gl.bindBuffer(gl.ARRAY_BUFFER,tB);gl.bufferSubData(gl.ARRAY_BUFFER,ti*96,tD,ti*24,24);ti=(ti+1)%TN;tl[w]={x,z,n:[nx,nz],a:al}}
 
 /* ---------- Som ---------- */
-let AC=null,au={},sound=store.get('som')??true,voice=store.get('voz')??true;
+let AC=null,au={},sound=store.get('som')??true,voice=store.get('voz')??true,musica=store.get('musica')??true;
 function audio(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||webkitAudioContext)}catch{return}
  const g=(v,d)=>{const n=AC.createGain();n.gain.value=v;n.connect(d);return n},f=(t,q,d)=>{const n=AC.createBiquadFilter();n.type=t;n.frequency.value=q;n.connect(d);return n},os=(t,d)=>{const n=AC.createOscillator();n.type=t;n.connect(d);n.start();return n};
  au.m=g(sound?.7:0,AC.destination);const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;au.nb=nb;

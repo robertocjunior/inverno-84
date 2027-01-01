@@ -3,7 +3,7 @@
 const COMMON=`#version 300 es
 precision highp float;
 uniform vec3 uCam,uSun,uSunC,uAmb,uFog,uSunF,uZen,uLamp,uLampD,uCarP;
-uniform float uDens,uBase,uT,uHead,uBrake,uCarA,uAur,uDisc,uEst,uMnt,uTrp,uEsp,uBri;
+uniform float uDens,uBase,uT,uHead,uBrake,uCarA,uAur,uDisc,uEst,uMnt,uTrp,uEsp,uBri,uFaixa,uArv;
 uniform vec3 uG1,uG2,uR1,uR2,uRt,uPuf,uTrk;
 uniform sampler2D uNoise;
 vec3 fogc(vec3 d){float s=max(dot(d,uSun),0.);return uFog+uSunF*(pow(s,5.)*.55+pow(s,30.)*.7);}
@@ -26,7 +26,7 @@ void main(){vP=aP;vN=vec3(aN.x,1.,aN.y);vD=aN.z;vO=aN.w;gl_Position=uVP*vec4(aP,
 void main(){
  vec4 lm=abs(vO)<63.?texture(uLM,vec2(vO/128.+.5,(vP.z-uLMZ.x)/uLMZ.y)):vec4(0.);
  vec4 a=texture(uNoise,vP.xz*.017),b=texture(uNoise,vP.xz*.09),c=texture(uNoise,vP.xz*.47);
- float ad=abs(vD)+(b.r-.5)*1.7;
+ float ad=abs(vD)+(b.r-.5)*1.7*(1.-.8*uFaixa);
  float road=1.-smoothstep(4.7,5.9,ad);
  float w=vD+(a.g-.5)*2.6;
  float rut=exp(-pow((abs(w)-.85)/.3,2.))+.7*exp(-pow((abs(w-1.7)-.85)/.26,2.))+.5*exp(-pow((abs(w+2.1)-.8)/.22,2.));
@@ -34,6 +34,7 @@ void main(){
  vec3 al=mix(mix(uG1,uG2,smoothstep(.32,.68,a.b*.55+b.g*.45)),mix(uR1,uR2,b.r),road);
  al=mix(al,uRt,clamp(rut*1.05,0.,.88));
  al*=mix(.62+.76*c.r,.88+.24*c.r,max(road,uBri));
+ al=mix(al,vec3(.62,.62,.6),uFaixa*(1.-uBri)*(smoothstep(.1,.06,abs(abs(vD)-4.35))*.8+smoothstep(.09,.05,abs(vD))*step(.5,fract(vP.z*.12))*.8)*(.55+.45*c.g));
  /* poça: água barrenta que reflete o céu */
  float ag=smoothstep(.32,.5,lm.a+(b.r-.5)*.25);al=mix(al,uRt*.8,ag);
  vec3 N=normalize(vN+vec3(c.r-.5,0.,c.g-.5)*mix(.5,.34,road)+vec3(b.b-.5,0.,b.g-.5)*.55*(1.-road));
@@ -119,7 +120,7 @@ void main(){vec2 p=vU*2.-1.;vec3 d=normalize(uF+uR*p.x*uTan.x+uU*p.y*uTan.y);
   float lit=smoothstep(.45,.62,nz(a,40.+fi*10.,d.y*3.+fi*.2));
   vec3 mc=mix(h,uZen*.8+uAmb*(.16+lit*.35),.62-uDens*28.+fi*.10*step(uDens,.008));
   c=mix(c,mix(mc,h,smoothstep(top,-.02,d.y)*.75),m*clamp(1.35-uDens*70.,0.,1.));}
- float tx=a*520.;float tt=abs(fract(tx)-.5);float th=mix((.022+.03*nz(a,20.,.9))*(1.-tt*1.25)+.004,(.014+.03*nz(a,26.,.9))*(.72+.28*sqrt(max(1.-tt*tt*4.,0.)))*step(.01,uMnt),uTrp);
+ float tx=a*520.;float tt=abs(fract(tx)-.5);float th=mix((.022+.03*nz(a,20.,.9))*(1.-tt*1.25)+.004,(.014+.03*nz(a,26.,.9))*(.72+.28*sqrt(max(1.-tt*tt*4.,0.)))*step(.01,uMnt),uTrp)*uArv-(1.-uArv)*.05;
  c=mix(c,mix(h,uZen*.35,.6),step(d.y,th)*clamp(1.2-uDens*80.,0.,1.));
  o=vec4(c,1.);}`);
 

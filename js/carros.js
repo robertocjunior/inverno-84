@@ -4,7 +4,7 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 const WHT='#e9e6dd',RED='#cf2c20',DRK='#171a1f',GLS='#10161d';
 /* S: seções da carroceria [z, y base, y vinco, y topo, x base, x vinco, x topo], da traseira para a frente
    P: perfil da cabine [z, y] da base do vidro traseiro à base do para-brisa (as pontas assentam na carroceria); cw: [x base, x teto]; rg: trecho do perfil com o vidro traseiro
-   w: rodas [x, z frente, z trás]; arch: para-lama [saliência, raio]; round: faróis redondos [x, y, z, raio]; tl: lanterna [x0, x1, y0, y1, z]; lift: altura extra; nose: 1 frente na cor do carro, 2 para-choques também; wr: raio da roda; dy: desloca o número; vent: tomada de ar lateral; bulge: entrada de ar no capô; of: quanto sente lama e fora de pista; sertoes: grupo Rally dos Sertões; camera, olho, raio: distância da câmera, altura do motorista e colisão
+   w: rodas [x, z frente, z trás]; arch: para-lama [saliência, raio]; round: faróis redondos [x, y, z, raio]; tl: lanterna [x0, x1, y0, y1, z]; lift: altura extra; nose: 1 frente na cor do carro, 2 para-choques também; wr: raio da roda; dy: desloca o número; vent: tomada de ar lateral; bulge: entrada de ar no capô; of: quanto sente lama e fora de pista; camera, olho, raio: distância da câmera, altura do motorista e colisão
    ac aceleração, vm velocidade máxima (m/s), gr aderência lateral, sl aderência perdida ao acelerar em curva, tw giro, al alinhamento, bk freio, hz tom do motor
    o: pintura original */
 const CARS=[
@@ -62,28 +62,29 @@ const CARS=[
  {id:'willys',name:'Jeep Willys',sub:'Curto, leve e valente: sobe até em parede molhada',ac:10.8,vm:41.5,gr:2.95,sl:.75,tw:2,al:1.7,bk:13,hz:.62,of:.3,lift:.24,wr:.4,
   S:[[-1.52,.36,.64,.92,.68,.71,.69],[-1.46,.3,.64,.93,.7,.72,.7],[-.7,.28,.62,.93,.7,.72,.7],[.4,.28,.62,.93,.68,.7,.68],[1.42,.3,.62,.91,.56,.58,.54],[1.55,.38,.6,.88,.54,.56,.52]],
   P:[[-1.48],[-1.36,1.5],[.2,1.52],[.42]],cw:[.68,.62],w:[.68,1.08,-1.05],arch:[.16,.5],round:[[.36,.74,1.58,.1]],estepe:1,tl:[.55,.67,.6,.72],capota:'#8a7c58',o:{a:'#5b6b3c',b:'#e9e4d2',c:'#e9e4d2',rim:'#d8cfae',st:'liso',n:5}},
- {id:'t4',sertoes:1,name:'Troller T4',sub:'O jipe brasileiro do Dakar: não liga para lama nem buraco',ac:11.8,vm:44.5,gr:3.05,sl:.7,tw:1.7,al:1.8,bk:14,hz:.72,of:.4,lift:.24,wr:.43,
+ {id:'t4',name:'Troller T4',sub:'O jipe brasileiro do Dakar: não liga para lama nem buraco',ac:11.8,vm:44.5,gr:3.05,sl:.7,tw:1.7,al:1.8,bk:14,hz:.72,of:.4,lift:.24,wr:.43,
   S:[[-1.86,.34,.68,1,.8,.86,.82],[-1.78,.28,.68,1.03,.84,.88,.84],[-.9,.26,.66,1.02,.85,.88,.84],[.6,.26,.66,1,.85,.88,.84],[1.66,.28,.64,.95,.83,.86,.79],[1.84,.36,.6,.9,.79,.83,.75]],
   P:[[-1.78],[-1.7,1.55],[.1,1.56],[.56]],cw:[.79,.7],w:[.84,1.2,-1.18],arch:[.1,.55],round:[[.58,.74,1.87,.12]],rack:'farois',estepe:1,tl:[.66,.8,.7,.92],o:{a:'#e5b821',b:'#22252b',c:'#22252b',rim:'#2f3238',st:'tri',n:4}},
- {id:'l200',sertoes:1,name:'Mitsubishi L200 Sertões',sub:'Picape do Rally dos Sertões: longa, forte e estável',ac:12.4,vm:46.5,gr:3.1,sl:.75,tw:1.5,al:2.1,bk:14.5,hz:.68,of:.45,lift:.2,wr:.41,nose:1,
+ {id:'l200',name:'Mitsubishi L200 Sertões',sub:'Picape do Rally dos Sertões: longa, forte e estável',ac:12.4,vm:46.5,gr:3.1,sl:.75,tw:1.5,al:2.1,bk:14.5,hz:.68,of:.45,lift:.2,wr:.41,nose:1,
   S:[[-2.45,.38,.68,.98,.8,.86,.82],[-2.35,.3,.68,1,.84,.88,.84],[-1,.27,.66,1,.85,.88,.84],[.95,.27,.64,.97,.85,.88,.83],[1.95,.29,.62,.88,.84,.88,.78],[2.3,.35,.56,.76,.76,.82,.7]],
   P:[[-.98],[-.72,1.5],[.3,1.52],[1.08]],cw:[.79,.64],w:[.86,1.48,-1.5],eyes:1,arch:[.1,.53],cacamba:1,scoop:1,bulge:1,tl:[.68,.82,.68,.94],o:{a:'#d3221d',b:'#f0f0ec',c:'#22252b',rim:'#2f3238',st:'duo',n:2}},
- {id:'hilux',sertoes:1,name:'Toyota Hilux',sub:'Protótipo de ponta do Sertões: forte, largo e plantado',ac:13,vm:48,gr:3.15,sl:.75,tw:1.55,al:2.1,bk:15.5,hz:.78,of:.48,lift:.22,wr:.43,nose:2,
+ {id:'hilux',name:'Toyota Hilux',sub:'Protótipo de ponta do Sertões: forte, largo e plantado',ac:13,vm:48,gr:3.15,sl:.75,tw:1.55,al:2.1,bk:15.5,hz:.78,of:.48,lift:.22,wr:.43,nose:2,
   S:[[-2.25,.4,.7,.98,.82,.9,.84],[-2.15,.3,.7,1.02,.88,.94,.87],[-1,.27,.66,1,.88,.92,.86],[.95,.27,.64,.97,.88,.92,.85],[1.85,.3,.62,.87,.88,.94,.8],[2.2,.4,.56,.74,.76,.84,.7]],
   P:[[-1.05],[-.5,1.44],[.35,1.47],[1.1]],cw:[.81,.62],w:[.9,1.46,-1.42],eyes:1,arch:[.1,.55],cacamba:1,scoop:1,vent:1,tl:[.7,.86,.7,.94],o:{a:'#f0f0ec',b:'#d3221d',c:'#17181c',rim:'#2a2d33',st:'duo',n:1}},
- {id:'ranger',sertoes:1,name:'Ford Ranger',sub:'Picape V8: barulho de sobra e reta curta demais',ac:13.3,vm:48.5,gr:2.95,sl:.95,tw:1.55,al:1.9,bk:15,hz:.6,of:.5,lift:.2,wr:.42,nose:1,
+ {id:'ranger',name:'Ford Ranger',sub:'Picape V8: barulho de sobra e reta curta demais',ac:13.3,vm:48.5,gr:2.95,sl:.95,tw:1.55,al:1.9,bk:15,hz:.6,of:.5,lift:.2,wr:.42,nose:1,
   S:[[-2.4,.38,.68,1,.8,.87,.83],[-2.3,.3,.68,1.03,.85,.9,.85],[-1,.27,.66,1.02,.86,.89,.85],[.95,.27,.66,1.01,.86,.89,.85],[1.95,.29,.64,.96,.85,.89,.81],[2.25,.36,.6,.88,.8,.85,.76]],
   P:[[-.95],[-.72,1.5],[.3,1.5],[1]],cw:[.8,.65],w:[.87,1.46,-1.46],arch:[.1,.54],cacamba:1,bulge:1,tl:[.7,.84,.68,.96],o:{a:'#1d49b8',b:'#f0f0ec',c:'#f0f0ec',rim:'#d8dbe0',st:'tri',n:6}},
- {id:'pajero',sertoes:1,name:'Mitsubishi Pajero',sub:'Veterano de Dakar e Sertões: firme em qualquer buraco',ac:12.3,vm:46.5,gr:3.2,sl:.65,tw:1.65,al:2,bk:15,hz:.74,of:.4,lift:.21,wr:.42,nose:1,
+ {id:'pajero',name:'Mitsubishi Pajero',sub:'Veterano de Dakar e Sertões: firme em qualquer buraco',ac:12.3,vm:46.5,gr:3.2,sl:.65,tw:1.65,al:2,bk:15,hz:.74,of:.4,lift:.21,wr:.42,nose:1,
   S:[[-2,.36,.68,1,.82,.88,.83],[-1.92,.3,.68,1.03,.86,.9,.85],[-.9,.27,.66,1.02,.87,.9,.85],[.75,.27,.66,1,.87,.9,.85],[1.72,.29,.64,.94,.86,.9,.8],[1.98,.36,.58,.84,.8,.85,.74]],
   P:[[-1.93],[-1.78,1.5],[0,1.53],[.72]],cw:[.81,.67],w:[.87,1.3,-1.24],eyes:1,arch:[.09,.54],estepe:1,rack:'farois',tl:[.7,.84,.66,.94],o:{a:'#c9ced4',b:'#d3221d',c:'#22252b',rim:'#2f3238',st:'duo',n:7}},
- {id:'x3',sertoes:1,name:'Can-Am Maverick X3',sub:'UTV: gaiola, suspensão longa e quase nenhum peso',ac:13.6,vm:43.5,gr:3.1,sl:.9,tw:2.15,al:1.75,bk:15,hz:1.35,of:.35,lift:.26,wr:.41,nose:2,gaiola:1,dy:-.16,
+ {id:'x3',name:'Can-Am Maverick X3',sub:'UTV: gaiola, suspensão longa e quase nenhum peso',ac:13.6,vm:43.5,gr:3.1,sl:.9,tw:2.15,al:1.75,bk:15,hz:1.35,of:.35,lift:.26,wr:.41,nose:2,gaiola:1,dy:-.16,
   S:[[-1.5,.42,.6,.76,.5,.56,.5],[-1.35,.34,.58,.84,.6,.66,.58],[-.7,.26,.5,.78,.68,.74,.68],[.45,.26,.5,.76,.68,.74,.66],[1.15,.3,.52,.74,.6,.68,.54],[1.66,.36,.46,.52,.36,.44,.32]],
   P:[[-1.15],[-.75,1.42],[.05,1.45],[.72]],cw:[.68,.56],w:[.84,1.2,-1.2],eyes:1,arch:[.08,.53],tl:[.34,.5,.6,.68],o:{a:'#f0bd25',b:'#17181c',c:'#17181c',rim:'#2a2d33',st:'tras',n:8}},
- {id:'atego',sertoes:1,name:'Mercedes-Benz Atego',sub:'Caminhão de prova: demora a parar e não sente atoleiro',ac:10.6,vm:42.5,gr:2.85,sl:.5,tw:1.3,al:2.1,bk:11.5,hz:.42,of:.22,lift:.42,wr:.52,nose:1,camera:1.45,olho:1.75,raio:1.2,bau:1,dy:.1,
+ {id:'atego',name:'Mercedes-Benz Atego',sub:'Caminhão de prova: demora a parar e não sente atoleiro',ac:10.6,vm:42.5,gr:2.85,sl:.5,tw:1.3,al:2.1,bk:11.5,hz:.42,of:.22,lift:.42,wr:.52,nose:1,camera:1.45,olho:1.75,raio:1.2,bau:1,dy:.1,
   S:[[-2.75,.42,.66,.86,.94,.98,.98],[-2.65,.36,.66,.9,1,1.03,1.02],[-1,.34,.66,.9,1,1.03,1.02],[.7,.34,.66,.94,1,1.04,1.03],[2.1,.34,.7,1.12,1.01,1.05,1.03],[2.32,.38,.72,1.1,.96,1,.97]],
   P:[[.72],[.8,2.08],[2,2.1],[2.28]],cw:[1.02,.94],w:[1,1.52,-1.62],arch:[.07,.64],tl:[.72,.94,.6,.74],rack:'farois',o:{a:'#f0f0ec',b:'#1d49b8',c:'#f2c230',rim:'#d8dbe0',st:'duo',n:5}}
 ];
+const CLASSES=[['Clássicos','lince mini escort a110 stratos'],['Anos 80 e 90','quattro t16 r5 rs200 delta celica'],['WRC','impreza evo p206 xsara'],['Dakar e Sertões','dakar pajero hilux ranger l200 t4 x3 atego'],['Jipes','willys band']].map(([n,l])=>[n,l.split(' ').map(i=>CARS.find(c=>c.id===i))]);
 /* a cor principal, b secundária, c detalhe, n número; st estilo da pintura. Original usa a pintura do carro */
 const TEAMS=[
  {id:'original',name:'Original'},
@@ -181,4 +182,4 @@ function setCar(m,e){M=m;E=e;store.set('carro',M.id);store.set('equipe',E.id);co
  const u=M.lift||0,[a,b]=M.P.slice(-2),y=corte(M.S,b[0])[3];const h=M.olho||Math.min(1.18,a[1]-.04);M.eh=h+u;M.eye=mix(b[0],a[0],(h-y)/(a[1]-y))+.2}
 setCar(M,E);
 /* recorde e fantasma por carro; o Lince mantém a chave antiga */
-const recKey=st=>'melhor.'+st.id+(M===CARS[0]?'':'.'+M.id);
+const recKey=(st,m=M)=>'melhor.'+st.id+(m===CARS[0]?'':'.'+m.id);
