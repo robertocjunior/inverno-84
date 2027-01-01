@@ -98,7 +98,7 @@ const TEAMS=[
  {id:'gazoo',name:'Toyota Gazoo',n:8,a:'#f0f0ec',b:'#d3221d',c:'#17181c',rim:'#2a2d33',st:'capo'}
 ],paint=(m,e)=>e.a?e:m.o;
 const mesh=f=>{const v=[];const q=(a,b,c,d,col,m=0)=>{const k=hex(col);for(const p of[a,b,c,a,c,d])v.push(...p,...k,m)};f(q);const b=new Float32Array(v);const B=buf(b);
- return{n:b.length/7,v:vao(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,B);attr(0,3,7,0);attr(1,4,7,3)})}};
+ return{pts:b,n:b.length/7,v:vao(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,B);attr(0,3,7,0);attr(1,4,7,3)})}};
 const box=(q,x0,x1,y0,y1,z0,z1,c,m)=>{const P=(x,y,z)=>[x?x1:x0,y?y1:y0,z?z1:z0];
  for(const f of[[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[0,0,0],[0,1,0],[0,1,1],[0,0,1]],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]])q(...f.map(a=>P(...a)),c,m)};
 const SEG={1:'bc',2:'abged',6:'acdefg',3:'abgcd',4:'fgbc',5:'afgcd',7:'abc',8:'abcdefg',9:'abcdfg'};
@@ -174,8 +174,13 @@ const wheelMesh=(rim,W)=>mesh(q=>{for(let k=0;k<12;k++){const a=k*Math.PI/6,b=a+
 const pick=(L,k)=>L.find(e=>e.id===store.get(k))||L[0],meshes={};
 let M=pick(CARS,'carro'),E=pick(TEAMS,'equipe'),car,wheel;
 function setCar(m,e){M=m;E=e;store.set('carro',M.id);store.set('equipe',E.id);const p=paint(M,E);car=meshes[M.id+E.id]??=carMesh(M,p);const W=M.wr||.335;wheel=meshes[p.rim+W]??=wheelMesh(p.rim,W);
- /* câmera do cockpit logo à frente do para-brisa */
- const u=M.lift||0,[a,b]=M.P.slice(-2),y=corte(M.S,b[0])[3];const h=M.olho||Math.min(1.18,a[1]-.04);M.eh=h+u;M.eye=mix(b[0],a[0],(h-y)/(a[1]-y))+.2}
+ enquadra(car)}
+/* câmeras calculadas pela malha: as externas pela altura e pela traseira, a do capô no ponto em que ele ocupa sempre a mesma parte da tela */
+function enquadra(c){const p=c.pts;if(!c.cam){let alt=0,tras=0,frente=0;const V=[];for(let i=0;i<p.length;i+=7){const x=Math.abs(p[i]),y=p[i+1],z=p[i+2];if(x<.7&&y>alt)alt=y;tras=Math.max(tras,-z);frente=Math.max(frente,z);if(x<.8&&z>0)V.push([y,z])}
+  const u=M.lift||0,[a,b]=M.P.slice(-2),y0=corte(M.S,b[0])[3],h=(M.olho||Math.min(1.18,a[1]-.04))+u+.06,z0=mix(b[0],a[0],(h-u-y0)/(a[1]-y0))+.2;
+  let eye=z0,eh=h,nota=-9;for(let s=0;s<=.12;s+=.06)for(let z=z0;z<frente-.35;z+=.05){let m=9;for(const[y,q]of V)if(q>z+.1)m=Math.min(m,(h+s-y)/(q-z));const n=-Math.abs(m-.4)-s*.3-(z-z0)*.02;if(n>nota){nota=n;eye=z;eh=h+s}}
+  c.cam={alt:Math.min(alt,2.1),tras,eye,eh}}
+ M.cam=c.cam}
 setCar(M,E);
 /* recorde e fantasma por carro; o Lince mantém a chave antiga */
 const recKey=(st,m=M)=>'melhor.'+st.id+(m===CARS[0]?'':'.'+m.id);

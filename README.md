@@ -39,12 +39,15 @@ Projeto de fã, sem vínculo com as marcas e equipes citadas.
 | --- | --- |
 | Setas ou WASD | Dirigir |
 | Espaço | Freio de mão |
-| C | Câmera |
+| C | Trocar câmera |
+| Arrastar o mouse | Mover a câmera |
+| Roda do mouse | Distância da câmera |
+| Q e E | Olhar para os lados |
 | R | Voltar à pista |
 | M | Som |
 | Esc ou P | Pausa |
 
-Também há suporte a controle de videogame. Recordes e fantasma estão desligados por enquanto (`RECORDES` em `js/base.js`).
+Também há suporte a controle de videogame; o direcional direito move a câmera. Recordes e fantasma estão desligados por enquanto (`RECORDES` em `js/base.js`).
 
 ## Músicas
 

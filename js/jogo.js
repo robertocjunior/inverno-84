@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- Entrada ---------- */
-const K={},KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'up',KeyW:'up',ArrowDown:'dn',KeyS:'dn',Space:'hb'};
+const K={},KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'up',KeyW:'up',ArrowDown:'dn',KeyS:'dn',Space:'hb',KeyQ:'olhaE',KeyE:'olhaD'};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.code];
  if(mode==='run'||mode==='count'){if(k){K[k]=1;e.preventDefault()}}else if(teclaMenu(e))return;if(e.repeat)return;
  if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyC'&&mode==='run')camM=(camM+1)%3;if(e.code==='KeyM')setSound(!sound);if(e.code==='KeyR'&&mode==='run')recover()});
@@ -68,7 +68,20 @@ function hud(dt){$('tm').textContent=fmt(time);$('kmh').textContent=Math.round(M
 
 /* ---------- Câmera e desenho ---------- */
 const cam={p:[0,0,0],t:[0,0,0],a:0,f:1.1,d:0},mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o};
-const snapCam=()=>{cam.a=C.a;cam.y=null;cam.shot=0};
+const snapCam=()=>{cam.a=C.a;cam.y=null;cam.shot=0;cam.ox=cam.oy=0};
+/* olhar em volta: arrastar com o mouse, Q e E, ou o direcional direito; a roda muda a distância */
+Object.assign(cam,{ox:0,oy:0,px:0,py:0,zo:clamp(store.get('zoom')||1,.7,1.8),mexe:false,solta:9});
+const naTela=e=>!e.target.closest?.('button,#lista,#tabela,a')&&(mode!=='pause');
+addEventListener('pointerdown',e=>{if(e.button<3&&naTela(e)){cam.mexe=true;cam.solta=0;cam.mx=e.clientX;cam.my=e.clientY}});
+addEventListener('pointermove',e=>{if(!cam.mexe)return;if(!e.buttons){cam.mexe=false;return}cam.ox-=(e.clientX-cam.mx)*.006;cam.oy=clamp(cam.oy+(e.clientY-cam.my)*.004,-.5,1.2);cam.mx=e.clientX;cam.my=e.clientY;cam.solta=0});
+for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>cam.mexe=false);
+addEventListener('contextmenu',e=>{if(naTela(e))e.preventDefault()});
+addEventListener('wheel',e=>{if(!naTela(e)||e.ctrlKey||mode==='menu'&&!gar)return;cam.zo=clamp(cam.zo*Math.exp(Math.sign(e.deltaY)*.08),.7,1.8);store.set('zoom',cam.zo)},{passive:true});
+function olhar(dt){const g=[...(navigator.getGamepads?.()||[])].find(Boolean),z=v=>Math.abs(v||0)>.15?v:0,corre=mode==='run'||mode==='count',s=1-Math.exp(-dt*9);
+ const tx=(corre?(K.olhaE?1.5:0)-(K.olhaD?1.5:0):0)-z(g?.axes[2])*2.6,ty=z(g?.axes[3])*.7;cam.px+=(tx-cam.px)*s;cam.py+=(ty-cam.py)*s;if(Math.abs(tx)+Math.abs(ty)>0)cam.solta=Math.min(cam.solta,1);
+ if(!cam.mexe)cam.solta+=dt;cam.ox=Math.atan2(Math.sin(cam.ox),Math.cos(cam.ox));
+ /* volta para trás do carro pouco depois de soltar */
+ if(corre&&cam.solta>1){const k=Math.exp(-dt*3.5);cam.ox*=k;cam.oy*=k}}
 let W=0,Hh=0,FB={},qH=360,slow=0,fc=0;
 function target(w,h,f,depth){const t=gl.createTexture();tex(4,t);if(HDR)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);tp(f,gl.CLAMP_TO_EDGE);
  const b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);let d;if(depth){d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d)}return{t,b,d,w,h}}
@@ -76,14 +89,18 @@ function size(){const dp=Math.min(devicePixelRatio||1,2),cw=Math.max(2,innerWidt
  for(const k in FB)if(FB[k].b){gl.deleteFramebuffer(FB[k].b);gl.deleteTexture(FB[k].t);if(FB[k].d)gl.deleteRenderbuffer(FB[k].d)}
  const portrait=ch>cw;Hh=portrait?Math.round(qH*1.5):qH;W=Math.round(Hh*cw/ch);const a=[W>>2,Hh>>2],b=[W>>4,Hh>>4];
  FB={q:qH,s:target(W,Hh,gl.NEAREST,true),a:target(...a,gl.LINEAR),a2:target(...a,gl.LINEAR),b:target(...b,gl.LINEAR),b2:target(...b,gl.LINEAR),r:target(...a,gl.LINEAR)}}
-function camera(dt,t){
+function camera(dt,t){olhar(dt);
  const f=[Math.sin(C.a),Math.cos(C.a)],sp=Math.hypot(C.vx,C.vz);let fov=1.02+.3*sst(8,46,sp);
  if(mode==='menu'||mode==='end'){cam.shot-=dt;if(cam.shot<=0){cam.shot=9;cam.k=((cam.k??-1)+1)%3}
-  if(gar)cam.g+=dt*(calm?0:.3);const k=gar?1:cam.k,an=C.a+(gar?.7+cam.g:[2.45,-.5,.95][k]+Math.sin(t*.13)*.25),R=(passo()>=0?8.8:[7,7.5,6.2][k])*Math.min(M.camera||1,1.3);const x=C.x+Math.sin(an)*R,z=C.z+Math.cos(an)*R;
-  cam.p=[x,Math.max(T.gh(x,z)+.55,C.y+[1.3,1.1,.9][k]),z];const sh=innerWidth>innerHeight?(passo()<0?1.9:.3):0,rx=-(cam.p[2]-C.z)/R,rz=(cam.p[0]-C.x)/R;cam.t=[C.x-rx*-sh,C.y+1.0,C.z-rz*-sh];fov=.95}
+  if(gar&&cam.solta>2.5)cam.g+=dt*(calm?0:.3);const k=gar?1:cam.k,an=C.a+(gar?.7+cam.g:[2.45,-.5,.95][k]+Math.sin(t*.13)*.25)+cam.ox+cam.px,R=(passo()>=0?8.8:[7,7.5,6.2][k])*clamp((M.cam.tras+2.6)/4.6,.95,1.3)*cam.zo;const x=C.x+Math.sin(an)*R,z=C.z+Math.cos(an)*R;
+  cam.p=[x,Math.max(T.gh(x,z)+.55,C.y+[1.3,1.1,.9][k]+Math.sin(clamp(cam.oy+cam.py,-.25,1.2))*R),z];const sh=innerWidth>innerHeight?(passo()<0?1.9:.3):0,rx=-(cam.p[2]-C.z)/R,rz=(cam.p[0]-C.x)/R;cam.t=[C.x-rx*-sh,C.y+1.0,C.z-rz*-sh];fov=.95}
  else{const va=sp>4&&C.vf>0?Math.atan2(C.vx,C.vz):C.a;let ta=C.a+Math.atan2(Math.sin(va-C.a),Math.cos(va-C.a))*.55;let da=ta-cam.a;da=Math.atan2(Math.sin(da),Math.cos(da));cam.a+=da*(1-Math.exp(-dt*6));
-  if(camM===2){cam.p=[C.x+f[0]*M.eye,C.y+M.eh,C.z+f[1]*M.eye];cam.t=[C.x+f[0]*12,C.y+(M.olho?M.eh-.13:1.05)-C.p*11,C.z+f[1]*12]}
-  else{const mc=M.camera||1,R=[5.7,8.2][camM]*mc+sp*.016,h=[1.95,3.1][camM]*mc,x=C.x-Math.sin(cam.a)*R,z=C.z-Math.cos(cam.a)*R;const ty=Math.max(C.y+h,T.gh(x,z)+.8);cam.y=cam.y==null?ty:cam.y+(ty-cam.y)*(1-Math.exp(-dt*9));cam.p=[x,cam.y,z];cam.t=[C.x+Math.sin(cam.a)*5,C.y+1.15,C.z+Math.cos(cam.a)*5]}}
+  const c=M.cam,ox=cam.ox+cam.px,oy=cam.oy+cam.py;
+  if(camM===2){const a=C.a+clamp(ox,-2.6,2.6);cam.p=[C.x+f[0]*c.eye,C.y+c.eh,C.z+f[1]*c.eye];cam.t=[C.x+f[0]*c.eye+Math.sin(a)*12,C.y+c.eh-.75-C.p*11*Math.cos(ox)-clamp(oy,-.5,.6)*12,C.z+f[1]*c.eye+Math.cos(a)*12]}
+  else{const a=cam.a+ox,R0=(c.tras+[3.6,6][camM]+Math.max(0,c.alt-1.4)*2)*cam.zo+sp*.016,h0=c.alt*.45+[1.15,2.2][camM]*cam.zo,e=clamp(Math.atan2(h0,R0)+oy,.02,1.35),L=Math.hypot(R0,h0),R=L*Math.cos(e),x=C.x-Math.sin(a)*R,z=C.z-Math.cos(a)*R,base=c.alt*.55;
+   const ty=Math.max(C.y+base+L*Math.sin(e),T.gh(x,z)+.7);cam.y=cam.y==null?ty:cam.y+(ty-cam.y)*(1-Math.exp(-dt*(cam.mexe?25:9)));cam.p=[x,cam.y,z];
+   /* olhando em volta, a mira passa da pista à frente para o carro */
+   const w=5*(1-sst(0,.9,Math.hypot(ox,oy)));cam.t=[C.x+Math.sin(a)*w,C.y+.6+c.alt*.32,C.z+Math.cos(a)*w]}}
  if(!calm){const s=C.shake*.22+(mode==='run'?sp*.00035:0);for(let i=0;i<3;i++)cam.p[i]+=Math.sin(t*(47+i*13)+i)*s}
  if(innerHeight>innerWidth)fov*=1.2;cam.f=fov}
 function carM(c,wh){const s=Math.sin(c.a),k=Math.cos(c.a);let Z=norm([s,c.p||0,k]),r0=c.r||0;let X=norm([k*Math.cos(r0),Math.sin(r0),-s*Math.cos(r0)]);const Y=norm([Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]]);
