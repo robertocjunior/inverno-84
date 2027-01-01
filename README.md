@@ -1,6 +1,6 @@
 # Inverno 84
 
-Rally contra o relógio no navegador, dos clássicos do WRC ao barro do Brasil. Veículos e terreno em 3D, vegetação e cenário em pixel art 2D.
+Rally contra o relógio no navegador, da neve da Lapônia ao barro do Brasil. Veículos e terreno em 3D, vegetação e cenário em pixel art 2D.
 WebGL2 puro, sem bibliotecas e sem etapa de build.
 
 ![Jogo](docs/jogo.png)
@@ -15,10 +15,10 @@ Para ter a sua própria versão, com login e ranking, veja [como montar do zero]
 
 ## Trechos
 
-- **WRC:** Ouninpohja (Finlândia), Fafe (Portugal), Sleeping Warrior (Quênia), Elatia (Grécia), Sweet Lamb (País de Gales), El Cóndor (Argentina), Calvi (Córsega) e El Chocolate (México).
+- **Mundial:** Ouninpohja (Finlândia), Fafe (Portugal), Sleeping Warrior (Quênia), Elatia (Grécia), Sweet Lamb (País de Gales), El Cóndor (Argentina), Calvi (Córsega) e El Chocolate (México).
 - **Inverno:** Col de Turini (Monte Carlo), Colin's Crest (Suécia), Rovaniemi (Finlândia), Sestriere (Itália) e Porvenir (Chile).
-- **Dakar:** Lago Rosa (Senegal), Ténéré (Níger), Salar de Uyuni (Bolívia), Copiapó (Chile), AlUla e Rub' al-Khali (Arábia Saudita).
-- **Sertões:** Jalapão (TO), Barreirinhas e Bacabal (MA), Chapada dos Veadeiros e Serra da Mesa (GO).
+- **Deserto:** Lago Rosa (Senegal), Ténéré (Níger), Salar de Uyuni (Bolívia), Copiapó (Chile), AlUla e Rub' al-Khali (Arábia Saudita).
+- **Sertão:** Jalapão (TO), Barreirinhas e Bacabal (MA), Chapada dos Veadeiros e Serra da Mesa (GO).
 - **Brasil:** Povoação, Lagoa Juparanã e Regência Augusta (Linhares, ES), Sooretama, Colatina e Pedra Azul (ES), Serra da Canastra (MG), Transamazônica (PA) e Chapada do Araripe (CE).
 
 Cascalho, pedra, asfalto, gelo, neve, sal, areia, barro e lama têm aderência e arrasto diferentes. Poças e atoleiros freiam o carro, e os jipes sofrem menos com isso. São 33 trechos com nomes de lugares reais. O cenário é inspirado em cada lugar; o traçado é inventado.
@@ -29,11 +29,11 @@ No menu, **Correr** leva à escolha do trecho, do veículo e da pintura, nessa o
 
 ![Escolha do veículo](docs/garagem.png)
 
-- **Carros:** Hatch 84, Audi Quattro, Porsche 911 Dakar, Peugeot 206 Rally, Lancia Delta Integrale, Lancia Stratos, Ford Escort Mk2, Peugeot 205 T16, Renault 5 Turbo, Subaru Impreza 555, Mitsubishi Lancer Evo, Mini Cooper S, Toyota Celica GT-Four, Citroën Xsara WRC, Alpine A110, Ford RS200, Toyota Bandeirante e Jeep Willys.
-- **Rally dos Sertões:** Troller T4, Mitsubishi L200 Sertões, Toyota Hilux, Ford Ranger, Mitsubishi Pajero e Can-Am Maverick X3.
-- **Pinturas:** Original (própria de cada carro), Martini Racing, Audi Sport, Lancia Alitalia, Subaru 555, Toyota Castrol, Peugeot Total, Citroën Total, Ford M-Sport, VW Motorsport, Hyundai WRT e Toyota Gazoo.
+- **Carros:** Hatch 84, Bávaro Q4, Suábio 9 Duna, Leão 6 Rally, Turim Integral, Turim Cunha, Essex Escolta, Leão 5 Turbo, Gália Cinco Turbo, Plêiades Boxer, Trio Lâmina, Bretão Miúdo, Nagoya Celeste, Gália Flecha, Normando Berlineta, Essex R2, Nagoya Pioneiro e Jipe Recruta.
+- **Deserto e sertão:** Cearense 4x4, Trio Sertaneja, Nagoya Serrana, Essex Patrulha, Trio Pampa e Boreal X.
+- **Pinturas:** Original (própria de cada carro), Turim Listras, Bávaro Sport, Turim Tricolor, Plêiades Racing, Nagoya Clássica, Leão Sport, Gália Sport, Essex Motorsport, Lobo Motorsport, Seul Racing e Nagoya Racing.
 
-Projeto de fã, sem vínculo com as marcas e equipes citadas.
+Os nomes de veículos e equipes são fictícios. Projeto de fã, sem vínculo com marcas, equipes ou competições reais.
 
 ## Controles
 
@@ -60,20 +60,20 @@ Todas as faixas estão em domínio público (CC0) e vieram do OpenGameArt. O vol
 | Funked Up | Joth | Menu | https://opengameart.org/content/funked-up |
 | Midnight Cruiser | Zane Little Music | Menu | https://opengameart.org/content/midnight-cruiser |
 | Funky House | Of Far Different Nature | Menu | https://opengameart.org/content/funky-house |
-| Hot Roadway [Remake] | MintoDog | WRC | https://opengameart.org/content/hot-roadway-remake |
-| Fever Stadium | MintoDog | WRC | https://opengameart.org/content/fever-stadium |
-| Action Track | LushoGames | WRC | https://opengameart.org/content/action-track |
-| Pixel Sprinter | Zane Little Music | WRC | https://opengameart.org/content/pixel-sprinter |
+| Hot Roadway [Remake] | MintoDog | Mundial | https://opengameart.org/content/hot-roadway-remake |
+| Fever Stadium | MintoDog | Mundial | https://opengameart.org/content/fever-stadium |
+| Action Track | LushoGames | Mundial | https://opengameart.org/content/action-track |
+| Pixel Sprinter | Zane Little Music | Mundial | https://opengameart.org/content/pixel-sprinter |
 | Black Diamond | Joth | Inverno | https://opengameart.org/content/black-diamond |
 | Lost in the Snow Wave | hatmix | Inverno | https://opengameart.org/content/lost-in-the-snow-wave |
 | Happy synths loop with slight christmas feeling | 3xBlast | Inverno | https://opengameart.org/content/happy-synths-loop-with-slight-christmas-feeling |
-| Arabic / Eastern Electronic Synth | agent178 | Dakar | https://opengameart.org/content/arabic-eastern-electronic-synth |
-| Darbuka Delight | Adiutorium | Dakar | https://opengameart.org/content/darbuka-delight |
-| Sassy Sultan | iamoneabe | Dakar | https://opengameart.org/content/sassy-sultan |
-| Suez Crisis | Spring Spring | Dakar | https://opengameart.org/content/suez-crisis |
-| Country | Pro Sensory | Sertões | https://opengameart.org/content/country |
-| Sunny Side Up | Pro Sensory | Sertões | https://opengameart.org/content/sunny-side-up-updated-version |
-| Danza D' Bots II | LushoGames | Sertões | https://opengameart.org/content/danza-d-bots-ii |
+| Arabic / Eastern Electronic Synth | agent178 | Deserto | https://opengameart.org/content/arabic-eastern-electronic-synth |
+| Darbuka Delight | Adiutorium | Deserto | https://opengameart.org/content/darbuka-delight |
+| Sassy Sultan | iamoneabe | Deserto | https://opengameart.org/content/sassy-sultan |
+| Suez Crisis | Spring Spring | Deserto | https://opengameart.org/content/suez-crisis |
+| Country | Pro Sensory | Sertão | https://opengameart.org/content/country |
+| Sunny Side Up | Pro Sensory | Sertão | https://opengameart.org/content/sunny-side-up-updated-version |
+| Danza D' Bots II | LushoGames | Sertão | https://opengameart.org/content/danza-d-bots-ii |
 | Bossa Nova | Joth | Brasil | https://opengameart.org/content/bossa-nova |
 | Mad Bossa | Spring Spring | Brasil | https://opengameart.org/content/mad-bossa |
 | Rhythm Garden | congusbongus | Brasil | https://opengameart.org/content/rhythm-garden |
@@ -111,6 +111,7 @@ No ranking de um trecho, **Desafiar** põe o melhor tempo do adversário na pist
 | `js/pista.js` | Traçado, relevo e cenário |
 | `js/sprites.js` | Árvores, casas e placas em pixel art |
 | `js/shaders.js` | Iluminação, céu, água e efeitos |
+| `js/creditos.js` | Créditos das músicas |
 | `js/efeitos.js` | Poeira, marcas de pneu e som |
 | `js/vozes.js` | Vozes do copiloto |
 | `js/musica.js` | Listas de músicas e passagem entre faixas |
@@ -125,4 +126,4 @@ Ao alterar um arquivo de `js/` ou `css/`, aumente o número em `?v=` no `index.h
 
 Uso pessoal e não comercial, pela [PolyForm Noncommercial 1.0.0](LICENSE.md): pode jogar, copiar, modificar e compartilhar, mantendo o aviso de autoria. Uso comercial não é permitido.
 
-A licença vale para o código e o conteúdo próprios do projeto. As músicas são CC0, as vozes seguem os termos do ElevenLabs, e as marcas citadas pertencem aos seus donos.
+A licença vale para o código e o conteúdo próprios do projeto. As músicas são CC0, e as vozes, geradas por inteligência artificial, seguem os [termos do ElevenLabs](https://elevenlabs.io/terms-of-use): não podem ser usadas para treinar modelos de IA.

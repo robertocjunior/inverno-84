@@ -1,13 +1,13 @@
 'use strict';
 /* ---------- Trilha ----------
-   Todas as faixas são CC0 (domínio público); autores e links no README.
+   Todas as faixas são CC0 (domínio público); autores e links em js/creditos.js.
    Cada lugar tem a sua lista, em ordem sorteada e sem repetir até acabar. */
 const FAIXAS={
  menu:['funked-up', 'midnight-cruiser', 'funky-house'],
- WRC:['hot-roadway', 'fever-stadium', 'action-track', 'pixel-sprinter'],
+ Mundial:['hot-roadway', 'fever-stadium', 'action-track', 'pixel-sprinter'],
  Inverno:['black-diamond', 'lost-in-the-snow-wave', 'happy-synths'],
- Dakar:['arabsynthwave', 'darbuka-delight', 'sassy-sultan', 'suez-crisis'],
- 'Sertões':['country', 'sunny-side-up', 'danza-d-bots'],
+ Deserto:['arabsynthwave', 'darbuka-delight', 'sassy-sultan', 'suez-crisis'],
+ 'Sertão':['country', 'sunny-side-up', 'danza-d-bots'],
  Brasil:['bossa-nova', 'mad-bossa', 'rhythm-garden', 'tropical-loop']};
 const VOL={menu:.5,corrida:.36,pausa:.14};
 let som=null,saindo=[],lugar='',fila={},ultima='',semTrilha=false;

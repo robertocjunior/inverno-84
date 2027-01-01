@@ -59,7 +59,7 @@ function build(st){
  for(const[s,v]of[[PRE+6,0],...cps.map(c=>[c,1]),[fin,2]]){const[x,z,a]=side(s,0);put('gate',x,z,7.6,{v,ang:a,flip:false,sink:.3});glow(x,z,17,2,.3);fans(s,v===1?14:30)}
  for(const j of J)fans(j+18,9);
  if(st.casa)for(let s=PRE+60;s<PRE+st.len;s+=330+r()*260){const sd=r()<.5?-1:1,[x,z]=side(s,sd*(19+r()*6));if(!clear(x,z,15)||AG&&gh(x,z)<AG.y+1)continue;for(let i=spr.length;i--;)if(Math.hypot(spr[i].x-x,spr[i].z-z)<8)spr.splice(i,1);put(st.casa,x,z,5.6,{flip:false,rad:4,sink:.5});glow(x,z,13,1,.7)}
- if(st.grupo!=='Dakar')for(let s=0;s<n*DS;s+=130){const[x,z]=side(s,-62);if(clear(x,z,40)&&!(AG&&gh(x,z)<AG.y+1))put('pylon',x,z,34,{v:0,flip:false})}
+ if(st.grupo!=='Deserto')for(let s=0;s<n*DS;s+=130){const[x,z]=side(s,-62);if(clear(x,z,40)&&!(AG&&gh(x,z)<AG.y+1))put('pylon',x,z,34,{v:0,flip:false})}
  cenario({st,r,n,put,side,clear,gh,vn,lmI,LM,notes,AG,spr,nr,o});
  spr.sort((a,b)=>a.z-b.z);
  const D=new Float32Array(spr.length*13);spr.forEach((e,i)=>{const k=lmI(e.x,e.z),u=e.u;D.set([e.x,e.y,e.z,e.w,e.h,e.ang,e.flip?u[2]:u[0],u[1],e.flip?u[0]:u[2],u[3],k<0?0:LM[k+1]/255,k<0?0:LM[k+2]/255,e.sway],i*13)});

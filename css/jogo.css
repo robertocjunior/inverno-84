@@ -103,3 +103,6 @@ h2{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:800}
 .fimt{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-start}#rank{width:min(380px,100%)}
 @media(max-width:900px){.dica{display:none}#lista{width:320px}#lado{width:260px}}
 @media(max-height:620px){.screen{padding-block:20px;gap:10px}h1{font-size:64px}.bar{display:none}#info svg{height:70px}#lista button{min-height:34px;padding-block:2px}}
+.legal{margin:0;color:var(--dim);font-size:15px}
+#creditos{background:#070c14d9}#creditos h2{outline:none}.texto{max-width:660px;font-size:18px;line-height:1.45}.texto p{margin:0 0 10px}.texto h3{margin:20px 0 6px;font-size:22px}.texto a{color:var(--ice)}
+#faixas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 28px}#faixas li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #fff2;padding:5px 0}#faixas span{color:var(--dim);text-align:right}
