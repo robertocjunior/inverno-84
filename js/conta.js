@@ -6,7 +6,7 @@ const NUVEM={chave:'AIzaSyAQrou5646QcY2GxeR8WvliSs8yr49kago',dominio:'@inverno84
  login:'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',troca:'https://identitytoolkit.googleapis.com/v1/accounts:update',dados:'https://identitytoolkit.googleapis.com/v1/accounts:lookup',renova:'https://securetoken.googleapis.com/v1/token',
  raiz:'projects/inverno-84/databases/(default)/documents',banco:'https://firestore.googleapis.com/v1/'};
 /* conta: {uid,nome,rt}; a senha nunca é guardada */
-let conta=store.get('conta'),passe=null,renovando=null,nuvem={},tracos={},ranks={},lideres={};
+let conta=store.get('conta'),passe=null,renovando=null,nuvem={},tracos={},ranks={},lideres={},chefe=false;
 /* sem conta, um trecho e um veículo de cada categoria */
 const LIVRES={trechos:['fafe','rovaniemi','uyuni','jalapao','cacau'],carros:['lince','quattro','p206','t4','willys']};
 const livre=e=>!!conta||!e||(STAGES.includes(e)?LIVRES.trechos.includes(e.id):!CARS.includes(e)||LIVRES.carros.includes(e.id));
@@ -20,7 +20,7 @@ async function pede(url,corpo,cab={},metodo='POST'){const r=await fetch(url,{met
 async function entra(nome,senha){nome=nome.trim().toLowerCase();if(nome.endsWith(NUVEM.dominio))nome=nome.slice(0,-NUVEM.dominio.length);
  const r=await pede(NUVEM.login+'?key='+NUVEM.chave,{email:nome+NUVEM.dominio,password:senha,returnSecureToken:true});
  conta={uid:r.localId,nome,rt:r.refreshToken};passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000};store.set('conta',conta);zeraConta();await sincroniza().catch(()=>{})}
-const zeraConta=()=>{nuvem={};lideres={};tracos={};ranks={};duelos=[];duelosEm=0};
+const zeraConta=()=>{chefe=false;nuvem={};lideres={};tracos={};ranks={};duelos=[];duelosEm=0};
 function sai(){conta=passe=duelo=null;zeraConta();store.set('conta',null)}
 /* o passe vale uma hora; renova sozinho e sai da conta se ela foi desativada ou a senha mudou */
 async function token(){if(passe&&passe.ate>Date.now()+60000)return passe.id;const c=conta;
@@ -31,7 +31,9 @@ const tempo=d=>({uid:d.name.split('/').pop(),nome:d.fields.nome.stringValue,carr
 const num=v=>({doubleValue:+v.toFixed(3)}),txt=v=>({stringValue:v}),mil=v=>+v.toFixed(3);
 const noTrecho=(s,tipo,uid)=>`${NUVEM.raiz}/trechos/${s.id}/${tipo}/${uid}`;
 /* junta os tempos desta máquina com os da conta, nos dois sentidos */
-async function sincroniza(){if(!conta)return;const c=conta,r=await banco(':batchGet',{documents:STAGES.flatMap(s=>['tempos','fantasmas'].map(t=>noTrecho(s,t,c.uid))),mask:{fieldPaths:['nome','carro','t','sp']}});if(conta!==c)return;
+/* a marca só mostra o botão; o painel em admin.html exige a conta Google dona do projeto */
+async function leChefe(){const c=conta,ok=await banco('/admins/'+c.uid,undefined,'GET').then(()=>true,()=>false);if(conta===c){chefe=ok;telaConta()}}
+async function sincroniza(){if(!conta)return;leChefe();const c=conta,r=await banco(':batchGet',{documents:STAGES.flatMap(s=>['tempos','fantasmas'].map(t=>noTrecho(s,t,c.uid))),mask:{fieldPaths:['nome','carro','t','sp']}});if(conta!==c)return;
  for(const x of r)if(x.found){const p=x.found.name.split('/'),id=p.at(-3);if(p.at(-2)==='fantasmas'){tracos[id]=+x.found.fields.t.doubleValue;continue}
   const d=tempo(x.found),s=STAGES.find(s=>s.id===id),m=CARS.find(m=>m.id===d.carro);nuvem[id]=d.t;
   if(s&&m&&!(mil(store.get(recKey(s,m))?.t??1e9)<=d.t))store.set(recKey(s,m),{t:d.t,sp:d.sp})}
@@ -56,7 +58,7 @@ async function mostraRank(el,s,n,antes){if(!el)return;el.st=s;el.hidden=!conta;i
  try{if(antes)await antes.catch(()=>{});const l=await ranking(s);if(ok())el.innerHTML='<h4>Ranking</h4>'+tabelaRank(l,n)}catch{if(ok())el.innerHTML='<h4>Ranking</h4><p>Sem conexão com o ranking.</p>'}}
 
 /* ---------- Tela ---------- */
-function telaConta(){$('bconta').lastChild.textContent=conta?conta.nome:'';$('bconta').firstChild.textContent=conta?'Conta':'Entrar';$('fconta').hidden=!!conta;$('btroca').hidden=!conta;$('dentro').hidden=!conta;$('quem').textContent=conta?conta.nome:'';$('bduelos').hidden=!conta;if(RECORDES)$('brec').hidden=!conta;const P=conta?pendentes():[];$('bduelos').lastChild.textContent=P.length||'';$('aviso').hidden=!P.length;if(P.length){const d=P[0];$('aviso').innerHTML=`<span><b>${esc(d.deNome)}</b> bateu seu tempo em ${esc(nomeTrecho(d.trecho))}</span><button class="alt">Revanche</button>`;$('aviso').lastChild.onclick=e=>desafia(d.trecho,d.de,d.deNome,e.target)}}
+function telaConta(){$('bconta').lastChild.textContent=conta?conta.nome:'';$('bconta').firstChild.textContent=conta?'Conta':'Entrar';$('fconta').hidden=!!conta;$('btroca').hidden=!conta;$('dentro').hidden=!conta;$('quem').textContent=conta?conta.nome:'';$('bduelos').hidden=!conta;$('badm').hidden=!chefe;if(RECORDES)$('brec').hidden=!conta;const P=conta?pendentes():[];$('bduelos').lastChild.textContent=P.length||'';$('aviso').hidden=!P.length;if(P.length){const d=P[0];$('aviso').innerHTML=`<span><b>${esc(d.deNome)}</b> bateu seu tempo em ${esc(nomeTrecho(d.trecho))}</span><button class="alt">Revanche</button>`;$('aviso').lastChild.onclick=e=>desafia(d.trecho,d.de,d.deNome,e.target)}}
 const ERROS={rede:'Sem conexão. Verifique a internet e tente de novo.',INVALID_LOGIN_CREDENTIALS:'Usuário ou senha incorretos.',INVALID_PASSWORD:'Usuário ou senha incorretos.',EMAIL_NOT_FOUND:'Usuário ou senha incorretos.',INVALID_EMAIL:'Usuário ou senha incorretos.',USER_DISABLED:'Esta conta está desativada.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Espere alguns minutos e tente de novo.'};
 $('fconta').onsubmit=async e=>{e.preventDefault();const b=$('bentra');if(b.disabled)return;b.disabled=true;b.textContent='Entrando...';$('erro').textContent='';
  try{await entra($('usuario').value,$('senha').value);$('senha').value='';const nova=await senhaInicial();telaConta();if(mode==='menu'&&tela==='conta'){const t=depois;nova?pedeSenha(true):abre(t==='mapa'||t==='carro'?t:'titulo')}}
@@ -77,4 +79,5 @@ $('fsenha').onsubmit=async e=>{e.preventDefault();const b=$('bsalva'),er=$('nser
  catch(x){const k=x.message.split(' ')[0];if(/TOO_OLD|TOKEN_EXPIRED|INVALID_ID_TOKEN/.test(k)){campoAtual(true);er.textContent='Por segurança, digite também a senha atual.'}else er.textContent=/INVALID_LOGIN|INVALID_PASSWORD/.test(k)?'Senha atual incorreta.':k==='WEAK_PASSWORD'?'Senha fraca. Use pelo menos 6 caracteres.':ERROS[k]||(x.http?'Não foi possível trocar a senha. Tente de novo.':ERROS.rede)}
  finally{b.disabled=false;b.textContent='Salvar senha'}};
 $('bsenha').onclick=$('btroca').onclick=()=>conta&&pedeSenha(false);
+$('badm').onclick=()=>{location.href='admin.html'};
 $('bsair').onclick=()=>{sai();soLivres();telaConta();foco()};

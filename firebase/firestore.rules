@@ -19,6 +19,11 @@ service cloud.firestore {
       allow create: if vitoriaValida(id);
     }
 
+    // Marca de administrador: cada um só vê a própria, e só o console do Firebase cria
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
     function dono(uid, nome) {
       return request.auth != null
         && request.auth.uid == uid
