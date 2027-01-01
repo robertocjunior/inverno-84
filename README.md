@@ -11,6 +11,8 @@ https://robertocjunior.github.io/inverno-84/
 
 Também funciona abrindo `index.html` direto do disco. O jogo é para computador: celulares e tablets abrem `celular.html`, uma página de apresentação.
 
+Para ter a sua própria versão, com login e ranking, veja [como montar do zero](docs/do-zero.md). Para desfazer, [como apagar tudo](docs/apagar.md).
+
 ## Trechos
 
 - **WRC:** Ouninpohja (Finlândia), Fafe (Portugal), Sleeping Warrior (Quênia), Elatia (Grécia), Sweet Lamb (País de Gales), El Cóndor (Argentina), Calvi (Córsega) e El Chocolate (México).
@@ -47,7 +49,7 @@ Projeto de fã, sem vínculo com as marcas e equipes citadas.
 | M | Som |
 | Esc ou P | Pausa |
 
-Também há suporte a controle de videogame; o direcional direito move a câmera. A câmera do capô é fixa. Recordes e fantasma estão desligados por enquanto (`RECORDES` em `js/base.js`).
+Também há suporte a controle de videogame; o direcional direito move a câmera. A câmera do capô é fixa.
 
 ## Músicas
 
@@ -87,7 +89,9 @@ O jogo roda sem conta. Visitantes têm um trecho e um veículo de cada categoria
 
 O tutorial fica em Opções e tem três módulos, cada um com o seu trecho (`js/aula.js`). Ele é oferecido no primeiro acesso de cada conta.
 
-`admin.html` lista e cria jogadores e troca senhas. O botão só aparece para quem tem um documento em `admins/{uid}` no Firestore, criado pelo console. A página não guarda segredos: as ações exigem autorização da conta Google dona do projeto. Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparece no ranking de cada trecho.
+`admin.html` lista e cria jogadores e troca senhas. O botão só aparece para quem tem um documento em `admins/{uid}` no Firestore, criado pelo console. A página não guarda segredos: as ações exigem autorização da conta Google dona do projeto.
+
+Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparece no ranking de cada trecho.
 
 - As contas são criadas no console do Firebase, em **Authentication > Usuários**, no formato `nome@inverno84.game`. No jogo, basta digitar `nome`. No primeiro acesso, o jogo sugere trocar a senha; depois, a troca fica em **Opções** e em **Conta**.
 - O projeto usa o plano gratuito Spark.
@@ -116,3 +120,9 @@ No ranking de um trecho, **Desafiar** põe o melhor tempo do adversário na pist
 | `js/menu.js` | Menu, seleção e opções |
 
 Ao alterar um arquivo de `js/` ou `css/`, aumente o número em `?v=` no `index.html` para o navegador não usar a versão antiga.
+
+## Licença
+
+Uso pessoal e não comercial, pela [PolyForm Noncommercial 1.0.0](LICENSE.md): pode jogar, copiar, modificar e compartilhar, mantendo o aviso de autoria. Uso comercial não é permitido.
+
+A licença vale para o código e o conteúdo próprios do projeto. As músicas são CC0, as vozes seguem os termos do ElevenLabs, e as marcas citadas pertencem aos seus donos.
