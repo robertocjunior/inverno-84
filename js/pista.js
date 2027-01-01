@@ -76,7 +76,9 @@ function build(st){
  const lt=gl.createTexture();tex(3,lt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,LMW,LH,0,gl.RGBA,gl.UNSIGNED_BYTE,LM);tp(gl.LINEAR,gl.CLAMP_TO_EDGE);
  const agua=(x,z)=>{const i=lmI(x,z);return i<0?0:sst(70,150,LM[i+3])};
  const pool=(x,z)=>{const i=lmI(x,z);return i<0?[0,0]:[LM[i+1]/255,LM[i+2]/255]};
- T={st,n,X,Z,H,Y,K,nr,gh,side,notes:notes.sort((a,b)=>a.s-b.s),cps,fin,zA,rows,LH,spr,pool,agua,BR,yw:AG?AG.y:null,tv,sv,sb,lt,bufs:[vb,ib,sb]}}
+ /* quanto sol chega ao carro, entre as sombras das árvores */
+ const sol=(x,z)=>{let s=0;for(const[a,b]of[[0,0],[.8,.8],[-.8,.8],[.8,-.8],[-.8,-.8]]){const i=lmI(x+a,z+b);s+=i<0?0:LM[i]/255}return 1-s*.16};
+ T={st,n,X,Z,H,Y,K,nr,gh,side,sol,notes:notes.sort((a,b)=>a.s-b.s),cps,fin,zA,rows,LH,spr,pool,agua,BR,yw:AG?AG.y:null,tv,sv,sb,lt,bufs:[vb,ib,sb]}}
 /* cenário de cada lugar: margem, plantações, cercas, gado, poças e atoleiros */
 function cenario({st,r,n,put,side,clear,gh,vn,lmI,LM,notes,AG,spr,nr,o,muro,BR}){
  const fim=PRE+st.len,seco=(x,z)=>!AG||gh(x,z)>AG.y+.4;

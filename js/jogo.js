@@ -95,12 +95,18 @@ function olhar(dt){const g=controle(),z=v=>eixo(v,.18),corre=mode==='run'||mode=
  /* volta para trás do carro pouco depois de soltar */
  if(corre&&cam.solta>1){const k=Math.exp(-dt*3.5);cam.ox*=k;cam.oy*=k}}
 let W=0,Hh=0,FB={},qH=360,slow=0,fc=0;
+/* 2: todos os efeitos de luz; 1: só oclusão simples; 0: nenhum. Cai antes da resolução se o aparelho não aguentar. */
+let fx=matchMedia('(pointer:coarse)').matches?1:2;
+const fundo=(w,h)=>{const d=gl.createTexture();tex(8,d);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);tp(gl.NEAREST,gl.CLAMP_TO_EDGE);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,d,0);return d};
+const CS={n:512,b:gl.createFramebuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,CS.b);CS.t=fundo(CS.n,CS.n);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
 function target(w,h,f,depth){const t=gl.createTexture();tex(4,t);if(HDR)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);tp(f,gl.CLAMP_TO_EDGE);
- const b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);let d;if(depth){d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d)}return{t,b,d,w,h}}
+ const b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);let d;if(depth)d=fundo(w,h);return{t,b,d,w,h}}
 function size(){const dp=Math.min(devicePixelRatio||1,2),cw=Math.max(2,innerWidth*dp|0),ch=Math.max(2,innerHeight*dp|0);if(cw===cv.width&&ch===cv.height&&FB.q===qH)return;cv.width=cw;cv.height=ch;
- for(const k in FB)if(FB[k].b){gl.deleteFramebuffer(FB[k].b);gl.deleteTexture(FB[k].t);if(FB[k].d)gl.deleteRenderbuffer(FB[k].d)}
+ for(const k in FB)if(FB[k].b){gl.deleteFramebuffer(FB[k].b);gl.deleteTexture(FB[k].t);if(FB[k].d)gl.deleteTexture(FB[k].d)}
  const portrait=ch>cw;Hh=portrait?Math.round(qH*1.5):qH;W=Math.round(Hh*cw/ch);const a=[W>>2,Hh>>2],b=[W>>4,Hh>>4];
- FB={q:qH,s:target(W,Hh,gl.NEAREST,true),a:target(...a,gl.LINEAR),a2:target(...a,gl.LINEAR),b:target(...b,gl.LINEAR),b2:target(...b,gl.LINEAR),r:target(...a,gl.LINEAR)}}
+ FB={q:qH,s:target(W,Hh,gl.NEAREST,true),a:target(...a,gl.LINEAR),a2:target(...a,gl.LINEAR),b:target(...b,gl.LINEAR),b2:target(...b,gl.LINEAR),r:target(...a,gl.LINEAR),c:target(W,Hh,gl.NEAREST),g:target(W,Hh,gl.NEAREST),g2:target(W,Hh,gl.NEAREST)};
+ /* imagem final com a profundidade da cena, para o que é desenhado depois da luz */
+ const b2=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b2);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,FB.c.t,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,FB.s.d,0);FB.f={b:b2}}
 function camera(dt,t){olhar(dt);
  const f=[Math.sin(C.a),Math.cos(C.a)],sp=Math.hypot(C.vx,C.vz);let fov=1.02+.3*sst(8,46,sp);
  if(mode==='menu'||mode==='end'){cam.shot-=dt;if(cam.shot<=0){cam.shot=9;cam.k=((cam.k??-1)+1)%3}
@@ -121,37 +127,50 @@ function carM(c,wh){const s=Math.sin(c.a),k=Math.cos(c.a);let Z=norm([s,c.p||0,k
  const M=new Float32Array([...X,0,...Y,0,...Z,0,c.x,c.y,c.z,1]);if(!wh)return M;const[x,y,z,st,sp]=wh,cs=Math.cos(st),ss=Math.sin(st),cp=Math.cos(sp),sq=Math.sin(sp);
  return mul(M,new Float32Array([cs,0,-ss,0,ss*sq,cp,cs*sq,0,ss*cp,-sq,cs*cp,0,x,y,z,1]))}
 /* ghost: 1 é o azul do próprio recorde, 2 mostra a pintura do adversário */
-function drawCar(c,vp,ghost=0,{m:M,car,wheel}=atual(ghost)){use(pCar,{uVP:vp,uM:carM(c),uGhost:ghost,uPool:T.pool(c.x,c.z)});gl.bindVertexArray(car.v);gl.drawArrays(gl.TRIANGLES,0,car.n);gl.bindVertexArray(wheel.v);
- for(const x of[-M.w[0],M.w[0]])for(const z of[M.w[1],M.w[2]]){use(pCar,{uM:carM({...c,p:c.gp??c.p,r:c.gr??c.r},[x,M.wr||.335,z,z>0?-(c.st||0)*.5:0,c.spin||0])});gl.drawArrays(gl.TRIANGLES,0,wheel.n)}}
+function drawCar(c,vp,ghost=0,{m:M,car,wheel}=atual(ghost),P=pCar){use(P,{uVP:vp,uM:carM(c),uGhost:ghost,uPool:T.pool(c.x,c.z),uSol:T.sol(c.x,c.z)});gl.bindVertexArray(car.v);gl.drawArrays(gl.TRIANGLES,0,car.n);gl.bindVertexArray(wheel.v);
+ for(const x of[-M.w[0],M.w[0]])for(const z of[M.w[1],M.w[2]]){use(P,{uM:carM({...c,p:c.gp??c.p,r:c.gr??c.r},[x,M.wr||.335,z,z>0?-(c.st||0)*.5:0,c.spin||0])});gl.drawArrays(gl.TRIANGLES,0,wheel.n)}}
 function post(P,dst,src,o){gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.b:null);gl.viewport(0,0,dst?dst.w:cv.width,dst?dst.h:cv.height);tex(4,src.t);use(P,o);gl.drawArrays(gl.TRIANGLES,0,3)}
 function render(t,ghost){
  const st=T.st,F=norm(cam.t.map((v,i)=>v-cam.p[i])),R=norm([-F[2],0,F[0]]),U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]],asp=W/Hh,ty=Math.tan(cam.f/2),tx=ty*asp,n=.25,f=900,P=cam.p;
  const dt3=v=>-(v[0]*P[0]+v[1]*P[1]+v[2]*P[2]);
  const vp=mul(new Float32Array([1/tx,0,0,0,0,1/ty,0,0,0,0,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),new Float32Array([R[0],U[0],-F[0],0,R[1],U[1],-F[1],0,R[2],U[2],-F[2],0,dt3(R),dt3(U),-dt3(F),1]));
  const cf=[Math.sin(C.a),(C.p||0)-.045,Math.cos(C.a)];
- const G={uVP:vp,uCam:P,uSun:st.sun,uSunC:st.sunC,uAmb:st.amb,uFog:st.fog,uSunF:st.sunF,uZen:st.zen,uDens:st.dens,uBase:C.gy,uT:t%3600,uHead:st.head,uBrake:C.br?1:0,uAur:st.aur,uDisc:st.disc,uCarP:[C.x,C.y,C.z],uCarA:C.a,uLamp:[C.x+cf[0]*1.7,C.y+.95,C.z+cf[2]*1.7],uLampD:norm(cf),uR:R,uU:U,uF:F,uTan:[tx,ty],uEst:st.est,uMnt:st.mnt,uTrp:st.trp,uEsp:st.esp,uBri:st.bri,uFaixa:st.faixa||0,uArv:st.arv??1,uG1:st.g1,uG2:st.g2,uR1:st.r1,uR2:st.r2,uRt:st.rt,uPuf:st.puf,uTrk:st.trk,uSujo:st.bri?0:C.sujo||0};
+ const G={uVP:vp,uCam:P,uSun:st.sun,uSunC:st.sunC,uAmb:st.amb,uFog:st.fog,uSunF:st.sunF,uZen:st.zen,uDens:st.dens,uBase:C.gy,uT:t%3600,uHead:st.head,uBrake:C.br?1:0,uAur:st.aur,uDisc:st.disc,uCarP:[C.x,C.y,C.z],uCarA:C.a,uLamp:[C.x+cf[0]*1.7,C.y+.95,C.z+cf[2]*1.7],uLampD:norm(cf),uR:R,uU:U,uF:F,uTan:[tx,ty],uEst:st.est,uMnt:st.mnt,uTrp:st.trp,uEsp:st.esp,uBri:st.bri,uFaixa:st.faixa||0,uArv:st.arv??1,uG1:st.g1,uG2:st.g2,uR1:st.r1,uR2:st.r2,uRt:st.rt,uPuf:st.puf,uTrk:st.trk,uSujo:st.bri?0:C.sujo||0,uRes:[W,Hh],uFx:fx,uNiv:T.yw??-999,uSal:st.agua?.sal||0,uVol:st.chuva?.02:.006+st.dens*.7};
+ const eu={...C,p:C.p+C.ps*.05,r:C.r+C.rs,gp:C.p,gr:C.r};
+ /* sombra do carro vista do sol */
+ {const L=st.sun,X=norm([L[2],0,-L[0]]),Y=[L[1]*X[2]-L[2]*X[1],L[2]*X[0]-L[0]*X[2],L[0]*X[1]-L[1]*X[0]],c=G.uCarP,q=v=>v[0]*c[0]+v[1]*c[1]+v[2]*c[2];G.uLX=X;G.uLY=Y;
+  const k=1/4,z=-1/30;gl.bindFramebuffer(gl.FRAMEBUFFER,CS.b);gl.viewport(0,0,CS.n,CS.n);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);
+  drawCar(eu,new Float32Array([X[0]*k,Y[0]*k,L[0]*z,0,X[1]*k,Y[1]*k,L[1]*z,0,X[2]*k,Y[2]*k,L[2]*z,0,-q(X)*k,-q(Y)*k,-q(L)*z,1]),0,undefined,pSomb);tex(10,CS.t)}
  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.s.b);gl.viewport(0,0,W,Hh);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);tex(3,T.lt);
- use(pCar,G);drawCar({...C,p:C.p+C.ps*.05,r:C.r+C.rs,gp:C.p,gr:C.r},vp);VP=vp;if(ghost)drawCar(ghost,vp,vivo||duelo?2:1,(vivo||duelo)?.v);
+ use(pCar,G);drawCar(eu,vp);VP=vp;
  const vd=Math.min(560,3.6/st.dens),bk=mode==='menu'||mode==='end'?vd:70,r0=clamp((P[2]-bk-T.zA)/ROW|0,0,T.rows-2),r1=clamp((P[2]+vd-T.zA)/ROW|0,r0+1,T.rows-1);
- if(T.yw!=null){use(pAgua,{...G,uNiv:T.yw,uAg:st.agua.cor,uMar:st.agua.mar||0});gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  use(pTer,{...G,uLMZ:[T.zA,T.LH]});gl.bindVertexArray(T.tv);gl.drawElements(gl.TRIANGLES,(r1-r0)*(COLS-1)*6,gl.UNSIGNED_INT,r0*(COLS-1)*24);
  const S=T.spr,lb=z=>{let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].z<z?a=m+1:b=m}return a},i0=lb(P[2]-bk),i1=lb(P[2]+vd);
  use(pSpr,G);gl.bindVertexArray(T.sv);gl.bindBuffer(gl.ARRAY_BUFFER,T.sb);const o=i0*13;attr(1,3,13,o,1);attr(2,3,13,o+3,1);attr(3,4,13,o+6,1);attr(4,3,13,o+10,1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,i1-i0);
- /* nuvem de neve levantada */
- let m=0;for(const p of puf)if(p.l>0){pD.set([p.x,p.y,p.z,p.s*(1.6-p.l/p.m),Math.min(1,p.l/p.m*1.1)*.62,p.r],m*6);m++}
- if(m){gl.bindBuffer(gl.ARRAY_BUFFER,pB);gl.bufferSubData(gl.ARRAY_BUFFER,0,pD,0,m*6);use(pPuf,G);gl.bindVertexArray(pV);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,m)}
  gl.depthMask(false);gl.depthFunc(gl.LEQUAL);
  /* céu só onde não há nada desenhado */
  gl.depthRange(1,1);use(pSky,G);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthRange(0,1);
- gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ /* as marcas de pneu não mexem no alfa, que guarda quanto cada ponto reflete */
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-3,-6);use(pTrk,G);gl.bindVertexArray(tV);gl.drawArrays(gl.TRIANGLES,0,TN*6);gl.disable(gl.POLYGON_OFFSET_FILL);
+ /* luz em tela, água e, por cima, o que é pontilhado ou transparente */
+ gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(empty);tex(8,FB.s.d);
+ if(fx){post(pGI,FB.g,FB.s,G);post(pGIb,FB.g2,FB.g,G);tex(9,FB.g2.t)}
+ post(pComp,FB.c,FB.s,G);
+ if(T.yw!=null){use(pAgua,{...G,uAg:st.agua.cor,uMar:st.agua.mar||0});gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,FB.f.b);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+ if(ghost){use(pCar,G);drawCar(ghost,vp,vivo||duelo?2:1,(vivo||duelo)?.v)}
+ /* nuvem de neve levantada */
+ let m=0;for(const p of puf)if(p.l>0){pD.set([p.x,p.y,p.z,p.s*(1.6-p.l/p.m),Math.min(1,p.l/p.m*1.1)*.62,p.r],m*6);m++}
+ if(m){gl.bindBuffer(gl.ARRAY_BUFFER,pB);gl.bufferSubData(gl.ARRAY_BUFFER,0,pD,0,m*6);use(pPuf,G);gl.bindVertexArray(pV);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,m)}
+ gl.depthMask(false);gl.enable(gl.BLEND);
  const c=Math.floor(SN*st.snow),mv=mode==='menu'||mode==='end'?.35:1;use(pSnow,{...G,uVel:[C.vx*mv,0,C.vz*mv],uPx:Hh,uWind:st.vaga?[.3,.2]:st.chuva?[-3,-1]:[st.snow>.9?-7:-1.6,-1],uAl:st.vaga?.95:st.chuva?.3:.6,uCai:st.vaga?.04:st.chuva?21:2.2,uRis:st.chuva?34:3,uBrl:st.vaga?[.5,1.1,.12]:[0,0,0]});if(st.chuva||!st.vaga&&Math.hypot(C.vx,C.vz)*mv>9){gl.bindVertexArray(snowV.l);gl.drawArrays(gl.LINES,0,c*2)}else{gl.bindVertexArray(snowV.p);gl.drawArrays(gl.POINTS,0,c)}
  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(empty);
- const{a,a2,b,b2}=FB;post(pBri,a,FB.s,{uPx2:[1/W,1/Hh]});
+ const{a,a2,b,b2}=FB;post(pBri,a,FB.c,{uPx2:[1/W,1/Hh]});
  const z=F[0]*st.sun[0]+F[1]*st.sun[1]+F[2]*st.sun[2],q=v=>v[0]*st.sun[0]+v[1]*st.sun[1]+v[2]*st.sun[2];
  post(pRay,FB.r,a,{uSP:z>.05?[q(R)/z/tx*.5+.5,q(U)/z/ty*.5+.5,st.disc*sst(.3,.8,z)]:[.5,.5,0]});
  post(pBlur,a2,a,{uDir:[1/a.w,0]});post(pBlur,a,a2,{uDir:[0,1/a.h]});post(pBlur,b2,a,{uDir:[1.4/b.w,0]});post(pBlur,b,b2,{uDir:[0,1/b.h]});
- tex(5,a.t);tex(6,b.t);tex(7,FB.r.t);post(pEnd,null,FB.s,{uRes:[W,Hh],uT:t%60,uHit:C.hit})}
+ tex(5,a.t);tex(6,b.t);tex(7,FB.r.t);post(pEnd,null,FB.c,{uRes:[W,Hh],uT:t%60,uHit:C.hit})}
 
 function step(dt){
  let i=mode==='run'?(aula?.passo?.trava?{st:0,th:0,br:0,hb:1}:auto?robot():input()):gar?{st:0,th:0,br:0,hb:1}:mode==='menu'?robot():{st:0,th:0,br:mode==='end'&&C.vf>1?1:0,hb:0};
@@ -180,7 +199,7 @@ function sfx(){if(!AC)return;const t=AC.currentTime,on=mode==='run'||mode==='cou
  s(au.cg.gain,T.st.chuva?.05:0);s(au.sf.frequency,T.st.tom);s(au.wg.gain,on?.03+sp*.003:.03);s(au.wf.frequency,350+sp*14);s(au.sg.gain,on&&C.air<.16?clamp(Math.abs(C.vl)*.014+sp*.0012,0,.17):0);s(au.mg.gain,musica&&semTrilha?on?.1:.17:0);if(semTrilha)music()}
 let last=0,acc=0;
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;const dt=clamp(raw,.001,.05),t=now/1000;size();
- if(raw<.2&&document.visibilityState==='visible'){slow+=raw;if(++fc===90){if(slow/90>.0225&&qH>216)qH=qH>270?270:216;fc=0;slow=0}}
+ if(raw<.2&&document.visibilityState==='visible'){slow+=raw;if(++fc===90){if(slow/90>.0225){if(fx)fx--;else if(qH>216)qH=qH>270?270:216}fc=0;slow=0}}
  if(mode!=='pause'){
   /* ao vivo o relógio não espera: quadro lento vira vários passos */
   if(vivo)for(let r=clamp(raw,.001,.25);r>0;r-=.05)step(Math.min(r,.05));else step(dt);camera(dt,t)}
