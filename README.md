@@ -90,6 +90,10 @@ O jogo roda sem conta. Quem entra em **Entrar**, no menu inicial, guarda os temp
 - As regras de acesso ficam em `firebase/firestore.rules`. Ao mudar o arquivo, publique o texto no console, em **Firestore Database > Regras**.
 - A `chave` em `js/conta.js` só identifica o projeto e não é secreta.
 
+## Duelos
+
+No ranking de um trecho, **Desafiar** põe o melhor tempo do adversário na pista como fantasma, com o veículo, a pintura e o nome dele. Cada fantasma vencido vale um ponto no placar, uma única vez. Quem perdeu vê o aviso no menu inicial e pode pedir **Revanche**.
+
 ## Arquivos
 
 | Arquivo | Conteúdo |
@@ -104,6 +108,7 @@ O jogo roda sem conta. Quem entra em **Entrar**, no menu inicial, guarda os temp
 | `js/musica.js` | Listas de músicas e passagem entre faixas |
 | `js/jogo.js` | Física, câmera e corrida |
 | `js/conta.js` | Login, envio de tempos e ranking |
+| `js/duelo.js` | Duelos, fantasma do adversário e placar |
 | `js/menu.js` | Menu, seleção e opções |
 
 Ao alterar um arquivo de `js/` ou `css/`, aumente o número em `?v=` no `index.html` para o navegador não usar a versão antiga.

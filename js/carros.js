@@ -173,7 +173,8 @@ const wheelMesh=(rim,W)=>mesh(q=>{for(let k=0;k<12;k++){const a=k*Math.PI/6,b=a+
 /* escolha atual; as malhas são montadas na primeira vez que aparecem */
 const pick=(L,k)=>L.find(e=>e.id===store.get(k))||L[0],meshes={};
 let M=pick(CARS,'carro'),E=pick(TEAMS,'equipe'),car,wheel;
-function setCar(m,e){M=m;E=e;store.set('carro',M.id);store.set('equipe',E.id);const p=paint(M,E);car=meshes[M.id+E.id]??=carMesh(M,p);const W=M.wr||.335;wheel=meshes[p.rim+W]??=wheelMesh(p.rim,W);
+function malhas(m,e){const p=paint(m,e),W=m.wr||.335;return{m,car:meshes[m.id+e.id]??=carMesh(m,p),wheel:meshes[p.rim+W]??=wheelMesh(p.rim,W)}}
+function setCar(m,e){M=m;E=e;store.set('carro',M.id);store.set('equipe',E.id);({car,wheel}=malhas(M,E));
  enquadra(car)}
 /* câmeras calculadas pela malha: as externas pela altura e pela traseira, a do capô no ponto em que ele ocupa sempre a mesma parte da tela */
 function enquadra(c){const p=c.pts;if(!c.cam){let alt=0,tras=0,frente=0;const V=[];for(let i=0;i<p.length;i+=7){const x=Math.abs(p[i]),y=p[i+1],z=p[i+2];if(x<.7&&y>alt)alt=y;tras=Math.max(tras,-z);frente=Math.max(frente,z);if(x<.8&&z>0)V.push([y,z])}

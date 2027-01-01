@@ -4,21 +4,60 @@ service cloud.firestore {
     // Melhor tempo de cada jogador em cada trecho
     match /trechos/{trecho}/tempos/{uid} {
       allow read: if request.auth != null;
-      allow create: if valido(trecho, uid);
-      allow update: if valido(trecho, uid) && request.resource.data.t < resource.data.t;
+      allow create: if tempoValido(trecho, uid);
+      allow update: if tempoValido(trecho, uid) && request.resource.data.t < resource.data.t;
     }
-    function valido(trecho, uid) {
-      let d = request.resource.data;
+    // Trajeto desse melhor tempo, usado nos duelos
+    match /trechos/{trecho}/fantasmas/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if fantasmaValido(trecho, uid);
+    }
+    // Uma vitória por fantasma vencido; ninguém altera nem apaga
+    match /duelos/{id} {
+      allow read: if request.auth != null
+        && (resource.data.de == request.auth.uid || resource.data.para == request.auth.uid);
+      allow create: if vitoriaValida(id);
+    }
+
+    function dono(uid, nome) {
       return request.auth != null
         && request.auth.uid == uid
+        && nome is string
+        && nome + '@inverno84.game' == request.auth.token.email;
+    }
+    function tempoValido(trecho, uid) {
+      let d = request.resource.data;
+      return dono(uid, d.nome)
         && trecho.matches('^[a-z0-9]{2,30}$')
         && d.keys().hasOnly(['nome', 'carro', 't', 'sp'])
         && d.keys().hasAll(['nome', 'carro', 't', 'sp'])
-        && d.nome is string
-        && d.nome + '@inverno84.game' == request.auth.token.email
         && d.carro is string && d.carro.size() <= 30
         && d.t is number && d.t > 20 && d.t < 3600
         && d.sp is list && d.sp.size() == 4;
+    }
+    function fantasmaValido(trecho, uid) {
+      let d = request.resource.data;
+      return dono(uid, d.nome)
+        && d.keys().hasOnly(['nome', 'carro', 'pintura', 't', 'g'])
+        && d.keys().hasAll(['nome', 'carro', 'pintura', 't', 'g'])
+        && d.carro is string && d.carro.size() <= 30
+        && d.pintura is string && d.pintura.size() <= 30
+        && d.g is string && d.g.size() <= 200000
+        && d.t == getAfter(/databases/$(database)/documents/trechos/$(trecho)/tempos/$(uid)).data.t;
+    }
+    function vitoriaValida(id) {
+      let d = request.resource.data;
+      let f = get(/databases/$(database)/documents/trechos/$(d.trecho)/fantasmas/$(d.para)).data;
+      let meu = get(/databases/$(database)/documents/trechos/$(d.trecho)/tempos/$(d.de)).data;
+      return dono(d.de, d.deNome)
+        && d.keys().hasOnly(['de', 'deNome', 'para', 'paraNome', 'trecho', 'carro', 't', 'alvo', 'em'])
+        && d.de != d.para
+        && d.paraNome == f.nome
+        && d.carro is string && d.carro.size() <= 30
+        && d.t is number && d.t < d.alvo && meu.t <= d.t
+        && d.alvo == f.t
+        && d.em == request.time
+        && id == d.trecho + '_' + d.de + '_' + d.para + '_' + string(int(d.alvo * 1000));
     }
   }
 }

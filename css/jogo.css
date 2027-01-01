@@ -85,6 +85,12 @@ h2{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:800}
 .rank{text-shadow:0 1px 5px #000a}#rmapa{margin-top:14px}.rank h4{margin:0 0 4px;font-size:22px;line-height:1.1;font-weight:800}.rank p{color:var(--dim)}
 .rank ol{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}.rank li{display:flex;gap:10px;align-items:baseline;padding:3px 0;border-bottom:1px solid #fff2;line-height:1.2}
 .rank li b{width:1.2em}.rank li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank small{color:var(--dim);margin-left:8px;font-size:15px}.rank em{font-style:normal;font-weight:700}.rank .eu{color:#8fe6c3}
+.rank button,#ldu button{background:#101b29cc;min-height:30px;padding:1px 12px;font-size:16px;font-weight:700}.rank button:hover,#ldu button:hover{background:#1d2e42}.rank li{align-items:center}
+#aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:20px}#aviso span b,#placar b{color:#ffd27a}#placar{font-size:22px;font-weight:700}
+#bduelos{display:flex;justify-content:space-between}#bduelos span{color:#ffd27a}#info .contra{border-left:0;color:var(--ice);font-size:20px;margin:0 0 14px}.contra b{color:#ffd27a}
+#best:has(span){font-size:28px;font-weight:700}#best .bad{color:#ffb0a5}
+#nome{position:absolute;left:0;top:0;font-size:18px;font-weight:700;white-space:nowrap;color:#ffd27a}
+#ldu{display:grid;gap:18px;width:min(560px,100%);font-size:19px}#ldu h3{margin:0 0 4px;font-size:24px}#ldu ul{list-style:none;margin:0;padding:0}#ldu li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:5px 0;border-bottom:1px solid #fff2}#ldu em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 .fimt{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-start}#rank{width:min(380px,100%)}
 @media(max-width:900px){.dica{display:none}#lista{width:320px}#lado{width:260px}}
 @media(max-height:620px){.screen{padding-block:20px;gap:10px}h1{font-size:64px}.bar{display:none}#info svg{height:70px}#lista button{min-height:34px;padding-block:2px}}
