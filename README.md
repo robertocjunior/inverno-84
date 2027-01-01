@@ -46,6 +46,34 @@ Projeto de fã, sem vínculo com as marcas e equipes citadas.
 
 Também há suporte a controle de videogame. Recordes e fantasma estão desligados por enquanto (`RECORDES` em `js/base.js`).
 
+## Músicas
+
+Todas as faixas estão em domínio público (CC0) e vieram do OpenGameArt. O volume foi igualado e as mais curtas foram repetidas. Cada categoria de trecho tem a sua lista, tocada em ordem sorteada.
+
+| Faixa | Autor | Onde toca | Origem |
+| --- | --- | --- | --- |
+| Funked Up | Joth | Menu | https://opengameart.org/content/funked-up |
+| Midnight Cruiser | Zane Little Music | Menu | https://opengameart.org/content/midnight-cruiser |
+| Funky House | Of Far Different Nature | Menu | https://opengameart.org/content/funky-house |
+| Hot Roadway [Remake] | MintoDog | WRC | https://opengameart.org/content/hot-roadway-remake |
+| Fever Stadium | MintoDog | WRC | https://opengameart.org/content/fever-stadium |
+| Action Track | LushoGames | WRC | https://opengameart.org/content/action-track |
+| Pixel Sprinter | Zane Little Music | WRC | https://opengameart.org/content/pixel-sprinter |
+| Black Diamond | Joth | Inverno | https://opengameart.org/content/black-diamond |
+| Lost in the Snow Wave | hatmix | Inverno | https://opengameart.org/content/lost-in-the-snow-wave |
+| Happy synths loop with slight christmas feeling | 3xBlast | Inverno | https://opengameart.org/content/happy-synths-loop-with-slight-christmas-feeling |
+| Arabic / Eastern Electronic Synth | agent178 | Dakar | https://opengameart.org/content/arabic-eastern-electronic-synth |
+| Darbuka Delight | Adiutorium | Dakar | https://opengameart.org/content/darbuka-delight |
+| Sassy Sultan | iamoneabe | Dakar | https://opengameart.org/content/sassy-sultan |
+| Suez Crisis | Spring Spring | Dakar | https://opengameart.org/content/suez-crisis |
+| Country | Pro Sensory | Sertões | https://opengameart.org/content/country |
+| Sunny Side Up | Pro Sensory | Sertões | https://opengameart.org/content/sunny-side-up-updated-version |
+| Danza D' Bots II | LushoGames | Sertões | https://opengameart.org/content/danza-d-bots-ii |
+| Bossa Nova | Joth | Brasil | https://opengameart.org/content/bossa-nova |
+| Mad Bossa | Spring Spring | Brasil | https://opengameart.org/content/mad-bossa |
+| Rhythm Garden | congusbongus | Brasil | https://opengameart.org/content/rhythm-garden |
+| Tropical Loop | wipics | Brasil | https://opengameart.org/content/tropical-loop |
+
 ## Arquivos
 
 | Arquivo | Conteúdo |
@@ -56,6 +84,7 @@ Também há suporte a controle de videogame. Recordes e fantasma estão desligad
 | `js/sprites.js` | Árvores, casas e placas em pixel art |
 | `js/shaders.js` | Iluminação, céu, água e efeitos |
 | `js/efeitos.js` | Poeira, marcas de pneu e som |
+| `js/musica.js` | Listas de músicas e passagem entre faixas |
 | `js/jogo.js` | Física, câmera e corrida |
 | `js/menu.js` | Menu, seleção e opções |
 

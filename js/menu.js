@@ -52,6 +52,7 @@ function controleMenu(){const g=[...(navigator.getGamepads?.()||[])].find(Boolea
 
 /* ---------- Botões ---------- */
 $('jogar').onclick=()=>{audio();abre('mapa')};if(RECORDES)$('brec').onclick=()=>abre('recordes');else $('brec').remove();$('bopc').onclick=()=>abre('opcoes');
+for(const t of['pointerdown','keydown'])addEventListener(t,()=>audio(),{once:true,capture:true});
 $('ok').onclick=avanca;for(const b of document.querySelectorAll('[data-volta]'))b.onclick=()=>volta();
 $('passos').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled&&b.dataset.p!==tela)abre(b.dataset.p)};
 $('abas').onclick=e=>{const b=e.target.closest('button');if(b)mudaAba(b.dataset.aba)};

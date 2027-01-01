@@ -144,11 +144,11 @@ function step(dt){
  if(mode==='end'&&C.s>T.fin+POST-120){C.vx=C.vz=0}
 }
 function sfx(){if(!AC)return;const t=AC.currentTime,on=mode==='run'||mode==='count',s=(p,v)=>p.setTargetAtTime(v,t,.04),sp=Math.hypot(C.vx,C.vz),hz=(38+C.rpm*118)*M.hz;s(au.eg.gain,on?.055+C.th*.075:0);s(au.ef.frequency,280+C.rpm*1500+C.th*700);s(au.o[0].frequency,hz);s(au.o[1].frequency,hz*.5);s(au.o[2].frequency,hz*1.507);
- s(au.cg.gain,T.st.chuva?.05:0);s(au.sf.frequency,T.st.tom);s(au.wg.gain,on?.03+sp*.003:.03);s(au.wf.frequency,350+sp*14);s(au.sg.gain,on&&C.air<.16?clamp(Math.abs(C.vl)*.014+sp*.0012,0,.17):0);s(au.mg.gain,musica?on?.1:.17:0);music()}
+ s(au.cg.gain,T.st.chuva?.05:0);s(au.sf.frequency,T.st.tom);s(au.wg.gain,on?.03+sp*.003:.03);s(au.wf.frequency,350+sp*14);s(au.sg.gain,on&&C.air<.16?clamp(Math.abs(C.vl)*.014+sp*.0012,0,.17):0);s(au.mg.gain,musica&&semTrilha?on?.1:.17:0);if(semTrilha)music()}
 let last=0,acc=0;
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;const dt=clamp(raw,.001,.05),t=now/1000;size();
  if(raw<.2&&document.visibilityState==='visible'){slow+=raw;if(++fc===90){if(slow/90>.0225&&qH>216)qH=qH>270?270:216;fc=0;slow=0}}
  if(mode!=='pause'){step(dt);camera(dt,t)}
  if(mode!=='run'&&mode!=='count')controleMenu();else pad0=-1;
  let gh=null;if(mode==='run'&&best?.g){const k=time/.1,j=k|0,A=best.g[j],B=best.g[j+1];if(A&&B){const f=k-j;gh={x:mix(A[0],B[0],f),y:mix(A[1],B[1],f),z:mix(A[2],B[2],f),a:mix(A[3],B[3],f),p:0,r:0};const far=Math.hypot(gh.x-C.x,gh.z-C.z)>4.5;const e=$('pg');if(e){T.nr(gh.x,gh.z,near);e.style.left=clamp((near.s-PRE)/T.st.len*100,0,100)+'%'}if(!far)gh=null}}
- render(t,gh);if(mode==='run'||mode==='count')hud(dt);sfx()}
+ render(t,gh);if(mode==='run'||mode==='count')hud(dt);sfx();trilha(dt)}
