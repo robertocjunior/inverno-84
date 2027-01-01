@@ -62,6 +62,11 @@ h2{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:800}
 #abas button[aria-pressed=true]{background:var(--hot);color:#160403}
 #corpo{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
 #lista{width:380px;display:grid;gap:3px;align-self:flex-start;min-height:min(414px,54vh);align-content:start}
+#aula{position:absolute;left:clamp(16px,3vw,40px);top:clamp(96px,17vh,150px);width:min(400px,29vw);background:#070c14d9;padding:14px 20px;text-shadow:none}
+#aula small{color:var(--dim);font-size:16px}#aula p{margin:2px 0 8px;font-size:24px;line-height:1.2;font-weight:700}#aula kbd{display:inline-block;font:inherit;font-weight:700;font-size:20px;background:var(--ice);color:#0c1420;padding:2px 14px;margin-right:14px}#aula i{font-style:normal;color:var(--dim);font-size:16px}
+#aula .escala{display:flex;justify-content:space-between;margin:4px 0 8px}#aula .escala div{text-align:center;line-height:1}#aula .escala svg{width:46px;height:46px}#aula .escala b{display:block;font-size:20px}
+#modulos{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:min(620px,100%)}#modulos button{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;background:#101b29cc;padding:8px 18px;min-height:52px}#modulos button:hover{background:#1d2e42}#modulos button:focus-visible{background:var(--ice);color:#0c1420;outline:0}
+#modulos b{font-size:22px}#modulos span{font-size:18px;color:var(--dim);line-height:1.15}#modulos em{font-style:normal;font-weight:700;color:#8fe6c3}#modulos button:focus-visible :is(span,em){color:#3c4d5c}
 .aviso{color:#ffd27a;font-size:20px;font-weight:700}
 #lista .trava b{opacity:.62;margin-right:auto}#lista .trava::before{content:"";flex:none;width:15px;height:18px;background:currentColor;opacity:.75;--cad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 18'%3E%3Cpath d='M1 8h13v10H1z'/%3E%3Cpath d='M4 8V5a3.5 3.5 0 0 1 7 0v3' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");-webkit-mask:var(--cad) center/contain no-repeat;mask:var(--cad) center/contain no-repeat}
 #lista.pintura{grid-template-columns:1fr 1fr}

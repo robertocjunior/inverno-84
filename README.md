@@ -83,7 +83,9 @@ Três copilotos gravados em português com o [ElevenLabs](https://elevenlabs.io)
 
 ## Conta e ranking
 
-O jogo roda sem conta. Visitantes têm um trecho e um veículo de cada categoria (lista `LIVRES` em `js/conta.js`); com conta, tudo é liberado. Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparece no ranking de cada trecho.
+O jogo roda sem conta. Visitantes têm um trecho e um veículo de cada categoria (lista `LIVRES` em `js/conta.js`); com conta, tudo é liberado.
+
+O tutorial fica em Opções e tem quatro módulos em um trecho próprio (`js/aula.js`). Ele é oferecido no primeiro acesso de cada conta. Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparece no ranking de cada trecho.
 
 - As contas são criadas no console do Firebase, em **Authentication > Usuários**, no formato `nome@inverno84.game`. No jogo, basta digitar `nome`. No primeiro acesso, o jogo sugere trocar a senha; depois, a troca fica em **Opções** e em **Conta**.
 - O projeto usa o plano gratuito Spark.

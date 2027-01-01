@@ -3,7 +3,7 @@
 const K={},KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'up',KeyW:'up',ArrowDown:'dn',KeyS:'dn',Space:'hb',KeyQ:'olhaE',KeyE:'olhaD'};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT'&&e.code!=='Escape')return;const k=KM[e.code];
  if(mode==='run'||mode==='count'){if(k){K[k]=1;e.preventDefault()}}else if(teclaMenu(e))return;if(e.repeat)return;
- if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyC'&&mode==='run')camM=(camM+1)%3;if(e.code==='KeyM')setSound(!sound);if(e.code==='KeyR'&&mode==='run')recover()});
+ if(aula&&e.code==='Enter'&&mode==='run')pulaPasso();if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyC'&&mode==='run')camM=(camM+1)%3;if(e.code==='KeyM')setSound(!sound);if(e.code==='KeyR'&&mode==='run')recover()});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(mode==='run'||mode==='count')togglePause()});
 let padP=0;
@@ -14,7 +14,7 @@ function input(){const i={st:(K.r?1:0)-(K.l?1:0),th:K.up?1:0,br:K.dn?1:0,hb:K.hb
 /* ---------- Física ---------- */
 const C={},near={},GR=g=>[0,11,18,26,35,48][g]*M.vm/47;
 function place(s,d=0){const[x,z,a]=T.side(s,d);Object.assign(C,{x,z,a,vx:0,vz:0,vy:0,w:0,st:0,y:T.gh(x,z),gy:0,air:0,p:0,r:0,ps:0,rs:0,sp:0,vf:0,vl:0,th:0,br:0,spin:0,shake:0,hit:0,gear:1,rpm:.2,pp:0,rr:0});C.gy=C.y;T.nr(x,z,near);C.s=near.s;C.d=near.d}
-function recover(){const s=clamp(C.s-6,PRE,T.fin);place(s);snapCam();tl=[null,null]}
+function recover(){if(aula)aula.voltou=true;const s=clamp(C.s-6,PRE,T.fin);place(s);snapCam();tl=[null,null]}
 function phys(dt,i){
  const sa=Math.sin(C.a),ca=Math.cos(C.a);let vf=C.vx*sa+C.vz*ca,vl=-C.vx*ca+C.vz*sa;const S0=T.st,of=M.of||1,v=Math.hypot(vf,vl),k=clamp((Math.abs(C.d)-6)/4,0,1),gnd=C.air<.16,ag=C.ag=gnd?T.agua(C.x,C.z):0;
  C.st+=(i.st-C.st)*Math.min(1,dt*(Math.abs(i.st)>.05?6.5:10));
@@ -47,7 +47,7 @@ const fmt=t=>{const c=Math.round(t*100);return`${c/6000|0}:${String((c/100|0)%60
 const dl=d=>`<small class="${d<0?'good':'bad'}">${d<0?'−':'+'}${Math.abs(d).toFixed(2)} s</small>`;
 function msg(h,t=1.6){$('msg').innerHTML=h;$('msg').classList.add('on');msgT=t}
 function load(i){cur=i;store.set('trecho',STAGES[i].id);if(T?.st!==STAGES[i])build(STAGES[i])}
-function start(){if(!livre(STAGES[cur])||!livre(M)){tela=livre(STAGES[cur])?'carro':'mapa';return pedeConta()}gar=false;audio();load(cur);clearFx();place(PRE);C.sujo=0;best=RECORDES?store.get(recKey(T.st)):null;if(best?.g)best.g=lerTrajeto(best.g);if(duelo&&!preparaDuelo())duelo=null;alvo=duelo||best;time=0;cd=3.6;cpi=0;splits=[];rec=[];gi=0;ni=0;lastC=9;
+function start(){if(!livre(STAGES[cur])||!livre(M)){tela=livre(STAGES[cur])?'carro':'mapa';return pedeConta()}encerraAula();gar=false;audio();load(cur);clearFx();place(PRE);C.sujo=0;best=RECORDES?store.get(recKey(T.st)):null;if(best?.g)best.g=lerTrajeto(best.g);if(duelo&&!preparaDuelo())duelo=null;alvo=duelo||best;time=0;cd=3.6;cpi=0;splits=[];rec=[];gi=0;ni=0;lastC=9;
  $('nome').hidden=true;$('best').textContent=duelo?'Duelo contra '+duelo.nome:best?'Melhor '+fmt(best.t):T.st.name;$('prog').innerHTML=T.cps.map(c=>`<i class="cp" style="left:${(c-PRE)/T.st.len*100}%"></i>`).join('')+(alvo?.g?'<i class="gh" id="pg"></i>':'')+'<i id="pc"></i>';$('msg').classList.remove('on');for(const q of T.notes)q.said=0;cala();chamaCopiloto(T.notes);noteK='';show('count');snapCam();document.activeElement?.blur()}
 function togglePause(){if(mode==='pause'){audio();show(ret)}else if(mode==='run'||mode==='count'){ret=mode;show('pause');$('cont').focus()}}
 function finish(){const t=time,old=best?.t;splits.push(t);const nw=!old||t<old;if(RECORDES&&nw){const r={t,sp:splits,e:E.id};store.set(recKey(T.st),{...r,g:gravaTrajeto(rec)})||store.set(recKey(T.st),r)}
@@ -141,7 +141,7 @@ function render(t,ghost){
  tex(5,a.t);tex(6,b.t);tex(7,FB.r.t);post(pEnd,null,FB.s,{uRes:[W,Hh],uT:t%60,uHit:C.hit})}
 
 function step(dt){
- let i=mode==='run'?(auto?robot():input()):gar?{st:0,th:0,br:0,hb:1}:mode==='menu'?robot():{st:0,th:0,br:mode==='end'&&C.vf>1?1:0,hb:0};
+ let i=mode==='run'?(aula?.passo?.trava?{st:0,th:0,br:0,hb:1}:auto?robot():input()):gar?{st:0,th:0,br:0,hb:1}:mode==='menu'?robot():{st:0,th:0,br:mode==='end'&&C.vf>1?1:0,hb:0};
  if(mode==='count'){input();i={st:0,th:0,br:0,hb:1};cd-=dt;const n=Math.ceil(cd-.6);if(n!==lastC&&n<=3){lastC=n;if(n>0){msg(n,.8);blip(440,.18)}else{msg('Vai!',1);blip(880,.5);show('run');reage('largada',1)}}}
  const n=Math.max(1,Math.ceil(dt*120));for(let k=0;k<n;k++)phys(dt/n,i);if(gar)C.br=0;
  const e=T.gh(C.x+Math.sin(C.a)*1.3,C.z+Math.cos(C.a)*1.3),g=T.gh(C.x-Math.sin(C.a)*1.3,C.z-Math.cos(C.a)*1.3),l=T.gh(C.x+Math.cos(C.a)*.8,C.z-Math.sin(C.a)*.8),r=T.gh(C.x-Math.cos(C.a)*.8,C.z+Math.sin(C.a)*.8);
@@ -155,10 +155,11 @@ function step(dt){
  if(gnd&&!st.bri)C.sujo=Math.min(1,(C.sujo||0)+sp*dt*(off?.0009:.00022)*(st.esp>1?1.8:1));
  for(const p of puf)if(p.l>0){p.l-=dt;p.vy-=2.6*dt;const d=Math.exp(-dt*1.8);p.vx*=d;p.vz*=d;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.s+=dt*.9}
  if(mode==='run'){time+=dt;if(time>=rec.length*.1)rec.push([+C.x.toFixed(2),+C.y.toFixed(2),+C.z.toFixed(2),+C.a.toFixed(3)]);
-  if(cpi<3&&C.s>=T.cps[cpi]){const d=alvo?.sp?.[cpi]!=null?time-alvo.sp[cpi]:null;splits.push(time);cpi++;msg(`${fmt(time)}${d==null?'':dl(d)}`,2.2);blip(660,.25);reage('parcial')}
+  if(aula){passoAula(dt,i);if(mode!=='run')return}
+  else if(cpi<3&&C.s>=T.cps[cpi]){const d=alvo?.sp?.[cpi]!=null?time-alvo.sp[cpi]:null;splits.push(time);cpi++;msg(`${fmt(time)}${d==null?'':dl(d)}`,2.2);blip(660,.25);reage('parcial')}
   else if(cpi===3&&C.s>=T.fin)return finish();
   if(T.yw!=null&&C.y<T.yw-.35){for(let q=0;q<40;q++)spray(C.x+(Math.random()-.5)*3,T.yw,C.z+(Math.random()-.5)*3,(Math.random()-.5)*8,2+Math.random()*5,(Math.random()-.5)*8,.4,1);thud(.8);recover();msg('Água!',1.2);rc.fora=0;reage('agua',.8)}
-  if(Math.abs(C.d)>75)recover();observa(dt)}
+  if(Math.abs(C.d)>75)recover();if(!aula)observa(dt)}
  if(mode==='menu'&&!gar&&(C.s>T.fin||Math.abs(C.d)>25||(C.stk=sp<2?(C.stk||0)+dt:0)>2)){place(PRE+20);clearFx();snapCam()}
  if(mode==='end'&&C.s>T.fin+POST-120){C.vx=C.vz=0}
 }

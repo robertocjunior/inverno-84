@@ -5,7 +5,9 @@ const colO=Array.from({length:COLS},(_,k)=>{const j=(k-(COLS-1)/2)/((COLS-1)/2);
 function build(st){
  const AG=st.agua,r=rng(st.seed),n=Math.ceil((PRE+st.len+POST)/DS),K=new Float32Array(n),notes=[],J=[];
  let s=PRE+130,h=0;
- while(s<PRE+st.len+POST-60){
+ /* traçado escrito à mão (tutorial); o dos outros trechos é sorteado pela semente */
+ if(st.traco){s=PRE+10;for(const[q,a,b,c]of st.traco){if(q==='c'){const L=Math.max(c*RAIO[b],16),e=Math.min(n,Math.round((s+L)/DS));for(let i=Math.round(s/DS);i<e;i++)K[i]=a*c/L;notes.push({s,dir:a,g:b,long:L>90});s+=L;continue}if(q==='s'){const j=s+a*.45;J.push(j);notes.push({s:j-14,jump:1})}s+=a||0}}
+ else while(s<PRE+st.len+POST-60){
   const RR=(st.raios||[28,38,38,55,55,80,80,125,180])[r()*9|0];let dir=r()<.5?-1:1;if(h>.45)dir=-1;if(h<-.45)dir=1;
   let ang=Math.min(.45+r()*1.6,1.12-dir*h);if(ang<.3)ang=.3;const L=Math.max(ang*RR,16);
   const e=Math.min(n,Math.round((s+L)/DS));for(let i=Math.round(s/DS);i<e;i++)K[i]=dir*ang/L;
@@ -53,7 +55,7 @@ function build(st){
  if(st.baliza)for(let s=PRE;s<PRE+st.len;s+=26)for(const sd of[-1,1]){const[x,z]=side(s,sd*6.9);if(clear(x,z,6.2))put(st.baliza,x,z,1.5,{flip:false})}
  for(const q of notes)if(!q.jump&&q.g<4)for(let k=0;k<(q.g<3?3:2);k++){const i=Math.round((q.s+14+k*9)/DS),[x,z]=side(i*DS,q.dir*9.2);if(clear(x,z,7.5))put('chev',x,z,1.9,{v:q.dir<0?1:0,flip:false,rad:.6})}
  const fans=(s,m)=>{for(let k=0;k<m;k++){const sd=r()<.5?-1:1,[x,z]=side(s+(r()-.5)*36,sd*(8.4+r()*3));if(clear(x,z,8))put('fan',x,z,1.75+r()*.2,{sway:1.5,sink:.05})}};
- const cps=[.25,.5,.75].map(f=>PRE+st.len*f),fin=PRE+st.len;
+ const cps=st.portoes||[.25,.5,.75].map(f=>PRE+st.len*f),fin=PRE+st.len;
  for(const[s,v]of[[PRE+6,0],...cps.map(c=>[c,1]),[fin,2]]){const[x,z,a]=side(s,0);put('gate',x,z,7.6,{v,ang:a,flip:false,sink:.3});glow(x,z,17,2,.3);fans(s,v===1?14:30)}
  for(const j of J)fans(j+18,9);
  if(st.casa)for(let s=PRE+60;s<PRE+st.len;s+=330+r()*260){const sd=r()<.5?-1:1,[x,z]=side(s,sd*(19+r()*6));if(!clear(x,z,15)||AG&&gh(x,z)<AG.y+1)continue;for(let i=spr.length;i--;)if(Math.hypot(spr[i].x-x,spr[i].z-z)<8)spr.splice(i,1);put(st.casa,x,z,5.6,{flip:false,rad:4,sink:.5});glow(x,z,13,1,.7)}
@@ -74,6 +76,7 @@ function cenario({st,r,n,put,side,clear,gh,vn,lmI,LM,notes,AG,spr,nr,o}){
  const fim=PRE+st.len,seco=(x,z)=>!AG||gh(x,z)>AG.y+.4;
  const poca=(s,d,a,b)=>{const[x,z,h]=side(s,d),sa=Math.sin(h),ca=Math.cos(h);for(let u=-b;u<=b;u+=.4)for(let v=-a;v<=a;v+=.3){const e=(u*u)/(b*b)+(v*v)/(a*a);if(e>1)continue;const i=lmI(x+sa*u-ca*v,z+ca*u+sa*v);if(i>=0)LM[i+3]=Math.max(LM[i+3],255*Math.min(1,(1-e)*2))}};
  if(st.poca)for(let s=PRE+90;s<fim-40;s+=1000/st.poca*(.5+r()))poca(s,(r()-.5)*6,1+r()*1.1,2+r()*3.5);
+ for(const s of st.lamaEm||[]){poca(s,0,5.6,12);notes.push({s:s-15,lama:1})}
  if(st.atoleiro)for(let k=0;k<st.atoleiro;k++){const s=PRE+st.len*(k+.6+r()*.5)/(st.atoleiro+.4);if(notes.some(q=>q.jump&&Math.abs(q.s-s)<50))continue;poca(s+9,0,5.6,10+r()*5);notes.push({s:s-6,lama:1});
   const sd=r()<.5?-1:1,[x,z,a]=side(s+9,sd*8.6);if(st.caminhao&&clear(x,z,7.4)){limpa(spr,x,z,6);put('caminhao',x,z,3.5,{rad:1.9,sink:.45,ang:a+Math.PI/2,sh:.3})}}
  const larga=s=>s>PRE+30&&s<fim-10;

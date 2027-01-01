@@ -65,15 +65,15 @@ $('fconta').onsubmit=async e=>{e.preventDefault();const b=$('bentra');if(b.disab
 /* a senha ainda é a que o dono criou se nunca mudou desde a criação da conta */
 const senhaInicial=async()=>{try{const u=(await pede(NUVEM.dados+'?key='+NUVEM.chave,{idToken:await token()})).users[0];return Math.abs(u.passwordUpdatedAt-u.createdAt)<5000}catch{return false}};
 /* no primeiro acesso a pessoa acabou de entrar, então a senha atual não é pedida */
-let deOnde='titulo';
-function pedeSenha(primeira){deOnde=primeira||tela!=='opcoes'&&tela!=='conta'?'titulo':tela;const f=$('fsenha');f.reset();$('nsuser').value=conta.nome;campoAtual(!primeira);$('nstxt').textContent=primeira?'Este é o seu primeiro acesso. Crie uma senha só sua.':'Os outros computadores em que você entrou vão pedir a senha nova.';$('nsvolta').textContent=primeira?'Agora não':'Voltar';$('nserro').textContent='';abre('novasenha');(primeira?$('nova'):$('atual')).focus()}
+let deOnde='titulo',primeiraSenha=false;
+function pedeSenha(primeira){primeiraSenha=primeira;deOnde=primeira||tela!=='opcoes'&&tela!=='conta'?'titulo':tela;const f=$('fsenha');f.reset();$('nsuser').value=conta.nome;campoAtual(!primeira);$('nstxt').textContent=primeira?'Este é o seu primeiro acesso. Crie uma senha só sua.':'Os outros computadores em que você entrou vão pedir a senha nova.';$('nsvolta').textContent=primeira?'Agora não':'Voltar';$('nserro').textContent='';abre('novasenha');(primeira?$('nova'):$('atual')).focus()}
 function campoAtual(v){$('latual').hidden=!v;$('atual').required=v}
 async function trocaSenha(atual,nova){const c=conta;if(atual!==null){const r=await pede(NUVEM.login+'?key='+NUVEM.chave,{email:c.nome+NUVEM.dominio,password:atual,returnSecureToken:true});passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000}}
  const r=await pede(NUVEM.troca+'?key='+NUVEM.chave,{idToken:await token(),password:nova,returnSecureToken:true});if(conta!==c)return;if(r.idToken)passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000};if(r.refreshToken){c.rt=r.refreshToken;store.set('conta',c)}}
 $('fsenha').onsubmit=async e=>{e.preventDefault();const b=$('bsalva'),er=$('nserro'),pedeAtual=!$('latual').hidden,a=$('atual').value,n=$('nova').value;if(b.disabled)return;er.textContent='';
  if(n.length<6)er.textContent='A senha nova precisa ter pelo menos 6 caracteres.';else if(n!==$('repete').value)er.textContent='As duas senhas novas são diferentes.';else if(pedeAtual&&a===n)er.textContent='A senha nova é igual à atual.';if(er.textContent)return;
  b.disabled=true;b.textContent='Salvando...';
- try{await trocaSenha(pedeAtual?a:null,n);$('fsenha').reset();telaConta();if(mode==='menu'&&tela==='novasenha'){abre('conta');$('trocada').hidden=false}}
+ try{await trocaSenha(pedeAtual?a:null,n);$('fsenha').reset();telaConta();if(mode==='menu'&&tela==='novasenha'){if(primeiraSenha){primeiraSenha=false;return aposEntrar()}abre('conta');$('trocada').hidden=false}}
  catch(x){const k=x.message.split(' ')[0];if(/TOO_OLD|TOKEN_EXPIRED|INVALID_ID_TOKEN/.test(k)){campoAtual(true);er.textContent='Por segurança, digite também a senha atual.'}else er.textContent=/INVALID_LOGIN|INVALID_PASSWORD/.test(k)?'Senha atual incorreta.':k==='WEAK_PASSWORD'?'Senha fraca. Use pelo menos 6 caracteres.':ERROS[k]||(x.http?'Não foi possível trocar a senha. Tente de novo.':ERROS.rede)}
  finally{b.disabled=false;b.textContent='Salvar senha'}};
 $('bsenha').onclick=$('btroca').onclick=()=>conta&&pedeSenha(false);
