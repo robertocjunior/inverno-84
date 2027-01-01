@@ -47,7 +47,7 @@ const fmt=t=>{const c=Math.round(t*100);return`${c/6000|0}:${String((c/100|0)%60
 const dl=d=>`<small class="${d<0?'good':'bad'}">${d<0?'−':'+'}${Math.abs(d).toFixed(2)} s</small>`;
 function msg(h,t=1.6){$('msg').innerHTML=h;$('msg').classList.add('on');msgT=t}
 function load(i){cur=i;store.set('trecho',STAGES[i].id);if(T?.st!==STAGES[i])build(STAGES[i])}
-function start(){gar=false;audio();load(cur);clearFx();place(PRE);C.sujo=0;best=RECORDES?store.get(recKey(T.st)):null;if(best?.g)best.g=lerTrajeto(best.g);if(duelo&&!preparaDuelo())duelo=null;alvo=duelo||best;time=0;cd=3.6;cpi=0;splits=[];rec=[];gi=0;ni=0;lastC=9;
+function start(){if(!livre(STAGES[cur])||!livre(M)){tela=livre(STAGES[cur])?'carro':'mapa';return pedeConta()}gar=false;audio();load(cur);clearFx();place(PRE);C.sujo=0;best=RECORDES?store.get(recKey(T.st)):null;if(best?.g)best.g=lerTrajeto(best.g);if(duelo&&!preparaDuelo())duelo=null;alvo=duelo||best;time=0;cd=3.6;cpi=0;splits=[];rec=[];gi=0;ni=0;lastC=9;
  $('nome').hidden=true;$('best').textContent=duelo?'Duelo contra '+duelo.nome:best?'Melhor '+fmt(best.t):T.st.name;$('prog').innerHTML=T.cps.map(c=>`<i class="cp" style="left:${(c-PRE)/T.st.len*100}%"></i>`).join('')+(alvo?.g?'<i class="gh" id="pg"></i>':'')+'<i id="pc"></i>';$('msg').classList.remove('on');for(const q of T.notes)q.said=0;cala();chamaCopiloto(T.notes);noteK='';show('count');snapCam();document.activeElement?.blur()}
 function togglePause(){if(mode==='pause'){audio();show(ret)}else if(mode==='run'||mode==='count'){ret=mode;show('pause');$('cont').focus()}}
 function finish(){const t=time,old=best?.t;splits.push(t);const nw=!old||t<old;if(RECORDES&&nw){const r={t,sp:splits,e:E.id};store.set(recKey(T.st),{...r,g:gravaTrajeto(rec)})||store.set(recKey(T.st),r)}

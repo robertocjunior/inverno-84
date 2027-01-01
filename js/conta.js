@@ -7,6 +7,13 @@ const NUVEM={chave:'AIzaSyAQrou5646QcY2GxeR8WvliSs8yr49kago',dominio:'@inverno84
  raiz:'projects/inverno-84/databases/(default)/documents',banco:'https://firestore.googleapis.com/v1/'};
 /* conta: {uid,nome,rt}; a senha nunca é guardada */
 let conta=store.get('conta'),passe=null,renovando=null,nuvem={},tracos={},ranks={},lideres={};
+/* sem conta, um trecho e um veículo de cada categoria */
+const LIVRES={trechos:['fafe','rovaniemi','uyuni','jalapao','cacau'],carros:['lince','quattro','p206','t4','willys']};
+const livre=e=>!!conta||!e||(STAGES.includes(e)?LIVRES.trechos.includes(e.id):!CARS.includes(e)||LIVRES.carros.includes(e.id));
+/* visitante começa por algo que pode usar */
+function soLivres(){if(conta)return;if(!livre(STAGES[cur]))cur=STAGES.findIndex(s=>livre(s)&&s.grupo===STAGES[cur].grupo);if(!livre(M))setCar(CLASSES.find(c=>c[1].includes(M))[1].find(livre),E)}
+let depois=null;
+function pedeConta(){depois=tela;abre('conta');$('motivo').hidden=false}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 async function pede(url,corpo,cab={},metodo='POST'){const r=await fetch(url,{method:metodo,headers:{'Content-Type':'application/json',...cab},body:corpo&&(typeof corpo==='string'?corpo:JSON.stringify(corpo)),signal:AbortSignal.timeout(12000)});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error((j.error||j[0]?.error)?.message||'HTTP '+r.status),{http:r.status});return j}
@@ -52,7 +59,7 @@ async function mostraRank(el,s,n,antes){if(!el)return;el.st=s;el.hidden=!conta;i
 function telaConta(){$('bconta').lastChild.textContent=conta?conta.nome:'';$('bconta').firstChild.textContent=conta?'Conta':'Entrar';$('fconta').hidden=!!conta;$('btroca').hidden=!conta;$('dentro').hidden=!conta;$('quem').textContent=conta?conta.nome:'';$('bduelos').hidden=!conta;if(RECORDES)$('brec').hidden=!conta;const P=conta?pendentes():[];$('bduelos').lastChild.textContent=P.length||'';$('aviso').hidden=!P.length;if(P.length){const d=P[0];$('aviso').innerHTML=`<span><b>${esc(d.deNome)}</b> bateu seu tempo em ${esc(nomeTrecho(d.trecho))}</span><button class="alt">Revanche</button>`;$('aviso').lastChild.onclick=e=>desafia(d.trecho,d.de,d.deNome,e.target)}}
 const ERROS={rede:'Sem conexão. Verifique a internet e tente de novo.',INVALID_LOGIN_CREDENTIALS:'Usuário ou senha incorretos.',INVALID_PASSWORD:'Usuário ou senha incorretos.',EMAIL_NOT_FOUND:'Usuário ou senha incorretos.',INVALID_EMAIL:'Usuário ou senha incorretos.',USER_DISABLED:'Esta conta está desativada.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Espere alguns minutos e tente de novo.'};
 $('fconta').onsubmit=async e=>{e.preventDefault();const b=$('bentra');if(b.disabled)return;b.disabled=true;b.textContent='Entrando...';$('erro').textContent='';
- try{await entra($('usuario').value,$('senha').value);$('senha').value='';const nova=await senhaInicial();telaConta();if(mode==='menu'&&tela==='conta')nova?pedeSenha(true):abre('titulo')}
+ try{await entra($('usuario').value,$('senha').value);$('senha').value='';const nova=await senhaInicial();telaConta();if(mode==='menu'&&tela==='conta'){const t=depois;nova?pedeSenha(true):abre(t==='mapa'||t==='carro'?t:'titulo')}}
  catch(x){$('erro').textContent=ERROS[x.message.split(' ')[0]]||(x.http?'Não foi possível entrar. Tente de novo.':ERROS.rede);$('senha').select()}
  finally{b.disabled=false;b.textContent='Entrar'}};
 /* a senha ainda é a que o dono criou se nunca mudou desde a criação da conta */
@@ -70,4 +77,4 @@ $('fsenha').onsubmit=async e=>{e.preventDefault();const b=$('bsalva'),er=$('nser
  catch(x){const k=x.message.split(' ')[0];if(/TOO_OLD|TOKEN_EXPIRED|INVALID_ID_TOKEN/.test(k)){campoAtual(true);er.textContent='Por segurança, digite também a senha atual.'}else er.textContent=/INVALID_LOGIN|INVALID_PASSWORD/.test(k)?'Senha atual incorreta.':k==='WEAK_PASSWORD'?'Senha fraca. Use pelo menos 6 caracteres.':ERROS[k]||(x.http?'Não foi possível trocar a senha. Tente de novo.':ERROS.rede)}
  finally{b.disabled=false;b.textContent='Salvar senha'}};
 $('bsenha').onclick=$('btroca').onclick=()=>conta&&pedeSenha(false);
-$('bsair').onclick=()=>{sai();telaConta();foco()};
+$('bsair').onclick=()=>{sai();soLivres();telaConta();foco()};

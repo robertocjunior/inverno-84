@@ -10,7 +10,7 @@
 <meta property="og:description" content="Rally contra o relógio no navegador, dos clássicos do WRC ao barro do Brasil.">
 <meta property="og:image" content="https://robertocjunior.github.io/inverno-84/img/juparana.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/jogo.css?v=16">
+<link rel="stylesheet" href="css/jogo.css?v=17">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -51,7 +51,8 @@
 <section id="conta" class="screen" hidden>
   <h2>Conta</h2>
   <form id="fconta" class="ficha">
-    <p class="lead">Entre para guardar seus tempos e aparecer no ranking. As contas são criadas pelo dono do jogo.</p>
+    <p id="motivo" class="aviso" hidden>Este item é só para quem tem conta.</p>
+    <p class="lead">Entre para liberar todos os trechos e veículos, guardar seus tempos e aparecer no ranking. As contas são criadas pelo dono do jogo.</p>
     <label>Usuário<input id="usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" required data-foco></label>
     <label>Senha<input id="senha" name="password" type="password" autocomplete="current-password" required></label>
     <p id="erro" class="erro" role="alert"></p>
@@ -85,18 +86,18 @@
   <div class="row"><button class="go" data-a="re">Correr de novo</button><button class="alt" data-a="next">Próximo trecho</button><button class="alt" data-a="mapa">Trocar trecho</button><button class="alt" data-a="carro">Trocar veículo</button><button class="alt" data-a="titulo">Menu inicial</button></div>
 </section>
 
-<script src="js/base.js?v=16"></script>
-<script src="js/trechos.js?v=16"></script>
-<script src="js/shaders.js?v=16"></script>
-<script src="js/sprites.js?v=16"></script>
-<script src="js/carros.js?v=16"></script>
-<script src="js/pista.js?v=16"></script>
-<script src="js/efeitos.js?v=16"></script>
-<script src="js/vozes.js?v=16"></script>
-<script src="js/musica.js?v=16"></script>
-<script src="js/jogo.js?v=16"></script>
-<script src="js/conta.js?v=16"></script>
-<script src="js/duelo.js?v=16"></script>
-<script src="js/menu.js?v=16"></script>
+<script src="js/base.js?v=17"></script>
+<script src="js/trechos.js?v=17"></script>
+<script src="js/shaders.js?v=17"></script>
+<script src="js/sprites.js?v=17"></script>
+<script src="js/carros.js?v=17"></script>
+<script src="js/pista.js?v=17"></script>
+<script src="js/efeitos.js?v=17"></script>
+<script src="js/vozes.js?v=17"></script>
+<script src="js/musica.js?v=17"></script>
+<script src="js/jogo.js?v=17"></script>
+<script src="js/conta.js?v=17"></script>
+<script src="js/duelo.js?v=17"></script>
+<script src="js/menu.js?v=17"></script>
 </body>
 </html>

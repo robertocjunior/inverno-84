@@ -10,9 +10,9 @@ function passeio(){clearFx();place(PRE+20+Math.random()*T.st.len*.6);C.vx=Math.s
 function abre(t){const era=gar;tela=t;if(t!=='carro'&&t!=='pintura')duelo=null;gar=t==='carro'||t==='pintura';cala();clearTimeout(troca);load(cur);
  if(gar){if(!era||mode!=='menu'){clearFx();place(PRE+24);cam.g=0}}else if(era||mode!=='menu'||T.st!==abre.st)passeio();abre.st=T.st;
  if(t==='mapa')aba.mapa=STAGES[cur].grupo;if(t==='carro')aba.carro=CLASSES.find(c=>c[1].includes(M))[0];
- show('menu');if(passo()>=0)desenha();if(t==='recordes')recordes();if(t==='opcoes')opcoes();if(t==='conta'||t==='titulo')telaConta();if(t==='opcoes')$('btroca').hidden=!conta;if(t==='duelos')telaDuelos(true);$('trocada').hidden=true;$('rmapa').hidden=!conta||t!=='mapa';foco()}
+ show('menu');if(passo()>=0)desenha();if(t==='recordes')recordes();if(t==='opcoes')opcoes();if(t==='conta'||t==='titulo')telaConta();if(t==='opcoes')$('btroca').hidden=!conta;if(t==='duelos')telaDuelos(true);$('trocada').hidden=$('motivo').hidden=true;if(t!=='conta')depois=null;$('rmapa').hidden=!conta||t!=='mapa';foco()}
 function foco(){const s=[...document.querySelectorAll('.screen')].find(e=>!e.hidden);const v=q=>[...s?.querySelectorAll(q)||[]].find(e=>e.offsetParent);(v('#lista [aria-pressed=true]')||v('.go,[data-foco]')||v('button'))?.focus({preventScroll:tela==='recordes'});if(tela==='recordes')$('recordes').scrollTop=0}
-const volta=()=>abre(tela==='novasenha'?deOnde:passo()>0?PASSOS[passo()-1][0]:'titulo'),avanca=()=>{audio();passo()<2?abre(PASSOS[passo()+1][0]):start()};
+const volta=()=>abre(tela==='novasenha'?deOnde:passo()>0?PASSOS[passo()-1][0]:'titulo'),avanca=()=>{audio();if(passo()<2&&!livre(TELAS[tela].atual()))return pedeConta();passo()<2?abre(PASSOS[passo()+1][0]):start()};
 /* cada passo: abas, itens da aba, item atual e como escolher */
 const TELAS={
  mapa:{abas:GRUPOS,itens:()=>STAGES.filter(s=>s.grupo===aba.mapa),atual:()=>STAGES[cur],linha:s=>`<b>${s.name}</b><span>${s.sub}</span>`,ok:'Escolher veículo',
@@ -22,17 +22,18 @@ const TELAS={
 function desenha(){const t=TELAS[tela],a=t.atual(),p=passo();
  $('passos').innerHTML=PASSOS.map(([k,n],i)=>`<li${i===p?' aria-current="step"':''}><button data-p="${k}"${i>p?' disabled':''}>${i+1}. ${n}${i<p?`<span>${i?M.name:STAGES[cur].name}</span>`:''}</button></li>`).join('');
  $('abas').hidden=!t.abas;$('abas').innerHTML=(t.abas||[]).map(n=>`<button data-aba="${n}" aria-pressed="${n===aba[tela]}">${n}</button>`).join('');
- $('lista').className=tela;$('lista').innerHTML=t.itens().map((e,i)=>`<button data-i="${i}" aria-pressed="${e===a}">${t.linha(e)}</button>`).join('');$('ok').textContent=t.ok;if(tela==='mapa'){infoMapa();rankMapa()}else infoCarro()}
+ $('lista').className=tela;$('lista').innerHTML=t.itens().map((e,i)=>`<button data-i="${i}" aria-pressed="${e===a}"${livre(e)?'':' class="trava" title="Precisa de conta"'}>${t.linha(e)}</button>`).join('');botaoOk();if(tela==='mapa'){infoMapa();rankMapa()}else infoCarro()}
 /* o ranking fica fora do #info para não recarregar a cada redesenho */
 const rankMapa=()=>mostraRank($('rmapa'),STAGES[cur],5);
+const botaoOk=()=>{const t=TELAS[tela];$('ok').textContent=livre(t.atual())?t.ok:'Entrar para liberar'};
 function infoMapa(){const s=STAGES[cur],b=melhor(s),pronto=T?.st===s;let d='',vb='0 0 100 40',ini='',n='';
  if(pronto){const P=[];for(let i=PRE/DS|0;i<=T.fin/DS;i+=5)P.push([T.Z[i],T.X[i]]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,m=w*.03;
   vb=`${x0-m} ${y0-m} ${w+2*m} ${h+2*m}`;d='M'+P.map(p=>p.map(v=>v.toFixed(0)).join(' ')).join('L');const c=(p,k)=>`<circle class="${k}" cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${(w*.014).toFixed(0)}"/>`;ini=c(P[0],'ini')+c(P.at(-1),'fin');n=T.notes.filter(q=>q.g).length}
  $('info').innerHTML=`<h3>${s.name}</h3><p>${s.txt}</p><svg viewBox="${vb}" role="img" aria-label="Traçado de ${s.name}"><path d="${d}"/>${ini}</svg><dl><div><dt>Piso</dt><dd>${s.piso}</dd></div><div><dt>Extensão</dt><dd>${km(s)}</dd></div><div><dt>Curvas</dt><dd>${n||'...'}</dd></div>${RECORDES?`<div><dt>Recorde</dt><dd>${b?fmt(b.t):'Sem tempo'}</dd></div>`:''}</dl>`}
 function infoCarro(){const b=store.get(recKey(STAGES[cur]));
  $('info').innerHTML=`${duelo?`<p class="contra">Duelo contra <b>${esc(duelo.nome)}</b><br>${fmt(duelo.t)}, ${esc(duelo.m.name)}</p>`:''}<h3>${M.name}</h3><p>${M.sub}</p><div id="stats">${[['Velocidade',(M.vm-38)/13],['Arranque',(M.ac-8)/6.4],['Aderência',(M.gr-M.sl*.5-1.6)/1.8],['Agilidade',(M.tw-1.1)/1.1],['Fora de estrada',1.3-(M.of||1)*.95]].map(([n,v])=>`<div>${n}<i><u style="width:${clamp(v,.08,1)*100}%"></u></i></div>`).join('')}</div><dl><div><dt>Trecho</dt><dd>${STAGES[cur].name}</dd></div>${RECORDES?`<div><dt>Seu tempo com ele</dt><dd>${b?fmt(b.t):'Sem tempo'}</dd></div>`:''}</dl>`}
-function escolhe(i){const t=TELAS[tela],e=t.itens()[i];if(!e)return;t.usa(e);for(const b of $('lista').children)b.setAttribute('aria-pressed',+b.dataset.i===i);const b=$('lista').children[i];b.focus();b.scrollIntoView({block:'nearest'});tela==='mapa'?infoMapa():infoCarro()}
-function mudaAba(n){const t=TELAS[tela];if(!t.abas)return;aba[tela]=n;const a=t.atual(),L=t.itens();if(!L.includes(a))t.usa(L[0]);desenha();foco()}
+function escolhe(i){const t=TELAS[tela],e=t.itens()[i];if(!e)return;t.usa(e);for(const b of $('lista').children)b.setAttribute('aria-pressed',+b.dataset.i===i);const b=$('lista').children[i];b.focus();b.scrollIntoView({block:'nearest'});botaoOk();tela==='mapa'?infoMapa():infoCarro()}
+function mudaAba(n){const t=TELAS[tela];if(!t.abas)return;aba[tela]=n;const a=t.atual(),L=t.itens();if(!L.includes(a))t.usa(L.find(livre)||L[0]);desenha();foco()}
 /* só com conta: o líder de cada trecho ao lado do seu tempo */
 function recordes(busca=true){if(!conta)return abre('conta');const c=conta,nada='<span>Sem tempo</span>',topo=$('recordes').scrollTop;$('rectxt').textContent=busca==='erro'?'Sem conexão com o ranking. Estes são os seus tempos.':'';$('rectxt').hidden=!$('rectxt').textContent;
  $('tabela').innerHTML=`<thead><tr><th>Trecho</th><th>Recorde</th><th>Piloto</th><th>Seu tempo</th></tr></thead>`+GRUPOS.map(g=>`<tbody><tr><th colspan="4">${g}</th></tr>${STAGES.filter(s=>s.grupo===g).map(s=>{const b=melhor(s),l=lideres[s.id]?.d;
@@ -66,7 +67,7 @@ $('abas').onclick=e=>{const b=e.target.closest('button');if(b)mudaAba(b.dataset.
 $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();b.getAttribute('aria-pressed')==='true'?avanca():escolhe(+b.dataset.i)};
 $('snd').onclick=()=>{setSound(!sound);audio()};$('mus').onclick=()=>{musica=!musica;store.set('musica',musica);audio();opcoes()};$('voz').onclick=()=>{audio();trocaCopiloto();opcoes()};
 $('cont').onclick=togglePause;$('pz').onclick=togglePause;
-for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{const a=b.dataset.a;if(a==='re')start();else if(a==='next'){duelo=null;const L=STAGES.filter(s=>s.grupo===STAGES[cur].grupo);cur=STAGES.indexOf(L[(L.indexOf(STAGES[cur])+1)%L.length]);start()}else abre(a)};
-telaConta();abre('titulo');sincroniza().catch(()=>{});requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
+for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{const a=b.dataset.a;if(a==='re')start();else if(a==='next'){duelo=null;const L=STAGES.filter(s=>conta?s.grupo===STAGES[cur].grupo:livre(s));cur=STAGES.indexOf(L[(L.indexOf(STAGES[cur])+1)%L.length]);start()}else abre(a)};
+soLivres();telaConta();abre('titulo');sincroniza().catch(()=>{});requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
 window.jogo={C,cam,STAGES,CARS,TEAMS,get T(){return T},get M(){return M},get tela(){return tela},get mode(){return mode},get time(){return time},get fps(){return[qH,slow/fc]},auto(v){auto=v},ir(s){place(s);snapCam()},abre,
  correr(s,c){cur=STAGES.findIndex(e=>e.id===s);setCar(CARS.find(e=>e.id===c)||M,E);start()},sim(sec){for(let i=0;i<sec*60&&(mode==='run'||mode==='count');i++)step(1/60)}};

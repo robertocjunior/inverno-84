@@ -62,6 +62,8 @@ h2{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:800}
 #abas button[aria-pressed=true]{background:var(--hot);color:#160403}
 #corpo{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
 #lista{width:380px;display:grid;gap:3px;align-self:flex-start;min-height:min(414px,54vh);align-content:start}
+.aviso{color:#ffd27a;font-size:20px;font-weight:700}
+#lista .trava b{opacity:.62;margin-right:auto}#lista .trava::before{content:"";flex:none;width:15px;height:18px;background:currentColor;opacity:.75;--cad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 18'%3E%3Cpath d='M1 8h13v10H1z'/%3E%3Cpath d='M4 8V5a3.5 3.5 0 0 1 7 0v3' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");-webkit-mask:var(--cad) center/contain no-repeat;mask:var(--cad) center/contain no-repeat}
 #lista.pintura{grid-template-columns:1fr 1fr}
 #lista button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 14px;min-height:42px;text-align:left;background:#101b29cc;line-height:1.1}
 #lista button:hover{background:#1d2e42}
