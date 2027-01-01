@@ -1,0 +1,96 @@
+/* ---------- Menus no celular e no tablet ----------
+   Feitos para dois polegares, com o aparelho deitado: blocos grandes embaixo, voltar no canto
+   superior esquerdo, listas que correm de lado e o carro livre no meio. Só vale com body.toque. */
+body.toque{--b:#0a121ce6}
+body.toque .screen{padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px}
+body.toque .screen:not([hidden])>*{animation-name:surge}@keyframes surge{from{opacity:0}}
+body.toque .rola{touch-action:pan-y;overscroll-behavior:contain}
+body.toque :is(.go,.alt){min-height:46px;font-size:19px;padding:6px 20px}
+body.toque button{transition:scale .1s}body.toque button:active:not(:disabled){scale:.96}
+
+/* voltar: seta no canto, ao lado do título */
+body.toque .screen:not(#titulo,#pause,#fim,#veto,#vsai,#convite)>h2{padding-left:84px;min-height:44px;line-height:44px;font-size:32px}
+body.toque .screen:not(#titulo,#pause,#fim,#veto,#vsai,#convite)>h2::before{left:56px;top:8px;bottom:8px}
+body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#sel) [data-volta]{font-size:0;width:46px;height:44px;min-height:0;padding:0;margin:0}
+body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos) [data-volta]{position:absolute;top:12px;left:max(16px,env(safe-area-inset-left))}
+body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#sel) [data-volta]::after{content:"";position:absolute;left:19px;top:15px;width:13px;height:13px;border:solid var(--ice);border-width:0 0 4px 4px;transform:rotate(45deg)}
+body.toque .screen>h2+.lead{margin:0}
+
+/* blocos do menu inicial e da pausa */
+body.toque :is(#titulo,#pause) .menu:not(.op){display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%;margin:auto 0 0}
+body.toque :is(#titulo,#pause) .menu:not(.op) button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;height:104px;padding:12px 14px;font-size:19px;line-height:1.05;text-shadow:none;background:var(--b)!important;border-top:3px solid #ffffff40;color:var(--ice)}
+body.toque :is(#titulo,#pause) .menu:not(.op) button::before{content:"";position:static;transform:none;width:30px;height:30px;background:var(--creme);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;box-shadow:none!important;transition:none}
+body.toque :is(#titulo,#pause) .menu:not(.op) .go{background:var(--hot)!important;border-color:var(--creme);color:#160403;font-size:28px}body.toque :is(#titulo,#pause) .menu:not(.op) .go::before{background:#160403;width:36px;height:36px}
+body.toque #titulo .menu:not(.op){grid-template-columns:minmax(0,1.6fr)}body.toque #pause .menu:not(.op){grid-template-columns:minmax(0,1.5fr)}
+body.toque #titulo .menu:not(.op):not(:has(#bduelos:not([hidden]))){width:min(440px,100%)}
+body.pad.toque :is(#titulo,#pause) .menu button:focus{outline:3px solid var(--ice);outline-offset:2px}
+#jogar,#cont{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l16 9-16 9z'/%3E%3C/svg%3E")}
+#bcampeao{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 2h10v2h4v4c0 3-2 4-4.300 4.400C15.800 14 14.500 15 13.500 15.300V18H17v4H7v-4h3.500v-2.700C9.500 15 8.200 14 7.300 12.400 5 12 3 11 3 8V4h4zM5 6v2c0 1.200.6 1.900 2 2.200V6zm14 0h-2v4.200c1.400-.3 2-1 2-2.200z'/%3E%3C/svg%3E")}
+#bduelos{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 7h10V2l8 7-8 7v-5H2zM22 17v4H12v3l-7-5 7-5v3z'/%3E%3C/svg%3E")}
+#brec{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M9 1h6v2h-1.800v1.800a8.600 8.600 0 1 1-2.400 0V3H9zm2 7v6h5v-2h-3V8z'/%3E%3C/svg%3E")}
+#bopc{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h9V3h4v2h7v3h-7v2h-4V8H2zm0 11h3v-2h4v2h13v3H9v2H5v-2H2z'/%3E%3C/svg%3E")}
+#badm{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l9 3v7c0 6-4 10-9 12-5-2-9-6-9-12V4z'/%3E%3C/svg%3E")}
+[data-a=re]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4V0l7 6-7 6V8a5.500 5.500 0 1 0 5.500 5.500h4A9.500 9.500 0 1 1 12 4z'/%3E%3C/svg%3E")}
+[data-a=mapa]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a8 8 0 0 1 8 8c0 6-8 14-8 14S4 15 4 9a8 8 0 0 1 8-8zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'/%3E%3C/svg%3E")}
+[data-a=carro]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 5h10l4 6 3 1v6h-3a3 3 0 0 1-6 0h-4a3 3 0 0 1-6 0H1v-7l3-1zm2 2l-1 4h4V7zm5 0v4h4l-2-4z'/%3E%3C/svg%3E")}
+[data-a=titulo]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l11 10h-3v10h-6v-7h-4v7H4V12H1z'/%3E%3C/svg%3E")}
+
+body.toque #titulo h1{font-size:56px}body.toque #bconta{top:12px;right:max(16px,env(safe-area-inset-right));min-height:46px}
+body.toque #aviso{position:static;order:0;align-self:flex-start;max-width:none;padding:4px 14px;font-size:17px}body.toque #titulo header{order:-1}body.toque #titulo .menu{order:1}body.toque #titulo .legal{order:2;margin:0;font-size:13px}
+body.toque #bduelos{position:relative}body.toque #bduelos span:not(:empty){position:absolute;right:10px;top:10px}
+body.toque #dica{display:none}
+
+/* escolha: ficha à esquerda, ranking à direita, carro no meio e cartões que correm de lado */
+body.toque #sel{display:grid;grid-template:"volta passos abas abas abas" 44px "info info . rank rank" minmax(0,1fr) "lista lista lista lista ok" 74px/46px 196px minmax(0,1fr) 48px 190px;gap:10px 12px;overflow:hidden;background:linear-gradient(0deg,#060a11e6,#060a1100 42%,#060a1100 70%,#060a11cc)}
+body.toque #sel[hidden]{display:none}body.toque #sel :is(#corpo,#lado,.row){display:contents}body.toque #sel .dica{display:none!important}
+body.toque #sel [data-volta]{grid-area:volta}body.toque #sel #ok{grid-area:ok;width:auto;height:74px;font-size:22px;padding:6px 10px}
+body.toque #passos{grid-area:passos;display:block;align-self:center}body.toque #passos li{display:none}body.toque #passos li[aria-current]{display:block}body.toque #passos li::before{display:none!important}body.toque #passos button{font-size:25px;font-weight:800;min-height:0;cursor:default}
+body.toque.vivo #passos{display:flex;gap:16px}body.toque.vivo #passos li{display:block}body.toque.vivo #passos button{font-size:18px}
+body.toque #abas{grid-area:abas;justify-self:end;max-width:100%;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:0 6px}body.toque #abas button{min-height:44px;font-size:18px;padding:2px 14px;flex:none}
+body.toque #info{grid-area:info;align-self:start;max-height:100%;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;background:var(--b);padding:10px 14px;border-top:3px solid #ffffff2e}
+body.toque #rmapa{grid-area:rank;align-self:start;max-height:100%;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;min-height:0;margin:0;background:var(--b);padding:10px 14px;border-top:3px solid #ffffff2e}
+body.toque #info h3{font-size:25px}body.toque #info p{font-size:16px;line-height:1.15;margin:2px 0 6px;min-height:2.3em}body.toque #info .contra{min-height:0;font-size:16px;margin:0 0 6px;padding:4px 10px}body.toque #info svg{height:36px}body.toque #info dl{margin-top:4px;gap:2px 14px}body.toque #info dt{font-size:14px}body.toque #info dd{font-size:17px;line-height:1.1}
+body.toque #stats{font-size:15px;gap:5px}body.toque #stats div{grid-template-columns:96px 1fr}body.toque #stats+dl{display:none}
+body.toque .rank h4{font-size:18px}body.toque .rank li{padding:1px 0;min-height:36px;font-size:16px;gap:6px}body.toque .rank small{display:none}body.toque .rank button{min-height:34px;padding:0 10px}
+body.toque #lista{grid-area:lista;display:flex;gap:8px;width:auto;height:74px;max-height:none;padding:0;background:none;border:0;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain;scroll-snap-type:x proximity;-webkit-mask:linear-gradient(90deg,#000 94%,#0000);mask:linear-gradient(90deg,#000 94%,#0000);padding-right:30px}
+body.toque #lista button{flex:0 0 auto;min-width:132px;height:74px;min-height:0;scroll-snap-align:center;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:8px 16px;background:var(--b);border:0;border-top:4px solid #ffffff40}
+body.toque #lista b{font-size:20px;white-space:nowrap}body.toque #lista span{font-size:15px;text-align:left;white-space:nowrap}
+body.toque #lista button[aria-pressed=true]{background:var(--ice);border-color:var(--hot)}body.toque #lista button:focus-visible{outline:0}body.toque.pad #lista button:focus{outline:0}
+body.toque #lista .trava{position:relative;padding-right:40px}body.toque #lista .trava::before{position:absolute;right:14px;top:12px}
+body.toque #lista i{width:100%;margin:2px 0 0;height:12px}body.toque #lista.pintura button{display:flex}
+
+/* opções: um bloco por item, toque em qualquer ponto dele; comandos logo abaixo */
+body.toque #opcoes .colunas{display:block;width:100%;flex:1 1 0}body.toque #opcoes .row,body.toque :is(#recordes,#creditos,#tutorial) .row{display:contents}
+body.toque #opcoes .op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;background:none;border:0;max-width:none}body.toque .op h3{display:none}
+body.toque .op button{height:74px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;font-size:19px;line-height:1.1;text-align:left;text-shadow:none;background:var(--b)!important;border:0;border-top:3px solid #ffffff2e;color:var(--ice)!important}
+body.toque .op button::before{display:none}body.toque .op button span{font-size:17px;color:var(--creme)!important}body.toque .op [role=switch] span{font-size:0;gap:0}body.toque .op [role=switch] span::after{width:56px;height:28px;background-size:22px 22px}body.toque .op [role=switch][aria-checked=true] span::after{background-position:31px 3px}
+body.toque.pad .op button:focus{outline:3px solid var(--ice);outline-offset:-3px}
+body.toque #opcoes .comandos{margin-top:12px}body.toque .comandos .teclas{grid-template-columns:1fr 1fr;gap:0 24px}body.toque .comandos .lead{display:none}
+
+/* pausa */
+body.toque #pause h2{font-size:34px}body.toque #pause .menu:not(.op){margin:auto 0 0}body.toque #pause .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:0 0 auto}body.toque.pad #pause .op{display:none}body.toque #pause .op button{height:58px}
+
+/* chegada, duelos e veto */
+body.toque #fim>h2{font-size:44px;padding-left:34px}body.toque #fim>.row{flex-wrap:nowrap;gap:10px}body.toque #fim>.row button{flex:1 1 auto;padding-inline:10px;white-space:nowrap;min-height:54px;font-size:18px}body.toque #fim>.row .go{font-size:23px}body.toque #fim .lead{font-size:18px}
+body.toque .fimt{flex-wrap:nowrap}body.toque #fim .painel{padding:8px 16px}body.toque #rank{width:min(420px,56vw)}body.toque #split td{padding-block:3px}
+body.toque #duelos .lead{display:none}body.toque #duelos .row{display:contents}body.toque #bcampeao2{position:absolute;top:12px;right:max(20px,env(safe-area-inset-right));height:46px}
+body.toque #duelos .colunas{width:100%;grid-template-columns:1fr 1.2fr;gap:12px;flex:1 1 0;align-content:start}body.toque .ldu li{min-height:50px;padding:3px 0}body.toque .ldu button{min-height:44px;padding:2px 16px;font-size:18px}
+body.toque #vmapas{max-width:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}body.toque #vmapas button{min-height:88px}
+
+/* tutorial em três cartões; conta com os campos lado a lado, para caber acima do teclado */
+body.toque #tutorial .lead{display:none}body.toque #modulos{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:auto}body.toque #modulos button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;height:170px;padding:18px 20px}body.toque #modulos button::before{transform:none;border-left:0;border-top:5px solid var(--azul)}body.toque #modulos em{margin-top:auto}body.toque #modulos b{font-size:25px}
+body.toque #rolarec{width:100%;flex:1 1 0}body.toque #tabela td{padding-block:6px}body.toque .texto{max-width:none;flex:1 1 0}
+body.toque .ficha{width:min(700px,100%);grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px}body.toque .ficha>:is(p,.row){grid-column:1/-1;margin:0}body.toque .ficha .lead{font-size:16px;line-height:1.25}body.toque .ficha input{min-height:46px;font-size:19px}body.toque .erro{min-height:0}
+
+/* sem controle ligado, nada fica marcado: o toque já mostra o que foi apertado */
+body.toque:not(.pad) :is(.go,.alt,.rank button,.ldu button,#abas button):focus-visible::before{box-shadow:none}
+body.toque:not(.pad) #modulos button:focus-visible{color:inherit}body.toque:not(.pad) #modulos button:focus-visible::before{background:var(--b);border-color:var(--azul)}body.toque:not(.pad) #modulos button:focus-visible :is(span,em){color:var(--dim)}body.toque:not(.pad) #modulos button:focus-visible em{color:#8fe6c3}
+body.toque:not(.pad) #vmapas button:not(:disabled):not(:active):is(:hover,:focus-visible){background:var(--b);color:inherit}body.toque:not(.pad) #vmapas button:not(:active):is(:hover,:focus-visible) :is(small,span){color:var(--dim)!important}
+body.toque #fim .rank li{min-height:32px}body.toque #fim .rank button{min-height:31px}body.toque #fim{gap:7px}
+
+/* celular estreito e tablet */
+@media(max-width:740px){body.toque #sel{grid-template-columns:46px 170px minmax(0,1fr) 30px 178px}body.toque :is(#titulo,#pause) .menu:not(.op) button{font-size:17px;padding:10px 10px}body.toque #abas button{padding:2px 10px;font-size:17px}body.toque #fim>.row button{font-size:16px;padding-inline:6px}}
+@media(min-height:600px){body.toque :is(.screen,#pop){zoom:1.35}}
+body.toque :is(#sel,#opcoes){padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body.toque #info .contra~p{display:none}body.toque #fconta{width:min(500px,100%)}
+@media(max-width:740px){body.toque #rmapa li{min-height:32px}body.toque #rmapa button{min-height:31px}}
