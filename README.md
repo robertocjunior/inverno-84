@@ -79,7 +79,7 @@ Todas as faixas estão em domínio público (CC0) e vieram do OpenGameArt. O vol
 
 ## Vozes do copiloto
 
-Faber, Cadu e Jeff foram geradas com o [Piper](https://huggingface.co/rhasspy/piper-voices), a partir de gravações em domínio público (CC0). Em **Opções**, escolha uma delas ou o sorteio a cada corrida.
+Três copilotos gravados em português com o [ElevenLabs](https://elevenlabs.io): **Técnico**, **Empolgado** e **Veterano**. Cada um tem 82 falas, com variações da mesma nota e reações ao que acontece na corrida, como batida, salto e saída de pista. As notas de curva têm prioridade sobre as reações. Em **Opções**, escolha um deles ou o sorteio a cada corrida.
 
 ## Arquivos
 
