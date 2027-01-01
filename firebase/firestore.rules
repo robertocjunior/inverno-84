@@ -19,6 +19,22 @@ service cloud.firestore {
       allow create: if vitoriaValida(id);
     }
 
+    // Quem está com o jogo aberto, para receber convites de duelo ao vivo
+    match /presenca/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if presencaValida(uid);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // Convite de duelo ao vivo: um por pessoa, lido só pelos dois e apagado em seguida
+    match /convites/{de} {
+      allow get: if request.auth != null
+        && (request.auth.uid == de || (resource != null && resource.data.para == request.auth.uid));
+      allow list: if request.auth != null && resource.data.para == request.auth.uid;
+      allow create, update: if conviteValido(de);
+      allow update: if respostaValida();
+      allow delete: if request.auth != null && request.auth.uid == de;
+    }
+
     // Marca de administrador: cada um só vê a própria, e só o console do Firebase cria
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
@@ -29,6 +45,33 @@ service cloud.firestore {
         && request.auth.uid == uid
         && nome is string
         && nome + '@inverno84.game' == request.auth.token.email;
+    }
+    function presencaValida(uid) {
+      let d = request.resource.data;
+      return dono(uid, d.nome)
+        && d.keys().hasOnly(['nome', 'livre', 'em'])
+        && d.livre is bool
+        && d.em == request.time;
+    }
+    function conviteValido(de) {
+      let d = request.resource.data;
+      return dono(de, d.deNome)
+        && d.keys().hasOnly(['de', 'deNome', 'para', 'oferta', 'resposta', 'estado', 'em'])
+        && d.de == de
+        && d.para is string && d.para.size() <= 128 && d.para != de
+        && d.oferta is string && d.oferta.size() <= 20000
+        && d.resposta == '' && d.estado == 'espera'
+        && d.em == request.time;
+    }
+    function respostaValida() {
+      let d = request.resource.data;
+      return request.auth != null
+        && request.auth.uid == resource.data.para
+        && resource.data.estado == 'espera'
+        && request.time < resource.data.em + duration.value(60, 's')
+        && d.diff(resource.data).affectedKeys().hasOnly(['estado', 'resposta'])
+        && d.estado in ['aceito', 'recusado']
+        && d.resposta is string && d.resposta.size() <= 20000;
     }
     function tempoValido(trecho, uid) {
       let d = request.resource.data;

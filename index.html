@@ -10,7 +10,7 @@
 <meta property="og:description" content="Rally contra o relógio no navegador, da neve da Lapônia ao barro do Brasil.">
 <meta property="og:image" content="https://robertocjunior.github.io/inverno-84/img/juparana.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/jogo.css?v=40">
+<link rel="stylesheet" href="css/jogo.css?v=41">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -26,6 +26,11 @@
   <div id="prog"></div>
   <div id="spd"><b id="kmh">0</b> <span>km/h, marcha <span id="gear">1</span></span><div id="rpm"><i></i></div></div>
 </div>
+<div id="pop" role="status" hidden></div>
+<section id="vsai" class="screen" hidden>
+  <h2>Sair do duelo?</h2><p class="lead">O duelo acaba, e a corrida não pausa enquanto esta tela estiver aberta.</p>
+  <div class="row"><button class="go" id="vfica">Continuar no duelo</button><button class="alt" id="vsim">Sair</button></div>
+</section>
 <main id="titulo" class="screen" hidden>
   <h1>Inverno 84</h1>
   <p class="lead">Rally contra o relógio, da neve da Lapônia ao barro do Brasil.</p>
@@ -99,34 +104,43 @@
   <div class="row"><button class="go" id="simtuto">Fazer o tutorial</button><button class="alt" data-volta>Agora não</button></div>
 </section>
 <section id="duelos" class="screen" hidden>
-  <h2>Duelos</h2><p class="lead">Desafie um amigo pelo ranking de um trecho. Cada fantasma vencido vale um ponto.</p>
-  <div id="ldu"></div>
+  <h2>Duelos</h2><p class="lead">Convide quem está online para correr ao vivo, ou desafie o fantasma de um amigo pelo ranking de um trecho.</p>
+  <div id="online" class="ldu"></div>
+  <div id="ldu" class="ldu"></div>
   <div class="row"><button class="alt" data-volta data-foco>Voltar</button></div>
 </section>
+<section id="veto" class="screen" hidden>
+  <h2 id="vtit"></h2><p class="lead"><span id="vtxt" role="status"></span> <b id="vtempo"></b></p>
+  <div id="vmapas"></div>
+  <div class="row"><button class="alt" data-volta>Sair do duelo</button></div>
+</section>
+<section id="vespera" class="screen" hidden><p id="vesp" role="status"></p><button class="alt" data-volta>Sair do duelo</button></section>
 <section id="pause" class="screen" hidden>
   <h2>Pausa</h2>
   <div class="row"><button class="go" id="cont">Continuar</button><button class="alt" data-a="re">Recomeçar</button><button class="alt" data-a="mapa">Trocar trecho</button><button class="alt" data-a="carro">Trocar veículo</button><button class="alt" data-a="titulo">Menu inicial</button></div>
 </section>
 <section id="fim" class="screen" hidden>
   <h2 id="ft"></h2><p id="fd" class="lead"></p><p id="placar" role="status" hidden></p><div class="fimt"><table id="split"></table><div id="rank" class="rank" hidden></div></div>
-  <div class="row"><button class="go" data-a="re">Correr de novo</button><button class="alt" data-a="next">Próximo trecho</button><button class="alt" data-a="mapa">Trocar trecho</button><button class="alt" data-a="carro">Trocar veículo</button><button class="alt" data-a="titulo">Menu inicial</button></div>
+  <div class="row duplo"><button class="go" id="vrev">Revanche</button><button class="alt" id="vfim">Sair do duelo</button></div>
+  <div class="row solo"><button class="go" data-a="re">Correr de novo</button><button class="alt" data-a="next">Próximo trecho</button><button class="alt" data-a="mapa">Trocar trecho</button><button class="alt" data-a="carro">Trocar veículo</button><button class="alt" data-a="titulo">Menu inicial</button></div>
 </section>
 
-<script src="js/base.js?v=40"></script>
-<script src="js/trechos.js?v=40"></script>
-<script src="js/shaders.js?v=40"></script>
-<script src="js/sprites.js?v=40"></script>
-<script src="js/carros.js?v=40"></script>
-<script src="js/pista.js?v=40"></script>
-<script src="js/efeitos.js?v=40"></script>
-<script src="js/vozes.js?v=40"></script>
-<script src="js/musica.js?v=40"></script>
-<script src="js/dano.js?v=40"></script>
-<script src="js/jogo.js?v=40"></script>
-<script src="js/conta.js?v=40"></script>
-<script src="js/duelo.js?v=40"></script>
-<script src="js/aula.js?v=40"></script>
-<script src="js/menu.js?v=40"></script>
-<script src="js/creditos.js?v=40"></script>
+<script src="js/base.js?v=41"></script>
+<script src="js/trechos.js?v=41"></script>
+<script src="js/shaders.js?v=41"></script>
+<script src="js/sprites.js?v=41"></script>
+<script src="js/carros.js?v=41"></script>
+<script src="js/pista.js?v=41"></script>
+<script src="js/efeitos.js?v=41"></script>
+<script src="js/vozes.js?v=41"></script>
+<script src="js/musica.js?v=41"></script>
+<script src="js/dano.js?v=41"></script>
+<script src="js/jogo.js?v=41"></script>
+<script src="js/conta.js?v=41"></script>
+<script src="js/duelo.js?v=41"></script>
+<script src="js/aula.js?v=41"></script>
+<script src="js/vivo.js?v=41"></script>
+<script src="js/menu.js?v=41"></script>
+<script src="js/creditos.js?v=41"></script>
 </body>
 </html>

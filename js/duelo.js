@@ -18,12 +18,14 @@ function quando(d,s){const S=d.s;let a=0,b=S.length-1;if(s>=S[b])return d.t;whil
 let hudEm=0;
 function hudDuelo(gh){const e=$('nome');if(mode!=='run'){if(mode!=='pause')e.hidden=true;return}
  if(Math.abs(time-hudEm)>.1){hudEm=time;const d=time-quando(duelo,C.s);$('best').innerHTML=time<1?esc(duelo.nome):`<span class="${d<0?'good':'bad'}">${d<0?'−':'+'}${Math.abs(d).toFixed(1).replace('.',',')} s</span> ${esc(duelo.nome)}`}
- let on=false;if(gh&&VP){const p=[gh.x,gh.y+2.3,gh.z,1],q=i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i],w=q(3);if(w>1&&w<220){if(e.textContent!==duelo.nome)e.textContent=duelo.nome;e.style.transform=`translate(${((q(0)/w*.5+.5)*innerWidth).toFixed(1)}px,${((.5-q(1)/w*.5)*innerHeight).toFixed(1)}px) translate(-50%,-100%)`;on=true}}e.hidden=!on}
+ etiqueta(gh,duelo.nome)}
+/* nome flutuando sobre o fantasma */
+function etiqueta(gh,nome){const e=$('nome');let on=false;if(gh&&VP){const p=[gh.x,gh.y+2.3,gh.z,1],q=i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i],w=q(3);if(w>1&&w<220){if(e.textContent!==nome)e.textContent=nome;e.style.transform=`translate(${((q(0)/w*.5+.5)*innerWidth).toFixed(1)}px,${((.5-q(1)/w*.5)*innerHeight).toFixed(1)}px) translate(-50%,-100%)`;on=true}}e.hidden=!on}
 
 /* ---------- Resultado ---------- */
 const placar=uid=>[duelos.filter(d=>d.para===uid).length,duelos.filter(d=>d.de===uid).length];
 const chave=d=>`${d.trecho}_${d.de}_${d.para}_${Math.trunc(d.alvo*1000)}`;
-function fimDuelo(t,nw){$('placar').hidden=!duelo;if(!duelo)return;const v=mil(t)<duelo.t,d=Math.abs(duelo.t-mil(t)).toFixed(2).replace('.',',');
+function fimDuelo(t,nw){if(vivo)return;$('placar').hidden=!duelo;if(!duelo)return;const v=mil(t)<duelo.t,d=Math.abs(duelo.t-mil(t)).toFixed(2).replace('.',',');
  $('fd').textContent=(v?`Você venceu ${duelo.nome} por ${d} s.`:`${duelo.nome} venceu por ${d} s.`)+(nw?' E é o seu novo recorde.':'');$('placar').textContent='';
  if(v&&!auto){const c=conta,k='vitorias.'+c.uid,n={trecho:duelo.st,de:c.uid,deNome:c.nome,para:duelo.uid,paraNome:duelo.nome,carro:M.id,t:mil(t),alvo:duelo.t};
   duelo.ja=duelos.some(x=>chave(x)===chave(n));if(!duelo.ja)store.set(k,[...(store.get(k)||[]),n])}}
@@ -40,7 +42,7 @@ async function leDuelos(){if(!conta)return;const c=conta,L=await Promise.all(['d
 function pendentes(){const v=new Set;return duelos.filter(d=>d.para===conta.uid).sort((a,b)=>b.em-a.em).filter(d=>{const k=d.de+d.trecho;if(v.has(k))return false;v.add(k);return!(nuvem[d.trecho]<d.t)&&!duelos.some(m=>m.para===d.de&&m.trecho===d.trecho&&m.em>d.em)})}
 function telaDuelos(busca){if(!conta)return abre('conta');const P=pendentes(),N={};for(const d of duelos)d.de===conta.uid?N[d.para]=d.paraNome:N[d.de]=d.deNome;
  $('ldu').innerHTML=(P.length?`<div><h3>Revanches</h3><ul>${P.map((d,i)=>`<li><span>${esc(d.deNome)} bateu seu tempo em ${esc(nomeTrecho(d.trecho))} com ${fmt(d.t)}</span><button data-rev="${i}">Revanche</button></li>`).join('')}</ul></div>`:'')
-  +`<div><h3>Placar</h3>${Object.keys(N).length?`<ul>${Object.entries(N).map(([u,n])=>{const[a,b]=placar(u);return`<li><span>${esc(conta.nome)} contra ${esc(n)}</span><em>${a} x ${b}</em></li>`}).join('')}</ul>`:'<p class="lead">Nenhum duelo ainda.</p>'}</div>`;
+  +`<div><h3>Placar contra fantasmas</h3>${Object.keys(N).length?`<ul>${Object.entries(N).map(([u,n])=>{const[a,b]=placar(u);return`<li><span>${esc(conta.nome)} contra ${esc(n)}</span><em>${a} x ${b}</em></li>`}).join('')}</ul>`:'<p class="lead">Nenhum duelo ainda.</p>'}</div>`;
  for(const b of document.querySelectorAll('[data-rev]')){const d=P[b.dataset.rev];b.onclick=()=>desafia(d.trecho,d.de,d.deNome,b)}
  if(busca&&Date.now()-duelosEm>30000)leDuelos().then(()=>{if(mode==='menu'&&tela==='duelos')telaDuelos()},()=>{})}
 for(const i of['rmapa','rank'])$(i).onclick=e=>{const b=e.target.closest('[data-rival]'),s=$(i).st,d=b&&ranks[s.id]?.l[b.dataset.rival];if(d)desafia(s.id,d.uid,d.nome,b)};

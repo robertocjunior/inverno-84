@@ -1,0 +1,140 @@
+'use strict';
+/* ---------- Duelo ao vivo ----------
+   O Firestore só entrega o convite e os endereços de cada lado. Depois disso os dois navegadores conversam direto,
+   por WebRTC (UDP): um canal confiável para escolhas e resultado, outro sem reenvio para a posição do carro.
+   Cada um simula o próprio carro; o do adversário aparece como fantasma, sem colisão. */
+const GELO={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
+const T_VETO=20,T_CARRO=45,T_CONVITE=45;
+let vivo=null,envio=null,chegou=null,conectando=false,online=null,onlineEm=-1e9,presenteEm=-1e9,presenteLivre=null,desvio=0,barrado=false,rondando=false;
+const relogio=()=>performance.now(),pausaMs=ms=>new Promise(r=>setTimeout(r,ms));
+const disponivel=()=>!vivo&&!aula&&!conectando;
+const idade=f=>(Date.now()+desvio-Date.parse(f.em.timestampValue))/1000;
+const seca=v=>Number.isFinite(v)&&Math.abs(v)<1e6;
+
+/* ---------- Aviso no canto ---------- */
+let popEm=0;
+function pop(txt,botoes=[],ms=0){const e=$('pop');clearTimeout(popEm);e.hidden=!txt;if(!txt)return;e.innerHTML=`<p>${txt}</p>${botoes.length?'<div></div>':''}`;
+ for(const[n,c,f]of botoes){const b=document.createElement('button');b.textContent=n;b.className=c;b.onclick=f;e.lastChild.append(b)}if(ms)popEm=setTimeout(()=>e.hidden=true,ms)}
+
+/* ---------- Presença e convites ---------- */
+async function marcaPresenca(){const c=conta,t0=Date.now();presenteEm=relogio();presenteLivre=disponivel();
+ const r=await banco(':commit',{writes:[{update:{name:`${NUVEM.raiz}/presenca/${c.uid}`,fields:{nome:txt(c.nome),livre:{booleanValue:presenteLivre}}},updateTransforms:[{fieldPath:'em',setToServerValue:'REQUEST_TIME'}]}]});
+ desvio=Date.parse(r.commitTime)-(t0+Date.now())/2}
+async function leConvites(){const c=conta,r=await banco(':runQuery',{structuredQuery:{from:[{collectionId:'convites'}],where:{fieldFilter:{field:{fieldPath:'para'},op:'EQUAL',value:txt(c.uid)}},limit:5}});
+ if(conta!==c||vivo||conectando)return;const f=r.map(x=>x.document?.fields).filter(f=>f&&f.estado.stringValue==='espera'&&idade(f)<T_CONVITE)[0];
+ if(!f){if(chegou){chegou=null;pop()}return}
+ const de=f.de.stringValue,em=f.em.timestampValue;if(chegou?.em===em)return;
+ chegou={de,em,nome:f.deNome.stringValue,oferta:f.oferta.stringValue};blip(660,.2);setTimeout(()=>blip(990,.3),160);
+ pop(`<b>${esc(chegou.nome)}</b> convidou você para um duelo.`,[['Aceitar','go',aceita],['Recusar','alt',recusa]])}
+async function leOnline(){onlineEm=relogio();const c=conta,r=await banco(':runQuery',{structuredQuery:{from:[{collectionId:'presenca'}],where:{fieldFilter:{field:{fieldPath:'em'},op:'GREATER_THAN',value:{timestampValue:new Date(Date.now()+desvio-100000).toISOString()}}},orderBy:[{field:{fieldPath:'em'},direction:'DESCENDING'}],limit:30}});
+ if(conta!==c)return;online=r.filter(x=>x.document).map(({document:d})=>({uid:d.name.split('/').pop(),nome:d.fields.nome.stringValue,livre:d.fields.livre.booleanValue})).filter(p=>p.uid!==c.uid);telaOnline()}
+/* só com a aba visível, para poupar a cota grátis do banco */
+async function ronda(){if(!conta){if(chegou||envio){chegou=envio=null;pop()}online=null;return}if(document.hidden||barrado)return;
+ if(relogio()-presenteEm>45000||presenteLivre!==disponivel())await marcaPresenca();
+ if(disponivel())await leConvites();if(mode==='menu'&&tela==='duelos'&&relogio()-onlineEm>7000)await leOnline()}
+function rodaRonda(){if(rondando)return;rondando=true;ronda().catch(x=>{if(x.http===403){barrado=true;telaOnline('O duelo ao vivo ainda não foi liberado no servidor.')}else telaOnline('Sem conexão.')}).finally(()=>rondando=false)}
+setInterval(rodaRonda,5000);
+function abreOnline(){barrado=false;onlineEm=-1e9;telaOnline();rodaRonda()}
+function telaOnline(erro){const e=$('online');e.innerHTML='<div><h3>Jogadores online</h3>'+(erro?`<p class="lead">${erro}</p>`:!online?'<p class="lead">Procurando...</p>':!online.length?'<p class="lead">Ninguém online agora.</p>':`<ul>${online.map((p,i)=>`<li><span>${esc(p.nome)}</span><button data-conv="${i}"${p.livre&&!envio?'':' disabled'}>${p.livre?'Convidar':'Ocupado'}</button></li>`).join('')}</ul>`)+'</div>'}
+$('online').onclick=e=>{const b=e.target.closest('[data-conv]'),p=b&&online?.[b.dataset.conv];if(p)convida(p.uid,p.nome)};
+
+/* ---------- Conexão direta ---------- */
+function novaLiga(){const pc=new RTCPeerConnection(GELO),l={pc,fila:[],ctl:pc.createDataChannel('ctl',{negotiated:true,id:0}),pos:pc.createDataChannel('pos',{negotiated:true,id:1,ordered:false,maxRetransmits:0})};l.pos.binaryType='arraybuffer';
+ l.ctl.onmessage=e=>vivo?.l===l?ouve(e.data):l.fila.push(e.data);l.pos.onmessage=e=>{if(vivo?.l===l)recebePos(e.data)};l.ctl.onclose=()=>{if(vivo?.l===l)queda()};return l}
+/* espera os endereços possíveis e manda tudo de uma vez */
+const junta=pc=>Promise.race([pausaMs(3000),new Promise(r=>{const f=()=>pc.iceGatheringState==='complete'&&r();pc.addEventListener('icegatheringstatechange',f);f()})]);
+async function canaisAbertos(l,ms){const ate=relogio()+ms;while(l.ctl.readyState!=='open'||l.pos.readyState!=='open'){if(relogio()>ate||l.pc.connectionState==='failed')throw Error('LIGA');await pausaMs(100)}}
+const SEM_LIGA='Não deu para conectar direto. A rede de um dos dois bloqueia esse tipo de conexão.';
+const apagaConvite=()=>conta&&banco('/convites/'+conta.uid,undefined,'DELETE').catch(()=>{});
+async function convida(uid,nome){if(!disponivel()||envio)return;audio();const e=envio={uid,nome},c=conta;telaOnline();let fim='',liga=false;
+ pop(`Convidando <b>${esc(nome)}</b>...`,[['Cancelar','alt',()=>{if(envio===e&&!liga){envio=null;pop();telaOnline()}}]]);
+ const l=e.l=novaLiga();
+ try{await l.pc.setLocalDescription();await junta(l.pc);if(envio!==e)return;
+  await banco(':commit',{writes:[{update:{name:`${NUVEM.raiz}/convites/${c.uid}`,fields:{de:txt(c.uid),deNome:txt(c.nome),para:txt(uid),oferta:txt(l.pc.localDescription.sdp),resposta:txt(''),estado:txt('espera')}},updateTransforms:[{fieldPath:'em',setToServerValue:'REQUEST_TIME'}]}]});
+  const ate=relogio()+T_CONVITE*1000;fim=`<b>${esc(nome)}</b> não respondeu.`;
+  while(envio===e&&relogio()<ate){await pausaMs(2000);if(envio!==e)return;const f=(await banco('/convites/'+c.uid,undefined,'GET')).fields,s=f.estado.stringValue;
+   if(s==='recusado'){fim=`<b>${esc(nome)}</b> recusou o convite.`;break}
+   if(s==='aceito'){liga=conectando=true;pop(`Conectando com <b>${esc(nome)}</b>...`);fim=SEM_LIGA;await l.pc.setRemoteDescription({type:'answer',sdp:f.resposta.stringValue});await canaisAbertos(l,15000);if(envio!==e||conta!==c)return;fim='';pop();envio=null;conectando=false;comeca(l,true,uid,nome);return}}}
+ catch(x){if(!fim||x.http||x.name==='TypeError')fim=x.http===403?'O duelo ao vivo ainda não foi liberado no servidor.':'Sem conexão. Tente de novo.'}
+ finally{apagaConvite();if(liga)conectando=false;if(vivo?.l!==l)l.pc.close();if(envio===e){envio=null;if(fim)pop(fim,[],6000)}telaOnline()}}
+const responde=(k,estado,resposta)=>banco(':commit',{writes:[{update:{name:`${NUVEM.raiz}/convites/${k.de}`,fields:{estado:txt(estado),resposta:txt(resposta)}},updateMask:{fieldPaths:['estado','resposta']},currentDocument:{exists:true}}]});
+function recusa(){const k=chegou;chegou=null;pop();if(k)responde(k,'recusado','').catch(()=>{})}
+async function aceita(){const k=chegou,c=conta;if(!k||vivo||conectando)return;audio();chegou=null;envio=null;conectando=true;pop(`Conectando com <b>${esc(k.nome)}</b>...`);const l=novaLiga();let fim='O convite não vale mais.';
+ try{await l.pc.setRemoteDescription({type:'offer',sdp:k.oferta});await l.pc.setLocalDescription();await junta(l.pc);await responde(k,'aceito',l.pc.localDescription.sdp);fim=SEM_LIGA;await canaisAbertos(l,20000);if(conta!==c)return;fim='';pop();conectando=false;comeca(l,false,k.de,k.nome)}
+ catch{pop(fim,[],6000)}finally{conectando=false;if(vivo?.l!==l)l.pc.close()}}
+
+/* ---------- Partida ---------- */
+const fala=m=>{const l=vivo?.l;if(l?.ctl.readyState==='open')l.ctl.send(JSON.stringify(m))};
+function comeca(l,host,uid,nome){encerraAula();duelo=null;cala();vivo={l,host,uid,nome,lado:host?1:-1,fase:'inicio',antes:[M,E],rtt:1e9,dif:0,visto:relogio(),pingEm:0,pontos:[0,0],rodada:0,mapas:[],vetos:[],sp:[],S:[],eu:[]};
+ document.body.classList.add('vivo');$('pz').textContent='Sair';vivo.tic=setInterval(ticVivo,250);abre('veto');fala({k:'oi',v:VERSAO});for(const d of l.fila.splice(0))ouve(d)}
+function fechaVivo(aviso){const v=vivo;if(!v)return;fala({k:'tchau'});vivo=null;clearInterval(v.tic);setTimeout(()=>v.l.pc.close(),300);document.body.classList.remove('vivo');$('pz').textContent='Pausa';$('vsai').hidden=true;$('nome').hidden=true;setCar(...v.antes);abre('duelos');if(aviso)pop(aviso,[],6000)}
+/* o outro saiu ou a conexão caiu: durante a corrida, dá para terminar o trecho */
+function queda(){const v=vivo;if(!v||v.caiu)return;v.caiu=true;const n=esc(v.nome);if(v.fase==='corre'){msg(`${n} saiu`,2.5);v.am=null}else if(v.fase==='fim')resultado();else fechaVivo(`<b>${n}</b> saiu do duelo.`)}
+function perguntaSair(){const v=vivo,e=$('vsai');if(!v)return;if(v.caiu&&v.fase==='fim'||v.fase==='fim'&&v.fimRival!=null)return fechaVivo();e.hidden=!e.hidden;if(e.hidden)foco();else $('vfica').focus()}
+$('vfica').onclick=()=>{$('vsai').hidden=true;mode==='run'||mode==='count'?document.activeElement?.blur():foco()};$('vsim').onclick=()=>fechaVivo();
+addEventListener('pagehide',()=>fala({k:'tchau'}));
+function ticVivo(){const v=vivo,n=relogio();if(!v)return;if(!v.caiu){if(n-v.pingEm>1000){v.pingEm=n;fala({k:'ping',t:n})}if(n-v.visto>10000||v.l.pc.connectionState==='failed')return queda()}
+ const r=Math.max(0,Math.ceil((v.ate-n)/1000));
+ if(v.fase==='veto'){$('vtempo').textContent=r+' s';if(r<=0&&minhaVez()){const L=sobra();veta(L[Math.random()*L.length|0])}}
+ else if(v.fase==='carro'){const e=$('ptempo');if(e)e.textContent=r+' s';if(r<=0)confirmaCarro()}}
+function ouve(d){const v=vivo;let m;try{m=JSON.parse(d)}catch{return}if(!v||!m)return;v.visto=relogio();
+ if(m.k==='ping'){if(Number.isFinite(m.t))fala({k:'pong',t:m.t,n:relogio()})}
+ else if(m.k==='pong'){const r=relogio()-m.t;if(r>=0&&r<v.rtt&&Number.isFinite(m.n)){v.rtt=r;v.dif=m.n+r/2-relogio()}}
+ else if(m.k==='oi'){if(m.v!==VERSAO)fechaVivo('Vocês estão em versões diferentes do jogo. Recarreguem a página com Ctrl+F5.');else if(v.host)novaRodada()}
+ else if(m.k==='mapas'){if(!v.host&&(v.fase==='inicio'||v.fase==='fim')&&Array.isArray(m.l)&&m.l.length===7&&new Set(m.l).size===7&&m.l.every(i=>STAGES.some(s=>s.id===i))&&m.p?.length===2&&m.p[0]!==m.p[1]&&m.p.every(i=>TEAMS.some(t=>t.id===i)))comecaVeto(m)}
+ else if(m.k==='veta'){if(v.fase==='veto'&&!minhaVez()&&sobra().includes(m.id))registraVeto(m.id,false)}
+ else if(m.k==='carro'){const c=CARS.find(c=>c.id===m.id)||CARS[0];v.carroRival=c;v.v=malhas(c,v.pintRival);if(tela==='carro')desenha();confere()}
+ else if(m.k==='larga'){if(!v.host&&v.fase==='espera'&&Number.isFinite(m.em))marcaLargada(clamp(m.em-v.dif,relogio()-2000,relogio()+5000))}
+ else if(m.k==='parcial'){if(m.i>=0&&m.i<3&&seca(m.t))v.sp[m.i|0]=m.t}
+ else if(m.k==='fim'){if(!seca(m.t)||v.fimRival!=null)return;v.fimRival=v.sp[3]=m.t;if(v.fase==='corre')msg(`${esc(v.nome)} chegou<small>${fmt(m.t)}</small>`,2.5);else if(v.fase==='fim')resultado()}
+ else if(m.k==='revanche'){v.querRival=true;if(v.fase==='fim'){telaRevanche();revanche()}}
+ else if(m.k==='tchau')queda()}
+
+/* ---------- Veto de trechos: sete sorteados, um tira de cada vez, o que sobra é o da corrida ---------- */
+const embaralha=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+function novaRodada(){const um=GRUPOS.map(g=>embaralha(STAGES.filter(s=>s.grupo===g))[0]),l=embaralha([...um,...embaralha(STAGES.filter(s=>!um.includes(s))).slice(0,7-um.length)]).map(s=>s.id),m={k:'mapas',l,p:embaralha(TEAMS).slice(0,2).map(t=>t.id),n:(vivo.rodada+1)%2};fala(m);comecaVeto(m)}
+function comecaVeto(m){const v=vivo,t=i=>TEAMS.find(t=>t.id===m.p[i]);Object.assign(v,{fase:'veto',rodada:v.rodada+1,mapas:m.l,vetos:[],primeiro:m.n?1:0,pint:t(v.host?0:1),pintRival:t(v.host?1:0),carro:null,carroRival:null,v:null,am:null,sp:[],S:[],eu:[],fimMeu:null,fimRival:null,contou:false,quer:false,querRival:false,ate:relogio()+T_VETO*1000});$('vsai').hidden=true;abre('veto')}
+const sobra=()=>vivo.mapas.filter(i=>!vivo.vetos.some(x=>x.id===i)),minhaVez=()=>((vivo.vetos.length+vivo.primeiro)%2===0)===vivo.host;
+function veta(id){if(vivo?.fase!=='veto'||!minhaVez()||!sobra().includes(id))return;fala({k:'veta',id});registraVeto(id,true)}
+function registraVeto(id,eu){const v=vivo;v.vetos.push({id,eu});v.ate=relogio()+T_VETO*1000;blip(eu?520:390,.15);
+ if(sobra().length===1){v.fase='escolhido';blip(880,.4);setTimeout(()=>{if(vivo===v&&v.fase==='escolhido')faseCarro()},2500)}telaVeto()}
+function telaVeto(){const v=vivo;if(!v||tela!=='veto')return;const n=esc(v.nome),fim=v.fase==='escolhido',meu=v.fase==='veto'&&minhaVez();
+ $('vtit').textContent='Duelo contra '+v.nome;$('vtxt').innerHTML=v.fase==='inicio'?'Preparando os trechos...':fim?`Vai ser em <b>${esc(nomeTrecho(sobra()[0]))}</b>.`:meu?'<b>Sua vez.</b> Elimine um trecho.':`Vez de ${n} eliminar um trecho.`;$('vtempo').hidden=v.fase!=='veto';$('vtempo').textContent=T_VETO+' s';
+ $('vmapas').innerHTML=v.mapas.map(i=>{const s=STAGES.find(s=>s.id===i),x=v.vetos.find(x=>x.id===i);return`<button data-veta="${i}" class="${x?'fora':fim?'final':''}"${x||!meu?' disabled':''}><small>${s.grupo}</small><b>${s.name}</b><span>${x?'Eliminado por '+(x.eu?'você':n):`${s.piso}, ${km(s)}`}</span></button>`}).join('');if(meu&&$('vsai').hidden)foco()}
+$('vmapas').onclick=e=>{const b=e.target.closest('[data-veta]');if(b&&!b.disabled)veta(b.dataset.veta)};
+
+/* ---------- Veículo ---------- */
+function faseCarro(){const v=vivo;cur=STAGES.findIndex(s=>s.id===sobra()[0]);v.fase='carro';v.ate=relogio()+T_CARRO*1000;setCar(M,v.pint);abre('carro')}
+const passosVivo=()=>{const v=vivo;return[['Trecho',STAGES[cur].name],['Veículo',`<span id="ptempo"></span>${v.carroRival?esc(v.nome)+' já escolheu':''}`],['Pintura sorteada',v.pint.name]].map(([n,x],i)=>`<li${i===1?' aria-current="step"':''}><button disabled>${n}<span>${x}</span></button></li>`).join('')};
+function confirmaCarro(){const v=vivo;if(v?.fase!=='carro')return;v.fase='espera';v.carro=M;fala({k:'carro',id:M.id});$('vesp').textContent=v.carroRival?'Preparando a largada':`Aguardando ${v.nome}`;abre('vespera');confere()}
+function confere(){const v=vivo;if(v.host&&v.fase==='espera'&&v.carroRival){const em=relogio()+1500+Math.min(v.rtt,800);fala({k:'larga',em});marcaLargada(em)}}
+/* os dois relógios foram comparados pelo ping, então a contagem começa no mesmo instante */
+function marcaLargada(em){const v=vivo,r=v.rodada;v.fase='larga';v.go=em+3000;$('vesp').textContent='Preparando a largada';setTimeout(()=>{if(vivo===v&&v.rodada===r&&v.fase==='larga'){v.fase='corre';$('vsai').hidden=true;start()}},Math.max(0,em-relogio()))}
+
+/* ---------- Corrida ---------- */
+const tVivo=()=>(relogio()-vivo.go)/1000,cdVivo=()=>.6-tVivo();
+let posEm=0,yAnt=0;
+function enviaPos(){const v=vivo,n=relogio();if(v.fase!=='corre'&&v.fase!=='fim'||n-posEm<30)return;const d=(n-posEm)/1000,vy=d<.5?(C.y-yAnt)/d:0;posEm=n;yAnt=C.y;if(mode==='run')anota(v.eu,tVivo(),C.s);
+ if(v.l.pos.readyState==='open'&&v.l.pos.bufferedAmount<4000)v.l.pos.send(new Float32Array([tVivo(),C.x,C.y,C.z,C.a,C.p,C.r,C.vx,clamp(vy,-30,30),C.vz,C.st||0,C.s,v.rodada]))}
+/* progresso a cada 0,1 s, para medir a diferença em segundos */
+function anota(S,t,s){if(t<0||t>3600)return;const j=t*10|0,m=Math.max(S.at(-1)||0,s);while(S.length<=j)S.push(m)}
+const previsto=(a,t)=>{const d=clamp(t-a[0],0,.3);return[a[1]+a[7]*d,a[2]+a[8]*d,a[3]+a[9]*d,a[4]]},volta1=a=>Math.atan2(Math.sin(a),Math.cos(a));
+/* chega fora de ordem ou se perde: vale sempre a mais nova; o salto entre a prevista e a real é diluído */
+function recebePos(b){const v=vivo;if(!(b instanceof ArrayBuffer)||b.byteLength!==52)return;const a=new Float32Array(b);if(!a.every(seca)||a[12]!==v.rodada||v.am&&a[0]<=v.am[0])return;v.visto=relogio();
+ const t=tVivo();if(v.am&&v.go){const p=previsto(v.am,t),q=previsto(a,t);v.er=v.er.map((e,i)=>e+p[i]-q[i]);v.er[3]=volta1(v.er[3]);if(Math.hypot(v.er[0],v.er[2])>8)v.er=[0,0,0,0]}else v.er=[0,0,0,0];v.am=a;anota(v.S,a[0],a[11])}
+function fantasmaVivo(dt){const v=vivo,a=v.am;if(!a||!v.v)return null;const p=previsto(a,tVivo()),k=Math.exp(-dt*10);v.er=v.er.map(e=>e*k);const e=$('pg');if(e)e.style.left=clamp((a[11]-PRE)/T.st.len*100,0,100)+'%';
+ const g={x:p[0]+v.er[0],y:p[1]+v.er[1],z:p[2]+v.er[2],a:p[3]+v.er[3],p:clamp(a[5],-.6,.6),r:clamp(a[6],-.6,.6),st:clamp(a[10],-1,1),spin:a[11]/.335};return Math.hypot(g.x-C.x,g.z-C.z)>2.6?g:null}
+let vhudEm=0;
+function hudVivo(gh){const v=vivo;if(mode!=='run'&&mode!=='count'){$('nome').hidden=true;return}etiqueta(gh,v.nome);if(relogio()-vhudEm<100)return;vhudEm=relogio();const s=v.am?.[11];
+ if(mode!=='run'||time<1||s==null||v.caiu){$('best').textContent=v.caiu?v.nome+' saiu':'Duelo contra '+v.nome;return}
+ const d=s>C.s?time-quando({s:v.S,t:time},C.s):-(time-quando({s:v.eu,t:time},s));$('best').innerHTML=`<span class="${d<=0?'good':'bad'}">${d<=0?'−':'+'}${Math.abs(d).toFixed(1).replace('.',',')} s</span> ${esc(v.nome)}`}
+
+/* ---------- Resultado e revanche ---------- */
+function fimVivo(t,nw){const v=vivo;v.fase='fim';v.fimMeu=mil(t);v.nw=nw;v.quer=false;$('vsai').hidden=true;fala({k:'fim',t:v.fimMeu});resultado()}
+function resultado(){const v=vivo,n=v.nome,a=v.fimMeu,b=v.fimRival,sabe=b!=null||v.caiu;
+ if(sabe&&!v.contou){v.contou=true;if(b==null||a<b)v.pontos[0]++;else if(b<a)v.pontos[1]++}
+ $('fd').textContent=(!sabe?`Aguardando ${n} chegar.`:b==null?`${n} saiu da corrida. Você venceu.`:a===b?'Empate.':a<b?`Você venceu ${n} por ${(b-a).toFixed(2).replace('.',',')} s.`:`${n} venceu por ${(a-b).toFixed(2).replace('.',',')} s.`)+(v.nw?' É o seu novo recorde no trecho.':'');
+ $('placar').hidden=!sabe;$('placar').innerHTML=`Placar: ${esc(conta?.nome||'Você')} <b>${v.pontos[0]} x ${v.pontos[1]}</b> ${esc(n)}`;telaRevanche()}
+function telaRevanche(){const v=vivo,b=$('vrev');b.disabled=v.caiu||v.fimRival==null||v.quer;b.textContent=v.quer&&!v.caiu?`Aguardando ${v.nome}`:v.querRival&&!v.caiu?'Aceitar revanche':'Revanche'}
+function revanche(){const v=vivo;if(v.host&&v.quer&&v.querRival&&!v.caiu)novaRodada()}
+$('vrev').onclick=()=>{const v=vivo;if(!v||v.quer)return;v.quer=true;fala({k:'revanche'});telaRevanche();revanche()};$('vfim').onclick=()=>fechaVivo();

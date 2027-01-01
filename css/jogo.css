@@ -95,15 +95,28 @@ h2{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:800}
 .rank{text-shadow:0 1px 5px #000a}#rmapa{margin-top:auto;padding-top:14px;min-height:232px}@media(max-height:800px){#sel{padding-block:24px}#info svg{height:64px}#rmapa{padding-top:8px}}.rank h4{margin:0 0 4px;font-size:22px;line-height:1.1;font-weight:800}.rank p{color:var(--dim)}
 .rank ol{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}.rank li{display:flex;gap:10px;align-items:baseline;padding:3px 0;border-bottom:1px solid #fff2;line-height:1.2}
 .rank li b{width:1.2em}.rank li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank small{color:var(--dim);margin-left:8px;font-size:15px}.rank em{font-style:normal;font-weight:700}.rank .eu{color:#8fe6c3}
-.rank button,#ldu button{background:#101b29cc;min-height:30px;padding:1px 12px;font-size:16px;font-weight:700}.rank button:hover,#ldu button:hover{background:#1d2e42}.rank li{align-items:center}
+.rank button,.ldu button{background:#101b29cc;min-height:30px;padding:1px 12px;font-size:16px;font-weight:700}.rank button:hover,.ldu button:hover{background:#1d2e42}.rank li{align-items:center}
 #aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:20px}#aviso span b,#placar b{color:#ffd27a}#placar{font-size:22px;font-weight:700}
 #bduelos{display:flex;justify-content:space-between}#bduelos span{color:#ffd27a}#info .contra{border-left:0;color:var(--ice);font-size:20px;margin:0 0 14px}.contra b{color:#ffd27a}
 #best:has(span){font-size:28px;font-weight:700}#best .bad{color:#ffb0a5}
 #nome{position:absolute;left:0;top:0;font-size:18px;font-weight:700;white-space:nowrap;color:#ffd27a}
-#ldu{display:grid;gap:18px;width:min(560px,100%);font-size:19px}#ldu h3{margin:0 0 4px;font-size:24px}#ldu ul{list-style:none;margin:0;padding:0}#ldu li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:5px 0;border-bottom:1px solid #fff2}#ldu em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.ldu{display:grid;gap:18px;width:min(560px,100%);font-size:19px}.ldu h3{margin:0 0 4px;font-size:24px}.ldu ul{list-style:none;margin:0;padding:0}.ldu li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:5px 0;border-bottom:1px solid #fff2}.ldu em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 .fimt{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-start}#rank{width:min(380px,100%)}
 @media(max-width:900px){.dica{display:none}#lista{width:320px}#lado{width:260px}}
 @media(max-height:620px){.screen{padding-block:20px;gap:10px}h1{font-size:64px}.bar{display:none}#info svg{height:70px}#lista button{min-height:34px;padding-block:2px}}
 .legal{margin:0;color:var(--dim);font-size:15px}
 #creditos{background:#070c14d9}#creditos h2{outline:none}.texto{max-width:660px;font-size:18px;line-height:1.45}.texto p{margin:0 0 10px}.texto h3{margin:20px 0 6px;font-size:22px}.texto a{color:var(--ice)}
 #faixas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 28px}#faixas li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #fff2;padding:5px 0}#faixas span{color:var(--dim);text-align:right}
+/* duelo ao vivo */
+.ldu button:disabled{opacity:.6;cursor:default}
+#pop{position:fixed;z-index:6;right:clamp(14px,3vw,40px);top:70px;width:min(340px,calc(100vw - 28px));padding:16px 18px;background:#101b29f5;border-top:4px solid var(--hot);font-size:20px;line-height:1.25}
+#pop div{display:flex;gap:8px;margin-top:12px}#pop button{flex:1;font-size:20px;padding:6px 14px}#pop .alt{background:#24384f}#pop .alt:hover{background:#31496a}
+#vsai{z-index:5;background:#070c14cc}
+body.vivo .solo,body.vivo .rank button,body:not(.vivo) .duplo{display:none}#vrev:disabled{opacity:.65;cursor:default}
+#vtempo{color:var(--ice);font-variant-numeric:tabular-nums;margin-left:10px}#vtxt b{color:var(--ice)}#veto .lead{max-width:none;font-size:24px}
+#vmapas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-width:920px}
+#vmapas button{display:grid;align-content:space-between;text-align:left;min-height:116px;padding:12px 16px;background:#101b29e6;line-height:1.15}#vmapas button:not(:disabled):hover{background:var(--hot);color:#160403}
+#vmapas small{font-size:16px;color:var(--dim)}#vmapas b{font-size:25px;font-weight:800}#vmapas span{font-size:16px;color:var(--dim)}#vmapas button:not(:disabled):hover :is(small,span){color:inherit}
+#vmapas button:disabled{cursor:default}#vmapas .fora{opacity:.45}#vmapas .fora b{text-decoration:line-through}#vmapas .final{background:var(--ice);color:#0c1420}#vmapas .final :is(small,span){color:#3c4d5c}
+#vespera{background:#000;align-items:center;justify-content:center;gap:26px;z-index:4}#vespera>:first-child{margin-top:0}#vesp{font-size:34px;font-weight:700}#ptempo:not(:empty){margin-right:12px}
+#duelos>:first-child{margin-top:0}#online{min-height:128px;align-content:start}#online ul{max-height:232px;overflow-y:auto;scrollbar-width:thin}

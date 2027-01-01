@@ -35,5 +35,5 @@ O site continua abrindo, só sem login, ranking e duelos.
 ## Apagar só uma parte
 
 - **Um jogador:** em **Authentication > Usuários**, exclua a conta. Os tempos dele continuam no ranking. Para tirá-los, apague no Firestore os documentos com o UID dele em `trechos/{trecho}/tempos` e `trechos/{trecho}/fantasmas`.
-- **Só o ranking:** em **Firestore > Dados**, exclua as coleções `trechos` e `duelos`. Os tempos guardados nos navegadores sobem de novo quando cada jogador abrir o jogo com a conta.
+- **Só o ranking:** em **Firestore > Dados**, exclua as coleções `trechos` e `duelos`. As coleções `presenca` e `convites`, do duelo ao vivo, também podem ser apagadas. Os tempos guardados nos navegadores sobem de novo quando cada jogador abrir o jogo com a conta.
 - **Só o painel:** exclua a coleção `admins` e o cliente em https://console.cloud.google.com/auth/clients.
