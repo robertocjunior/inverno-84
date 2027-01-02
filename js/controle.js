@@ -30,7 +30,7 @@ function popPad(sim){const e=$('pop'),b=!e.hidden&&e.querySelector(sim?'.go':'.a
 function quadroControle(){const c=mode==='run'||mode==='count';if(c&&!sobreposto())pad0=-1;else controleMenu();if(c)treme()}
 /* vibração: batida no motor forte; derrapagem, atoleiro e fora da pista no leve */
 function treme(){const t=relogio();if(!vibra||t-vibraEm<90)return;if(!usaPad){if(TOQUE&&C.hit>.25){vibraEm=t+200;navigator.vibrate?.(Math.round(C.hit*70))}return}const g=controle(),a=g?.vibrationActuator;if(!a?.playEffect)return;const sp=Math.hypot(C.vx,C.vz),chao=C.air<.16;
- const f=clamp(C.hit*1.3+C.shake*.35,0,1),l=clamp(chao&&mode==='run'?(Math.abs(C.d)>5.8?sp*.014:0)+Math.max(0,Math.abs(C.vl)-3)*.035+(C.ag>.3?.4:0):0,0,.6);if(f<.06&&l<.06)return;vibraEm=t;
+ const f=clamp(C.hit*1.3+C.shake*.35,0,1),l=clamp(chao&&mode==='run'?(Math.abs(C.d)>5.8?sp*.014:0)+Math.max(0,Math.abs(C.vl)-3)*.035+(C.ag>.3?.4:0)+jeito().tre*sp*.003:0,0,.6);if(f<.06&&l<.06)return;vibraEm=t;
  Promise.resolve(a.playEffect('dual-rumble',{duration:130,strongMagnitude:f,weakMagnitude:Math.max(l,f*.6)})).catch(()=>{})}
 addEventListener('keydown',()=>trocaEntrada(false),true);addEventListener('pointerdown',()=>{if(!TOQUE)trocaEntrada(false)},true);
 addEventListener('gamepadconnected',e=>{const ok=serve(e.gamepad);if(ok)trocaEntrada(true);if($('pop').hidden)pop(ok?'Controle conectado.':'Controle não reconhecido: '+e.gamepad.id.replace(/[<>&]/g,'').slice(0,60)+'. Se ele tiver modos, mude para Xbox ou XInput.',[],ok?2500:12000)});

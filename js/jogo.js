@@ -14,16 +14,32 @@ const input=()=>leControle(leToque({st:(K.r?1:0)-(K.l?1:0),th:K.up?1:0,br:K.dn?1
 const C={},near={},GR=g=>[0,11,18,26,35,48][g]*rende().vm/47;
 function place(s,d=0){const[x,z,a]=T.side(s,d);Object.assign(C,{x,z,a,vx:0,vz:0,vy:0,w:0,st:0,y:T.gh(x,z),gy:0,air:0,p:0,r:0,ps:0,rs:0,sp:0,vf:0,vl:0,th:0,br:0,spin:0,shake:0,hit:0,gear:1,rpm:.2,pp:0,rr:0});C.gy=C.y;T.nr(x,z,near);C.s=near.s;C.d=near.d}
 function recover(){if(aula)aula.voltou=true;const s=clamp(C.s-6,PRE,T.fin);place(s);snapCam();tl=[null,null]}
-function phys(dt,i){
+/* jeito de cada piso, tendo o barro como referência (tudo neutro):
+   ac motor, sai arrancada, fr freio, vol resposta do volante, cola aderência com o carro reto, solta aderência já deslizando,
+   ali quanto soltar o acelerador faz a frente entrar, pot quanto o acelerador segura a derrapagem, tre trepidação */
+const LISO={ac:1,sai:1,fr:1,vol:1,cola:1,solta:1,ali:0,pot:0,tre:.25},JEITO={
+ 'Barro':LISO,
+ 'Cascalho':{ac:1,sai:.95,fr:.95,vol:1.03,cola:1.02,solta:.98,ali:.1,pot:.15,tre:.5},
+ 'Pedra solta':{ac:1.01,sai:.9,fr:.88,vol:.96,cola:1.05,solta:.95,ali:.1,pot:.1,tre:1},
+ 'Asfalto':{ac:1,sai:1.2,fr:1.35,vol:1.4,cola:1.22,solta:.72,ali:0,pot:-.1,tre:0},
+ 'Asfalto com gelo':{ac:1.02,sai:.65,fr:.67,vol:.8,cola:1.06,solta:.82,ali:.28,pot:.35,tre:0},
+ 'Neve':{ac:1.02,sai:.73,fr:.77,vol:.88,cola:.95,solta:1.16,ali:.22,pot:.35,tre:.1},
+ 'Lama':{ac:1.04,sai:.68,fr:.85,vol:.8,cola:.98,solta:1.1,ali:.12,pot:.2,tre:.3},
+ 'Areia':{ac:1.02,sai:.8,fr:1.12,vol:.88,cola:.94,solta:1.16,ali:.15,pot:.2,tre:.15},
+ 'Areia fofa':{ac:1.03,sai:.72,fr:1.18,vol:.82,cola:.9,solta:1.2,ali:.18,pot:.25,tre:.1},
+ 'Gelo e neve':{ac:1.02,sai:.67,fr:.69,vol:.82,cola:1.01,solta:.95,ali:.25,pot:.35,tre:.05},
+ 'Sal':{ac:1,sai:.97,fr:1.05,vol:1.08,cola:1.06,solta:.88,ali:.05,pot:.1,tre:0}};
+const jeito=()=>JEITO[T.st.piso]||LISO;
+function phys(dt,i){const J=jeito();
  const sa=Math.sin(C.a),ca=Math.cos(C.a);let vf=C.vx*sa+C.vz*ca,vl=-C.vx*ca+C.vz*sa;const S0=T.st,R0=rende(),of=R0.of,v=Math.hypot(vf,vl),k=clamp((Math.abs(C.d)-6)/4,0,1),gnd=C.air<.16,ag=C.ag=gnd?T.agua(C.x,C.z):0;
  C.st+=(i.st-C.st)*Math.min(1,dt*(Math.abs(i.st)>.05?6.5:10));
  if(gnd){const sl=Math.atan2(vl,Math.abs(vf)+1);
-  vf+=i.th*R0.ac*(1-Math.max(vf,0)/R0.vm)*(1-k*.4)*dt;
-  if(i.br)vf+=vf>.4?-M.bk*i.br*dt:vf>-8?-5*i.br*dt:0;if(i.hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),6.5*dt);
+  vf+=i.th*R0.ac*J.ac*mix(J.sai,1,clamp(vf/15,0,1))*(1-Math.max(vf,0)/R0.vm)*(1-k*.4)*dt;
+  if(i.br)vf+=vf>.4?-M.bk*J.fr*i.br*dt:vf>-8?-5*i.br*dt:0;if(i.hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),6.5*dt);
   vf*=Math.exp(-(.035+S0.dr*of+k*S0.off*of+ag*.75*of+(i.th?0:.12))*dt);vf-=C.pp*6*dt;if(v<.6&&!i.th&&!i.br)vf*=Math.exp(-6*dt);
-  const g=i.hb?1.1:R0.gr-M.sl*i.th*Math.abs(C.st);const nl=vl*Math.exp(-g*(i.hb?1:S0.gr)*(1-ag*.35)*dt);if(i.th)vf+=(Math.abs(vl)-Math.abs(nl))*.42*Math.sign(vf||1);vl=nl;
-  const tw=-C.st*(i.hb?M.tw+.6:M.tw)*sst(0,9,v)*Math.sign(vf>-.5?1:-1)/(1+(v/46)**2);
-  C.w+=(tw-C.w)*Math.min(1,dt*(i.hb?4.2:5.2));C.w-=sl*M.al*dt}
+  const g=i.hb?1.1:R0.gr-M.sl*i.th*Math.abs(C.st);const nl=vl*Math.exp(-g*(i.hb?1:S0.gr*mix(J.cola,J.solta,sst(.07,.35,Math.abs(sl))))*(1-ag*.35)*dt);if(i.th)vf+=(Math.abs(vl)-Math.abs(nl))*.42*Math.sign(vf||1);vl=nl;
+  const tw=-C.st*(i.hb?M.tw+.6:M.tw)*(1+J.ali*(1-i.th)*sst(8,16,v))*sst(0,9,v)*Math.sign(vf>-.5?1:-1)/(1+(v/46)**2);
+  C.w+=(tw-C.w)*Math.min(1,dt*(i.hb?4.2:5.2*J.vol));C.w-=sl*M.al*(1-J.pot*i.th*sst(.05,.2,Math.abs(sl)))*dt}
  C.a+=C.w*dt;const s2=Math.sin(C.a),c2=Math.cos(C.a);
  /* reprojeta a velocidade: a direção muda, o embalo lateral fica */
  const nx=sa*vf-ca*vl,nz=ca*vf+sa*vl;C.vx=nx;C.vz=nz;C.x+=nx*dt;C.z+=nz*dt;C.vf=nx*s2+nz*c2;C.vl=-nx*c2+nz*s2;
@@ -186,6 +202,7 @@ function step(dt){
  const e=T.gh(C.x+Math.sin(C.a)*1.3,C.z+Math.cos(C.a)*1.3),g=T.gh(C.x-Math.sin(C.a)*1.3,C.z-Math.cos(C.a)*1.3),l=T.gh(C.x+Math.cos(C.a)*.8,C.z-Math.sin(C.a)*.8),r=T.gh(C.x-Math.cos(C.a)*.8,C.z+Math.sin(C.a)*.8);
  const gnd=C.air<.16,sp=Math.hypot(C.vx,C.vz);C.pp=(e-g)/2.6;const q=1-Math.exp(-dt*(gnd?16:1.6));C.p+=((gnd?C.pp:clamp(C.vy/Math.max(sp,10),-.25,.2))-C.p)*q;C.r+=((gnd?(l-r)/1.6:0)-C.r)*q;
  C.ps+=((C.th?.55:0)-(C.br&&sp>2?.9:0)-C.ps)*(1-Math.exp(-dt*7));C.rs+=(clamp(C.vl*.011,-.1,.1)*(gnd?1:.3)-C.rs)*(1-Math.exp(-dt*8));
+ if(gnd&&sp>6){const q=jeito().tre*sp*dt*.05;C.ps+=(Math.random()-.5)*q;C.rs+=(Math.random()-.5)*q}
  C.shake*=Math.exp(-dt*6);C.hit*=Math.exp(-dt*9);
  const v=Math.abs(C.vf);if(v>GR(C.gear)*.97&&C.gear<5&&gnd)C.gear++;else if(C.gear>1&&v<GR(C.gear-1)*.8)C.gear--;const rp=clamp(.25+.75*(v-GR(C.gear-1)*.55)/(GR(C.gear)-GR(C.gear-1)*.55)+(gnd?0:.2),.16,1);C.rpm+=(Math.max(rp,mode==='count'?gasLargada*.8:0)-C.rpm)*(1-Math.exp(-dt*12));
  const st=T.st,sl=Math.abs(C.vl),off=Math.abs(C.d)>5.8;
@@ -204,7 +221,7 @@ function step(dt){
  if(mode==='end'&&C.s>T.fin+POST-120){C.vx=C.vz=0}
 }
 function sfx(){if(!AC)return;const t=AC.currentTime,on=mode==='run'||mode==='count',s=(p,v)=>p.setTargetAtTime(v,t,.04),sp=Math.hypot(C.vx,C.vz),hz=(38+C.rpm*118)*M.hz;s(au.eg.gain,on?.055+C.th*.075:0);s(au.ef.frequency,280+C.rpm*1500+C.th*700);s(au.o[0].frequency,hz);s(au.o[1].frequency,hz*.5);s(au.o[2].frequency,hz*1.507);
- s(au.cg.gain,(T.cl||T.st).chuva?.05:['areia','nevasca'].includes(T.cl?.tempo)?.028:0);s(au.sf.frequency,T.st.tom);s(au.wg.gain,on?.03+sp*.003:.03);s(au.wf.frequency,350+sp*14);s(au.sg.gain,on&&C.air<.16?clamp(Math.abs(C.vl)*.014+sp*.0012,0,.17):0);s(au.mg.gain,musica&&semTrilha?on?.1:.17:0);if(semTrilha)music()}
+ s(au.cg.gain,(T.cl||T.st).chuva?.05:['areia','nevasca'].includes(T.cl?.tempo)?.028:0);s(au.sf.frequency,T.st.tom);s(au.wg.gain,on?.03+sp*.003:.03);s(au.wf.frequency,350+sp*14);s(au.sg.gain,on&&C.air<.16?clamp(Math.abs(C.vl)*.014+sp*(.0007+jeito().tre*.0018),0,.17):0);s(au.mg.gain,musica&&semTrilha?on?.1:.17:0);if(semTrilha)music()}
 let last=0,acc=0;
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;quadroMedida(raw);const dt=clamp(raw,.001,.05),t=now/1000;size();
  if(raw<.2&&document.visibilityState==='visible'){slow+=raw;if(++fc===90){if(slow/90>.0225){if(fx)fx--;else if(qH>216)qH=qH>270?270:216}fc=0;slow=0}}

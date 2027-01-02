@@ -170,6 +170,10 @@ Quem chega mais de 5 segundos na frente passa a assistir à corrida do outro, co
 
 Ao alterar um arquivo de `js/` ou `css/`, aumente o número em `?v=` no `index.html` para o navegador não usar a versão antiga.
 
+## Pisos
+
+Cada piso muda a arrancada, a freada, a resposta do volante, a derrapagem e a trepidação (`JEITO`, em `js/jogo.js`). O barro é a referência. O clima não altera a aderência, para os tempos do ranking serem comparáveis.
+
 ## Telemetria
 
 Com a permissão do jogador, o jogo envia desempenho das corridas e qualidade da conexão dos duelos (`js/telemetria.js`). A pergunta aparece uma vez, a chave fica em Opções e a lista completa está em `dados.html`. O banco recusa o envio de quem não permitiu, e desativar apaga o que foi enviado. Os dados aparecem no painel de administração, em **Desempenho**. Corridas em debug, com piloto automático ou do tutorial não são enviadas.
