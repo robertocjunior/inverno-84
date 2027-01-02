@@ -36,7 +36,7 @@ void main(){vec2 p=vC;if(vL.x>1.5){float y=p.y-clamp(p.y,0.,vS);o=vec4(1.,0.,0.,
   o=vec4(p*(.3+.7*l*l)*.5+.5,sqrt(1.-l*l),smoothstep(1.,.88,l)*vL.y);return;}
  float f=vL.y,a=atan(p.y,p.x),l=length(p);vec2 dz=p/max(l,.01);float z1=texture(uNoise,dz*.06+vL.z*.37).r,z2=texture(uNoise,dz*.17+vL.z*.71).g,R=mix(.6,2.5,sqrt(f))*(.62+.8*z1),w=mix(.6,.13,f)*(.5+z2),m=smoothstep(w,w*.2,abs(l-R))*smoothstep(f*.8+.06,f*.8+.3,z2+.12);
  float n=13.,s=floor((a+vL.z)/6.2832*n),h=fract(sin(s*12.9+vL.z*7.)*437.5),an=(s+.5)/n*6.2832-vL.z;vec2 g=vec2(cos(an),sin(an))*mix(.6,2.5,sqrt(f))*(.75+.75*h);float gd=length((p-g)*mat2(cos(an),-sin(an),sin(an),cos(an))*vec2(1.-.55*(1.-f),1.))/(.07+.2*h*h);m=max(m,smoothstep(1.,.6,gd));
- m*=1.-f*f;if(m<.02)discard;o=vec4(normalize(p)*sign(l-R)*.35+.5,.5,m);}`);
+ m*=(1.-f*f)*.85;if(m<.02)discard;o=vec4(normalize(p)*sign(l-R)*.35+.5,.5,m);}`);
 /* a lente por cima de tudo */
 const pLen=prog(FS,TOM+`in vec2 vU;out vec4 o;uniform sampler2D uSrc,uGot,uRas;uniform vec2 uRes,uPxs,uGr;uniform vec4 uLen;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1173)+.07);p+=dot(p,p.yx+33.3);return fract((p.x+p.y)*p.x*17.3);}
@@ -48,7 +48,7 @@ float barro(vec2 u,float asp){vec2 q=vec2(u.x/asp,u.y)-.5;float bo=smoothstep(.5
  return m;}
 void main(){float asp=uPxs.x/uPxs.y;vec2 P=(floor(vU*uGr)+.5)/uGr,q=P-.5,u=vec2(P.x*asp,P.y),L=u,S=vU;float lx=min(u.x,asp-u.x),ly=min(u.y,1.-u.y);
  vec4 g=uLen.x>.004?texture(uGot,P):vec4(0.);vec2 n=(g.rg/max(g.a,.001)-.5)*2.;float cob=step(.4,g.a);n=floor(n*5.+.5)/5.;float ras=uLen.x>.004?texture(uRas,P).r:0.;
- if(cob>.01)S=clamp(P-n*vec2(.13/asp,.13),.002,.998);
+ if(cob>.01)S=clamp(P-n*vec2(.08/asp,.08),.002,.998);
  /* geada em pixel art: degraus pontilhados e cristais desenhados em poucos tons */
  float ge=0.,gr=0.;vec2 gg=uGr/1.5,pf=floor(vU*gg),uf=(pf+.5)/gg;uf.x*=asp;
  if(uLen.y>.01){float cx=1.-min(uf.x,asp-uf.x)/(asp*.5),cy=1.-min(uf.y,1.-uf.y)*2.,dd=pow(pow(cx,3.2)+pow(cy,3.2),.3125);ivec2 bp=ivec2(pf)&3;float by=(float(((bp.x^bp.y)&1)*8+(bp.y&1)*4+(((bp.x>>1)^(bp.y>>1))&1)*2+((bp.y>>1)&1))+.5)/16.;
@@ -68,28 +68,28 @@ void main(){float asp=uPxs.x/uPxs.y;vec2 P=(floor(vU*uGr)+.5)/uGr,q=P-.5,u=vec2(
   vec3 cb=tom(mix(uPuf,uTrk,.4)*(uAmb*1.05+uSunC*.16+uFog*.42)*.8);
   c=mix(c,cb*1.15,bo*uLen.w*smoothstep(.3,.8,ru(u*.7+.6))*.2*(1.-.9*ras));c=mix(c,cb,max(m*.74,bor*.42));}
  /* corpo da gota: borda escura, brilho em cima e luz recolhida embaixo */
- if(cob>.01){float b=length(n),k=min(cob*1.2,1.);c*=1.-.45*step(.62,b)*k;c+=lu*.6*step(length(n-vec2(-.38,.46)),.27)*k;c+=lu*.16*smoothstep(.25,.95,-n.y)*k;}
+ if(cob>.01){float b=length(n),k=min(cob*1.2,1.);c*=1.-.3*smoothstep(.5,.95,b)*k;c+=lu*.42*step(length(n-vec2(-.38,.46)),.27)*k;c+=lu*.09*smoothstep(.25,.95,-n.y)*k;}
  o=vec4(c,1.);}`);
 
 /* ---------- Gotas na lente: simulação ----------
    Coordenadas com altura 1 e largura igual à proporção da tela. */
 const GMAX=520,gD=new Float32Array(GMAX*7),gB=buf(gD.byteLength,gl.DYNAMIC_DRAW),gV=vao(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,quad);attr(0,2,2,0);gl.bindBuffer(gl.ARRAY_BUFFER,gB);attr(1,4,7,0,1);attr(2,3,7,4,1)});
 let gotas=[],coroas=[],rastros=[],gFila=0,gApaga=0,gLimpa=true;
-const novaGota=(x,y,r,o)=>{if(gotas.length<GMAX-70)gotas.push({x,y,r,v:0,al:0,pausa:Math.random()*.5,anda:0,idade:0,vida:5+Math.random()*9,e:Math.random()*6.28,...o})};
-function impacto(x,y,r){const R=Math.random;coroas.push({x,y,r,t:0,e:R()*6.28});novaGota(x,y,r);for(let i=2+R()*6|0;i--;){const a=R()*6.283,d=r*(1.7+R()*3);novaGota(x+Math.cos(a)*d,y+Math.sin(a)*d,r*(.1+R()*.24),{idade:-.05-R()*.08})}}
+const novaGota=(x,y,r,o)=>{if(gotas.length<GMAX-70)gotas.push({x,y,r,v:0,al:0,pausa:Math.random()*.5,anda:0,idade:0,vida:2+Math.random()*4,e:Math.random()*6.28,...o})};
+function impacto(x,y,r){const R=Math.random;coroas.push({x,y,r,t:0,e:R()*6.28});novaGota(x,y,r);for(let i=R()*4|0;i--;){const a=R()*6.283,d=r*(1.7+R()*3);novaGota(x+Math.cos(a)*d,y+Math.sin(a)*d,r*(.1+R()*.24),{idade:-.05-R()*.08})}}
 function passoGotas(dt){const R=Math.random,asp=W/Hh||1.78,sp=Math.hypot(C.vx,C.vz),chove=lente.agua*((T.cl||T.st).chuva?1:0),perto=camM===2?1.35:1;
- gFila+=dt*chove*perto*(8+sp*.17);if(C.ag>.3&&sp>4)gFila+=dt*16;
- while(gFila>1){gFila--;const x=R()*asp,y=.08+R()*.95,m=Math.hypot(x/asp-.5,y-.5);if(m<.24&&R()<.55)continue;impacto(x,y,.006+.022*R()**1.7)}
+ gFila+=dt*chove*perto*(16+sp*.25);if(C.ag>.3&&sp>4)gFila+=dt*16;
+ while(gFila>1){gFila--;const x=R()*asp,y=.08+R()*.95,m=Math.hypot(x/asp-.5,y-.5);if(m<.24&&R()<.55)continue;impacto(x,y,.0034+.0115*R()**1.8)}
  for(const c of coroas)c.t+=dt/.32;coroas=coroas.filter(c=>c.t<1);
  for(const g of gotas){g.idade+=dt;if(g.idade<0)continue;
-  if(g.r<.0115){if(g.idade>g.vida)g.r-=dt*.006;continue}
+  if(g.r<.0062){if(g.idade>g.vida)g.r-=dt*.003;continue}
   /* gota pesada: para, solta e desce; o vento empurra para fora */
-  g.pausa-=dt;if(g.pausa<0){g.solta=!g.solta;g.pausa=g.solta?.35+R()*1.3:.08+R()*.5*(1-sst(.014,.026,g.r))}
-  const alvo=g.solta?(g.r-.0085)*(26+sp*.35):.004;g.v+=(alvo-g.v)*(1-Math.exp(-dt*6));const dy=g.v*dt,y0=g.y;g.y-=dy;g.x+=(Math.sin(g.y*31+g.e)*.22+Math.sin(g.y*83+g.e*2)*.12)*dy+(g.x-asp/2)*sp*.0011*dt;
+  g.pausa-=dt;if(g.pausa<0){g.solta=!g.solta;g.pausa=g.solta?.35+R()*1.3:.08+R()*.5*(1-sst(.0075,.012,g.r))}
+  const alvo=g.solta?(g.r-.0046)*(52+sp*.7):.004;g.v+=(alvo-g.v)*(1-Math.exp(-dt*6));const dy=g.v*dt,y0=g.y;g.y-=dy;g.x+=(Math.sin(g.y*31+g.e)*.22+Math.sin(g.y*83+g.e*2)*.12)*dy+(g.x-asp/2)*sp*.0011*dt;
   g.al+=(clamp(g.v*3.2,0,1)-g.al)*(1-Math.exp(-dt*7));g.anda+=dy;rastros.push([g.x,g.y,g.r*.95,dy/(g.r*.95)]);
-  if(g.anda>g.r*(1.1+g.e*.25)){g.anda=0;novaGota(g.x+(R()-.5)*g.r*.5,g.y+g.r*(1+g.al),g.r*(.14+R()*.24),{vida:2+R()*5});g.r*=.987}
-  for(const b of gotas)if(b!==g&&b.r<g.r&&b.r>0&&b.idade>.12&&Math.abs(b.x-g.x)<g.r*.85+b.r&&b.y<g.y+g.r*.5&&b.y>g.y-g.r-b.r){g.r=Math.min(.03,Math.cbrt(g.r**3+b.r**3*.9));b.r=0}}
- gotas=gotas.filter(g=>g.r>.0006&&g.y>-.06)}
+  if(g.anda>g.r*(1.1+g.e*.25)){g.anda=0;novaGota(g.x+(R()-.5)*g.r*.5,g.y+g.r*(1+g.al),g.r*(.14+R()*.24),{vida:1+R()*2.5});g.r*=.987}
+  for(const b of gotas)if(b!==g&&b.r<g.r&&b.r>0&&b.idade>.12&&Math.abs(b.x-g.x)<g.r*.85+b.r&&b.y<g.y+g.r*.5&&b.y>g.y-g.r-b.r){g.r=Math.min(.0155,Math.cbrt(g.r**3+b.r**3*.9));b.r=0}}
+ gotas=gotas.filter(g=>g.r>.0009&&g.y>-.06)}
 const limpaGotas=()=>{gotas=[];coroas=[];rastros=[];gFila=0;gLimpa=true};
 function pintaGotas(){const asp=W/Hh;gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  const poe=(L)=>{const n=Math.min(L.length,GMAX);if(!n)return;for(let i=0;i<n;i++)gD.set(L[i],i*7);gl.bindBuffer(gl.ARRAY_BUFFER,gB);gl.bufferSubData(gl.ARRAY_BUFFER,0,gD,0,n*7);use(pGota,{uAsp:asp});gl.bindVertexArray(gV);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)};
