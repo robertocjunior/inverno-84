@@ -24,7 +24,7 @@ function controleMenu(){const g=controle();if(!g)return;if(captando())return cap
  if(!novo)return;const c=L[31-Math.clz32(novo&-novo)][0];
  if(AC?.state==='suspended'&&sound&&!avisouSom&&$('pop').hidden){avisouSom=true;pop('Para ligar o som, clique na tela ou aperte uma tecla.',[],6000)}
  if(c==='view')popPad(true);else if(c==='y')popPad(false);else if(c==='menu'){if(mode==='pause'||sobreposto())togglePause();else comando('ok')}
- else if(c[0]==='a'&&c!=='avanca'){if(mode==='menu'&&passo()>=0&&TELAS[tela].abas)vizinhaAba(c==='aba-'?-1:1);else if(noPiloto()&&editando)vizinhaPeca(c==='aba-'?-1:1)}else comando(c)}
+ else if(c[0]==='a'&&c!=='avanca'){if(mode==='menu'&&passo()>=0&&TELAS[tela].abas)vizinhaAba(c==='aba-'?-1:1);else if(mode==='menu'&&tela==='rota')andaCircuito(c==='aba-'?-1:1);else if(noPiloto()&&editando)vizinhaPeca(c==='aba-'?-1:1)}else comando(c)}
 /* convite de duelo: View aceita, Y recusa ou cancela */
 function popPad(sim){const e=$('pop'),b=!e.hidden&&e.querySelector(sim?'.go':'.alt');if(b)b.click()}
 function quadroControle(){const c=mode==='run'||mode==='count';if(c&&!sobreposto())pad0=-1;else controleMenu();if(c)treme()}

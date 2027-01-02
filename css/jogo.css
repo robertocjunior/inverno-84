@@ -79,8 +79,8 @@ h2{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:800}
 #info svg{display:block;width:100%;height:112px;overflow:visible}#info path{fill:none;stroke:var(--ice);stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000)}
 #info .ini{fill:#8fe6c3}#info .fin{fill:var(--hot)}
 #info dl{margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}#info dt{color:var(--dim);font-size:16px;line-height:1.1}#info dd{margin:0;font-size:21px;font-weight:700;line-height:1.2}
-#stats{display:grid;gap:7px;font-size:17px;line-height:1.1}#stats div{display:grid;grid-template-columns:118px 1fr;align-items:center}
-#stats i{display:block;height:7px;background:#fff3}#stats u{display:block;height:100%;background:var(--ice)}
+:is(#stats,#pstats){display:grid;gap:7px;font-size:17px;line-height:1.1}:is(#stats,#pstats) div{display:grid;grid-template-columns:118px 1fr;align-items:center}
+:is(#stats,#pstats) i{display:block;height:7px;background:#fff3}:is(#stats,#pstats) u{display:block;height:100%;background:var(--ice)}
 .dica{color:var(--dim);font-size:16px;margin-left:10px}
 #recordes{background:linear-gradient(90deg,#070c14e6 55%,#070c1466)}#tabela thead th{font-size:17px;color:var(--dim);font-weight:500;padding:0 24px 0 0}#tabela small{color:var(--dim);margin-left:8px;font-size:15px}#tabela .eu{color:#8fe6c3}
 #tabela{border-collapse:collapse;font-size:18px;font-variant-numeric:tabular-nums;width:min(720px,100%)}

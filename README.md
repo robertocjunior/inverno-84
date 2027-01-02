@@ -127,9 +127,11 @@ Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparec
 
 ## Circuitos
 
-Em **Circuitos**, cada trecho tem cinco rivais fictícios. Chegar em primeiro libera um veículo, do pior ao melhor: são 5 circuitos, 19 trechos e 19 veículos. O próximo circuito abre quando falta vencer no máximo um trecho do anterior. Os 5 veículos de `LIVRES`, em `js/conta.js`, já vêm liberados.
+Em **Circuitos**, cada trecho tem cinco rivais fictícios. Chegar em primeiro libera um veículo, do pior ao melhor: são 5 circuitos, 19 trechos e 19 veículos. Os trechos formam uma fila sobre o mapa (`js/rota.js`): cada um abre quando o anterior é vencido. Nos outros modos, todos os trechos ficam abertos para quem tem conta. Os 5 veículos de `LIVRES`, em `js/conta.js`, já vêm liberados.
 
 O tempo dos rivais depende do veículo escolhido e da **Dificuldade**, em Opções. Ele parte dos tempos medidos com o piloto automático, em `js/tempos.js`, multiplicados pelo fator de `NIVEIS`, em `js/circuitos.js`. As vitórias ficam na conta.
+
+O contorno do mapa, em `js/mapa.js`, vem do Natural Earth, de domínio público.
 
 ## Duelos
 
