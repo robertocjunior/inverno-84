@@ -51,6 +51,8 @@ Os nomes de veículos e equipes são fictícios. Projeto de fã, sem vínculo co
 | M | Som |
 | Esc ou P | Pausa |
 
+Com a conta aberta, clique no seu nome, no canto do menu inicial, para vestir o piloto: capacete, macacão, luvas e sapatilhas. A escolha fica na conta.
+
 As teclas e os botões do controle podem ser trocados em **Opções > Comandos**. Esc, mouse e analógicos são fixos. A escolha fica guardada no navegador.
 
 A câmera do capô é fixa.
