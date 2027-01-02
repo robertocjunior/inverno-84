@@ -11,9 +11,9 @@ body.toque button{transition:scale .1s}body.toque button:active:not(:disabled){s
 /* voltar: seta no canto, ao lado do título */
 body.toque .screen:not(#titulo,#pause,#fim,#assiste,#veto,#vsai,#convite)>h2{padding-left:84px;min-height:44px;line-height:44px;font-size:32px}
 body.toque .screen:not(#titulo,#pause,#fim,#assiste,#veto,#vsai,#convite)>h2::before{left:56px;top:8px;bottom:8px}
-body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#rota,#sel) [data-volta]{font-size:0;width:46px;height:44px;min-height:0;padding:0;margin:0}
-body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#rota) [data-volta]{position:absolute;top:12px;left:max(16px,env(safe-area-inset-left))}
-body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#rota,#sel) [data-volta]::after{content:"";position:absolute;left:19px;top:15px;width:13px;height:13px;border:solid var(--ice);border-width:0 0 4px 4px;transform:rotate(45deg)}
+body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#rota,#box,#sel) [data-volta]{font-size:0;width:46px;height:44px;min-height:0;padding:0;margin:0}
+body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#rota,#box) [data-volta]{position:absolute;top:12px;left:max(16px,env(safe-area-inset-left))}
+body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#rota,#box,#sel) [data-volta]::after{content:"";position:absolute;left:19px;top:15px;width:13px;height:13px;border:solid var(--ice);border-width:0 0 4px 4px;transform:rotate(45deg)}
 body.toque .screen>h2+.lead{margin:0}
 
 /* blocos do menu inicial e da pausa */
@@ -110,3 +110,4 @@ body.toque #rtopo{top:12px;left:max(76px,env(safe-area-inset-left));right:16px;d
 body.toque #rcard{width:270px;top:66px;transform:none;right:max(14px,env(safe-area-inset-right));padding:9px 13px}body.toque #rcard h3{font-size:22px}body.toque #rcard p{display:none}body.toque #rcard .premio{font-size:15px;min-height:36px;margin:4px 0}body.toque #rcard .rank li{min-height:22px;padding:0;font-size:15px}body.toque #rcard .rank h4{font-size:16px;margin:2px 0}body.toque .no{width:38px;height:38px;margin:-19px 0 0 -19px;font-size:18px}body.toque .no .d{left:44px;top:9px}body.toque .no .e{right:44px;top:9px}body.toque .no .c{bottom:42px}body.toque .no .b{top:42px}
 body.toque #rota>.row{position:static!important}body.toque #rok{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:12px;width:270px;height:60px;font-size:22px}body.toque .no span{font-size:15px}
 body.toque #premio{gap:6px}body.toque #premio h2{font-size:60px!important;padding:0!important;line-height:1!important;min-height:0}body.toque #premio h2::before{display:none}body.toque #premio .novo{font-size:18px}
+body.toque #box{gap:6px}body.toque #bxsub{font-size:15px;margin:0;max-width:44vw}body.toque #box .painel{width:min(310px,40vw);padding:8px 14px}body.toque #box .rank li{min-height:24px;padding:0;font-size:15px}body.toque #bxnota{font-size:15px;margin-top:6px}body.toque #bxvai{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:12px;width:230px;height:60px;font-size:24px}

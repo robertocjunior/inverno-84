@@ -17,9 +17,9 @@
 <meta property="og:description" content="Rally contra o relógio no navegador, da neve da Lapônia ao barro do Brasil.">
 <meta property="og:image" content="https://robertocjunior.github.io/inverno-84/img/juparana.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/jogo.css?v=64">
-<link rel="stylesheet" href="css/menu.css?v=64">
-<link rel="stylesheet" href="css/celular.css?v=64">
+<link rel="stylesheet" href="css/jogo.css?v=65">
+<link rel="stylesheet" href="css/menu.css?v=65">
+<link rel="stylesheet" href="css/celular.css?v=65">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -151,6 +151,11 @@
   <aside id="rcard" class="painel" aria-live="polite"></aside>
   <div class="row"><button class="go" id="rok"></button><button class="alt" data-volta>Voltar</button></div>
 </section>
+<section id="box" class="screen" hidden>
+  <h2 id="bxtit"></h2><p id="bxsub"></p>
+  <div class="painel"><div id="bxrank" class="rank" aria-live="polite"></div><p id="bxnota"></p></div>
+  <div class="row"><button class="go" id="bxvai">Largar</button><button class="alt" data-volta>Voltar</button></div>
+</section>
 <section id="premio" class="screen" hidden>
   <p class="novo">Veículo novo</p><h2 id="pnome2"></h2><p id="psub2" class="lead"></p><div id="pselos"></div><div id="pstats" class="barras"></div>
   <div class="row"><button class="go" id="psegue">Continuar</button></div>
@@ -163,34 +168,35 @@
   <div class="row solo"><button class="go" data-a="re">Correr de novo</button><button class="alt" data-a="next">Próximo trecho</button><button class="alt" data-a="mapa">Trocar trecho</button><button class="alt" data-a="carro">Trocar veículo</button><button class="alt" data-a="titulo">Menu inicial</button></div>
 </section>
 
-<script src="js/base.js?v=64"></script>
-<script src="js/toque.js?v=64"></script>
-<script src="js/trechos.js?v=64"></script>
-<script src="js/clima.js?v=64"></script>
-<script src="js/shaders.js?v=64"></script>
-<script src="js/sprites.js?v=64"></script>
-<script src="js/carros.js?v=64"></script>
-<script src="js/terrenos.js?v=64"></script>
-<script src="js/pista.js?v=64"></script>
-<script src="js/efeitos.js?v=64"></script>
-<script src="js/falas.js?v=64"></script>
-<script src="js/vozes.js?v=64"></script>
-<script src="js/musica.js?v=64"></script>
-<script src="js/dano.js?v=64"></script>
-<script src="js/comandos.js?v=64"></script>
-<script src="js/controle.js?v=64"></script>
-<script src="js/jogo.js?v=64"></script>
-<script src="js/conta.js?v=64"></script>
-<script src="js/piloto.js?v=64"></script>
-<script src="js/numeros.js?v=64"></script>
-<script src="js/duelo.js?v=64"></script>
-<script src="js/aula.js?v=64"></script>
-<script src="js/vivo.js?v=64"></script>
-<script src="js/tempos.js?v=64"></script>
-<script src="js/circuitos.js?v=64"></script>
-<script src="js/mapa.js?v=64"></script>
-<script src="js/rota.js?v=64"></script>
-<script src="js/menu.js?v=64"></script>
-<script src="js/creditos.js?v=64"></script>
+<script src="js/base.js?v=65"></script>
+<script src="js/toque.js?v=65"></script>
+<script src="js/trechos.js?v=65"></script>
+<script src="js/clima.js?v=65"></script>
+<script src="js/shaders.js?v=65"></script>
+<script src="js/sprites.js?v=65"></script>
+<script src="js/carros.js?v=65"></script>
+<script src="js/terrenos.js?v=65"></script>
+<script src="js/pista.js?v=65"></script>
+<script src="js/efeitos.js?v=65"></script>
+<script src="js/falas.js?v=65"></script>
+<script src="js/vozes.js?v=65"></script>
+<script src="js/musica.js?v=65"></script>
+<script src="js/dano.js?v=65"></script>
+<script src="js/comandos.js?v=65"></script>
+<script src="js/controle.js?v=65"></script>
+<script src="js/jogo.js?v=65"></script>
+<script src="js/conta.js?v=65"></script>
+<script src="js/piloto.js?v=65"></script>
+<script src="js/numeros.js?v=65"></script>
+<script src="js/duelo.js?v=65"></script>
+<script src="js/aula.js?v=65"></script>
+<script src="js/vivo.js?v=65"></script>
+<script src="js/tempos.js?v=65"></script>
+<script src="js/circuitos.js?v=65"></script>
+<script src="js/mapa.js?v=65"></script>
+<script src="js/rota.js?v=65"></script>
+<script src="js/boxe.js?v=65"></script>
+<script src="js/menu.js?v=65"></script>
+<script src="js/creditos.js?v=65"></script>
 </body>
 </html>

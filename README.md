@@ -133,6 +133,10 @@ O tempo dos rivais depende do veículo escolhido e da **Dificuldade**, em Opçõ
 
 O contorno do mapa, em `js/mapa.js`, vem do Natural Earth, de domínio público.
 
+## Box
+
+Antes de largar, o carro aparece no box, com os mecânicos, o piloto e o placar do trecho. Em neve e asfalto é uma garagem; nos outros pisos, uma tenda. A cena fica em `js/boxe.js`. Para criar uma ação do piloto, some um nome em `ATOS` e a pose em `piloto()`.
+
 ## Duelos
 
 **Ao vivo:** em **Duelos**, convide quem está online. Os dois eliminam trechos, um de cada vez, até sobrar um; depois cada um escolhe o veículo, e a pintura é sorteada. Na pista, o adversário aparece como fantasma, em tempo real.

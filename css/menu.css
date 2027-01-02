@@ -192,3 +192,6 @@ body.toque #lista.mapa .selos,body.toque #lista.carro .selos{position:absolute;r
 #papel{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}#papel i{position:absolute;top:-30px;width:11px;height:18px;animation:papel linear both}@keyframes papel{to{transform:translate(var(--x),112vh) rotate(var(--r)) rotateX(900deg)}}
 .ganho{display:none}body.premiado .ganho{display:flex}body.premiado #fim .solo{display:none}
 @media(prefers-reduced-motion:reduce){#premio.vai *{animation:none!important}#papel{display:none}.no.atual::before{animation:none}}
+
+/* box, antes da largada */
+#box{background:linear-gradient(90deg,#060a11d9,#060a1180 30%,#060a1100 44%)}#bxsub{margin:0 0 14px;font-size:19px;color:var(--ice);max-width:min(420px,40vw);text-shadow:0 1px 5px #000}#box .painel{width:min(410px,36vw)}#bxnota{margin:12px 0 0;font-size:18px;line-height:1.2;color:#ffd27a}#box .rank button{display:none}#box .row{margin-top:auto}#bxvai{min-width:230px}

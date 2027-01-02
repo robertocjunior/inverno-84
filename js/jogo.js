@@ -110,7 +110,7 @@ function size(){const dp=Math.min(devicePixelRatio||1,2),cw=Math.max(2,innerWidt
  const b2=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b2);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,FB.c.t,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,FB.s.d,0);FB.f={b:b2}}
 function camera(dt,t){olhar(dt);
  const f=[Math.sin(C.a),Math.cos(C.a)],sp=Math.hypot(C.vx,C.vz);let fov=1.02+.3*sst(8,46,sp);
- if(noPiloto())fov=camPiloto(dt);
+ if(noPiloto())fov=camPiloto(dt);else if(noBox())fov=camBox();
  else if(mode==='menu'||mode==='end'&&!vendo){cam.shot-=dt;if(cam.shot<=0){cam.shot=9;cam.k=((cam.k??-1)+1)%3}
   if(gar&&cam.solta>2.5)cam.g+=dt*(calm?0:.3);const k=gar?1:cam.k,an=C.a+(gar?.7+cam.g:[2.45,-.5,.95][k]+Math.sin(t*.13)*.25)+cam.ox+cam.px,R0=(passo()>=0?8.8:[7,7.5,6.2][k])*clamp((M.cam.tras+2.6)/4.6,.95,1.3)*cam.zo,R=gar?Math.min(R0,6.8/Math.abs(Math.sin(an-C.a)+1e-6)):R0;/* parado, não passa da cerca */const x=C.x+Math.sin(an)*R,z=C.z+Math.cos(an)*R;
   cam.p=[x,Math.max(T.gh(x,z)+.55,C.y+[1.3,1.1,.9][k]+Math.sin(clamp(cam.oy+cam.py,-.25,1.2))*R),z];const sh=innerWidth>innerHeight?(passo()<0?1.9:.3):0,rx=-(cam.p[2]-C.z)/R,rz=(cam.p[0]-C.x)/R;cam.t=[C.x-rx*-sh,C.y+1.0,C.z-rz*-sh];fov=.95}
@@ -138,13 +138,15 @@ function render(t,ghost){
  const vp=mul(new Float32Array([1/tx,0,0,0,0,1/ty,0,0,0,0,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),new Float32Array([R[0],U[0],-F[0],0,R[1],U[1],-F[1],0,R[2],U[2],-F[2],0,dt3(R),dt3(U),-dt3(F),1]));
  const cf=[Math.sin(C.a),(C.p||0)-.045,Math.cos(C.a)];
  const G={uVP:vp,uCam:P,uSun:st.sun,uSunC:st.sunC,uAmb:st.amb,uFog:st.fog,uSunF:st.sunF,uZen:st.zen,uDens:st.dens,uBase:C.gy,uT:t%3600,uHead:st.head,uBrake:C.br?1:0,uAur:st.aur,uDisc:st.disc,uCarP:[C.x,C.y,C.z],uCarA:C.a,uLamp:[C.x+cf[0]*1.7,C.y+.95,C.z+cf[2]*1.7],uLampD:norm(cf),uR:R,uU:U,uF:F,uTan:[tx,ty],uEst:st.est,uMnt:st.mnt,uTrp:st.trp,uEsp:st.esp,uBri:st.bri,uFaixa:st.faixa||0,uArv:st.arv??1,uG1:st.g1,uG2:st.g2,uR1:st.r1,uR2:st.r2,uRt:st.rt,uPuf:st.puf,uTrk:st.trk,uSujo:st.bri?0:C.sujo||0,uRes:[W,Hh],uFx:fx,uNiv:T.yw??-999,uSal:st.agua?.sal||0,uVol:st.chuva?.02:.006+st.dens*.7};
+ /* no box, o farol vira a lâmpada do teto */
+ if(noBox()&&st.head){G.uHead=Math.min(st.head,1.7);G.uLamp=[C.x,C.y+5.4,C.z];G.uLampD=[0,-1,0]}
  const eu={...C,p:C.p+C.ps*.05,r:C.r+C.rs,gp:C.p,gr:C.r};
  /* sombra do carro vista do sol */
- {const L=st.sun,X=norm([L[2],0,-L[0]]),Y=[L[1]*X[2]-L[2]*X[1],L[2]*X[0]-L[0]*X[2],L[0]*X[1]-L[1]*X[0]],c=G.uCarP,q=v=>v[0]*c[0]+v[1]*c[1]+v[2]*c[2];G.uLX=X;G.uLY=Y;
+ {const L=st.sun,X=norm([L[2],0,-L[0]]).map(v=>noBox()?v*.56:v),Y=[L[1]*X[2]-L[2]*X[1],L[2]*X[0]-L[0]*X[2],L[0]*X[1]-L[1]*X[0]],c=G.uCarP,q=v=>v[0]*c[0]+v[1]*c[1]+v[2]*c[2];G.uLX=X;G.uLY=Y;
   const k=1/4,z=-1/30;gl.bindFramebuffer(gl.FRAMEBUFFER,CS.b);gl.viewport(0,0,CS.n,CS.n);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);
-  const VS=new Float32Array([X[0]*k,Y[0]*k,L[0]*z,0,X[1]*k,Y[1]*k,L[1]*z,0,X[2]*k,Y[2]*k,L[2]*z,0,-q(X)*k,-q(Y)*k,-q(L)*z,1]);drawCar(eu,VS,0,undefined,pSomb);if(noPiloto())drawPiloto(VS,pSomb);tex(10,CS.t)}
+  const VS=new Float32Array([X[0]*k,Y[0]*k,L[0]*z,0,X[1]*k,Y[1]*k,L[1]*z,0,X[2]*k,Y[2]*k,L[2]*z,0,-q(X)*k,-q(Y)*k,-q(L)*z,1]);drawCar(eu,VS,0,undefined,pSomb);if(noPiloto())drawPiloto(VS,pSomb);if(noBox())drawBox(VS,pSomb);tex(10,CS.t)}
  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.s.b);gl.viewport(0,0,W,Hh);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);tex(3,T.lt);
- use(pCar,G);drawCar(eu,vp);if(noPiloto())drawPiloto(vp);VP=vp;
+ use(pCar,G);if(noBox())use(pCar,{uAmb:luzBox(st.amb)});drawCar(eu,vp);if(noPiloto())drawPiloto(vp);if(noBox())drawBox(vp);VP=vp;
  const vd=Math.min(560,3.6/st.dens),bk=mode==='menu'||mode==='end'?vd:70,r0=clamp((P[2]-bk-T.zA)/ROW|0,0,T.rows-2),r1=clamp((P[2]+vd-T.zA)/ROW|0,r0+1,T.rows-1);
  use(pTer,{...G,uLMZ:[T.zA,T.LH]});gl.bindVertexArray(T.tv);gl.drawElements(gl.TRIANGLES,(r1-r0)*(COLS-1)*6,gl.UNSIGNED_INT,r0*(COLS-1)*24);
  const S=T.spr,lb=z=>{let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].z<z?a=m+1:b=m}return a},i0=lb(P[2]-bk),i1=lb(P[2]+vd);
