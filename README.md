@@ -131,7 +131,7 @@ O Firestore só entrega o convite. Depois disso, os dois navegadores trocam dado
 
 Quem chega mais de 5 segundos na frente passa a assistir à corrida do outro, com a câmera atrás do carro dele, até ele terminar.
 
-**Contra fantasma:** no ranking de um trecho, **Desafiar** põe o melhor tempo do adversário na pista como fantasma, com o veículo, a pintura e o nome dele. Quem perdeu vê o aviso no menu inicial e pode pedir **Revanche**.
+**Contra fantasma:** em **Duelos**, **Desafiar campeão** mostra o campeão de cada trecho: escolha o trecho, o veículo e a pintura e corra contra ele. No ranking de um trecho, **Desafiar** põe o melhor tempo do adversário na pista como fantasma, com o veículo, a pintura e o nome dele. Cada fantasma vencido vale um ponto, uma única vez, e o placar aparece no fim da corrida. Quem perdeu vê o aviso no menu inicial e pode pedir **Revanche**.
 
 ## Arquivos
 

@@ -82,7 +82,7 @@ body.toque .pconta{top:12px;right:max(16px,env(safe-area-inset-right));width:160
 /* chegada, duelos e veto */
 body.toque #fim>h2{font-size:44px;padding-left:34px}body.toque #fim>.row{flex-wrap:nowrap;gap:10px}body.toque #fim>.row button{flex:1 1 auto;padding-inline:10px;white-space:nowrap;min-height:54px;font-size:18px}body.toque #fim>.row .go{font-size:23px}body.toque #fim .lead{font-size:18px}
 body.toque .fimt{flex-wrap:nowrap}body.toque #fim .painel{padding:8px 16px}body.toque #rank{width:min(420px,56vw)}body.toque #split td{padding-block:3px}
-body.toque #duelos .lead{display:none}body.toque #duelos .row{display:contents}
+body.toque #duelos .lead{display:none}body.toque #duelos .row{display:contents}body.toque #bcampeao{position:absolute;top:12px;right:max(20px,env(safe-area-inset-right));height:46px}
 body.toque #duelos .colunas{width:100%;grid-template-columns:1fr 1.2fr;gap:12px;flex:1 1 0;align-content:start}body.toque .ldu li{min-height:50px;padding:3px 0}body.toque .ldu button{min-height:44px;padding:2px 16px;font-size:18px}
 body.toque #vmapas{max-width:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}body.toque #vmapas button{min-height:88px}
 
