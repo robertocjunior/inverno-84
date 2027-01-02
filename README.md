@@ -129,7 +129,9 @@ Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparec
 
 O Firestore só entrega o convite. Depois disso, os dois navegadores trocam dados direto, por WebRTC sobre UDP, sem servidor no meio. Um servidor STUN público informa a cada lado o próprio endereço. Algumas redes bloqueiam conexão direta; nesse caso, o jogo avisa. Quem joga um duelo ao vivo fica com o endereço IP visível para o adversário.
 
-**Contra fantasma:** **Desafiar campeão**, no menu inicial, mostra o campeão de cada trecho: escolha o trecho, o veículo e a pintura e corra contra ele. No ranking de um trecho, **Desafiar** põe o melhor tempo do adversário na pista como fantasma, com o veículo, a pintura e o nome dele. Cada fantasma vencido vale um ponto no placar, uma única vez. Quem perdeu vê o aviso no menu inicial e pode pedir **Revanche**.
+Quem chega mais de 5 segundos na frente passa a assistir à corrida do outro, com a câmera atrás do carro dele, até ele terminar.
+
+**Contra fantasma:** no ranking de um trecho, **Desafiar** põe o melhor tempo do adversário na pista como fantasma, com o veículo, a pintura e o nome dele. Quem perdeu vê o aviso no menu inicial e pode pedir **Revanche**.
 
 ## Arquivos
 

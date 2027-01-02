@@ -9,8 +9,8 @@ body.toque :is(.go,.alt){min-height:46px;font-size:19px;padding:6px 20px}
 body.toque button{transition:scale .1s}body.toque button:active:not(:disabled){scale:.96}
 
 /* voltar: seta no canto, ao lado do título */
-body.toque .screen:not(#titulo,#pause,#fim,#veto,#vsai,#convite)>h2{padding-left:84px;min-height:44px;line-height:44px;font-size:32px}
-body.toque .screen:not(#titulo,#pause,#fim,#veto,#vsai,#convite)>h2::before{left:56px;top:8px;bottom:8px}
+body.toque .screen:not(#titulo,#pause,#fim,#assiste,#veto,#vsai,#convite)>h2{padding-left:84px;min-height:44px;line-height:44px;font-size:32px}
+body.toque .screen:not(#titulo,#pause,#fim,#assiste,#veto,#vsai,#convite)>h2::before{left:56px;top:8px;bottom:8px}
 body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#sel) [data-volta]{font-size:0;width:46px;height:44px;min-height:0;padding:0;margin:0}
 body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto) [data-volta]{position:absolute;top:12px;left:max(16px,env(safe-area-inset-left))}
 body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#sel) [data-volta]::after{content:"";position:absolute;left:19px;top:15px;width:13px;height:13px;border:solid var(--ice);border-width:0 0 4px 4px;transform:rotate(45deg)}
@@ -25,7 +25,6 @@ body.toque #titulo .menu:not(.op){grid-template-columns:minmax(0,1.6fr)}body.toq
 body.toque #titulo .menu:not(.op):not(:has(#bduelos:not([hidden]))){width:min(440px,100%)}
 body.pad.toque :is(#titulo,#pause) .menu button:focus{outline:3px solid var(--ice);outline-offset:2px}
 #jogar,#cont{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l16 9-16 9z'/%3E%3C/svg%3E")}
-#bcampeao{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 2h10v2h4v4c0 3-2 4-4.300 4.400C15.800 14 14.500 15 13.500 15.300V18H17v4H7v-4h3.500v-2.700C9.500 15 8.200 14 7.300 12.400 5 12 3 11 3 8V4h4zM5 6v2c0 1.200.6 1.900 2 2.200V6zm14 0h-2v4.200c1.400-.3 2-1 2-2.200z'/%3E%3C/svg%3E")}
 #bduelos{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 7h10V2l8 7-8 7v-5H2zM22 17v4H12v3l-7-5 7-5v3z'/%3E%3C/svg%3E")}
 #brec{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M9 1h6v2h-1.800v1.800a8.600 8.600 0 1 1-2.400 0V3H9zm2 7v6h5v-2h-3V8z'/%3E%3C/svg%3E")}
 #bopc{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h9V3h4v2h7v3h-7v2h-4V8H2zm0 11h3v-2h4v2h13v3H9v2H5v-2H2z'/%3E%3C/svg%3E")}
@@ -83,7 +82,7 @@ body.toque .pconta{top:12px;right:max(16px,env(safe-area-inset-right));width:160
 /* chegada, duelos e veto */
 body.toque #fim>h2{font-size:44px;padding-left:34px}body.toque #fim>.row{flex-wrap:nowrap;gap:10px}body.toque #fim>.row button{flex:1 1 auto;padding-inline:10px;white-space:nowrap;min-height:54px;font-size:18px}body.toque #fim>.row .go{font-size:23px}body.toque #fim .lead{font-size:18px}
 body.toque .fimt{flex-wrap:nowrap}body.toque #fim .painel{padding:8px 16px}body.toque #rank{width:min(420px,56vw)}body.toque #split td{padding-block:3px}
-body.toque #duelos .lead{display:none}body.toque #duelos .row{display:contents}body.toque #bcampeao2{position:absolute;top:12px;right:max(20px,env(safe-area-inset-right));height:46px}
+body.toque #duelos .lead{display:none}body.toque #duelos .row{display:contents}
 body.toque #duelos .colunas{width:100%;grid-template-columns:1fr 1.2fr;gap:12px;flex:1 1 0;align-content:start}body.toque .ldu li{min-height:50px;padding:3px 0}body.toque .ldu button{min-height:44px;padding:2px 16px;font-size:18px}
 body.toque #vmapas{max-width:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}body.toque #vmapas button{min-height:88px}
 

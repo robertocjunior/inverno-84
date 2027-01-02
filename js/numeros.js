@@ -38,6 +38,6 @@ function telaNumeros(){const B=STAGES.map(s=>({s,b:melhor(s)})).filter(x=>x.b),m
  const cr={};for(const k of['tot','novo'])for(const i in numeros[k].carros)cr[i]=(cr[i]||0)+numeros[k].carros[i];const fav=Object.keys(cr).sort((a,b)=>cr[b]-cr[a])[0],nome=CARS.find(c=>c.id===fav)?.name;
  const d=totalDe('metros')/1000,vel=Math.max(numeros.tot.vel||0,numeros.novo.vel||0);
  const L=[['Distância',(d<100?d.toFixed(1).replace('.',','):inteiro(d))+' km'],['Tempo de corrida',duracao(totalDe('segundos'))],['Corridas concluídas',`${inteiro(totalDe('corridas'))} de ${inteiro(totalDe('largadas'))}`],['Trechos concluídos',`${B.length} de ${STAGES.length}`],
-  ['Velocidade máxima',vel?Math.round(vel)+' km/h':'Nenhuma'],['Duelos vencidos',inteiro(duelos.filter(x=>x.de===conta?.uid).length+totalDe('vitorias'))],['Veículo favorito',nome||'Nenhum'],['Batidas',inteiro(totalDe('batidas'))]];
+  ['Velocidade máxima',vel?Math.round(vel)+' km/h':'Nenhuma'],['Duelos vencidos',inteiro(totalDe('vitorias'))],['Veículo favorito',nome||'Nenhum'],['Batidas',inteiro(totalDe('batidas'))]];
  $('pnum').innerHTML=`<div class="pmelhor"><h3>Melhor volta</h3>${m?`<strong>${fmt(m.b.t)}</strong><p><b>${esc(m.s.name)}</b><span>${esc(m.b.c.name)}, média de ${Math.round(m.v)} km/h</span></p>`:'<p><span>Termine uma corrida para ela aparecer aqui.</span></p>'}</div><dl>${L.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`}
 carregaNumeros();

@@ -17,9 +17,9 @@
 <meta property="og:description" content="Rally contra o relógio no navegador, da neve da Lapônia ao barro do Brasil.">
 <meta property="og:image" content="https://robertocjunior.github.io/inverno-84/img/juparana.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/jogo.css?v=59">
-<link rel="stylesheet" href="css/menu.css?v=59">
-<link rel="stylesheet" href="css/celular.css?v=59">
+<link rel="stylesheet" href="css/jogo.css?v=60">
+<link rel="stylesheet" href="css/menu.css?v=60">
+<link rel="stylesheet" href="css/celular.css?v=60">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -43,7 +43,7 @@
 </section>
 <main id="titulo" class="screen" hidden>
   <header><h1 aria-label="Inverno 84"><span>Inverno</span><b>84</b></h1><i class="faixas" aria-hidden="true"></i></header>
-  <nav class="menu"><button class="go" id="jogar" data-dica="Escolha trecho, veículo e pintura e corra contra o relógio.">Correr</button><button id="bcampeao" hidden data-dica="Corra contra o fantasma do melhor tempo de cada trecho.">Desafiar campeão</button><button id="bduelos" hidden data-dica="Convide quem está online para correr ao vivo.">Duelos<span></span></button><button id="brec" hidden data-dica="O melhor tempo de cada trecho, ao lado do seu.">Recordes</button><button id="bopc" data-dica="Som, comandos, copiloto, tutorial e créditos.">Opções</button><button id="badm" hidden data-dica="Jogadores e senhas.">Administração</button></nav>
+  <nav class="menu"><button class="go" id="jogar" data-dica="Escolha trecho, veículo e pintura e corra contra o relógio.">Correr</button><button id="bduelos" hidden data-dica="Convide quem está online para correr ao vivo.">Duelos<span></span></button><button id="brec" hidden data-dica="O melhor tempo de cada trecho, ao lado do seu.">Recordes</button><button id="bopc" data-dica="Som, comandos, copiloto, tutorial e créditos.">Opções</button><button id="badm" hidden data-dica="Jogadores e senhas.">Administração</button></nav>
   <p id="dica" aria-hidden="true"></p>
   <div id="aviso" hidden></div>
   <button id="bconta" data-dica="Entre para liberar tudo e aparecer no ranking."><b></b><span></span></button>
@@ -124,9 +124,9 @@
   <div class="row"><button class="go" id="simtuto">Fazer o tutorial</button><button class="alt" data-volta>Agora não</button></div>
 </section>
 <section id="duelos" class="screen" hidden>
-  <h2>Duelos</h2><p class="lead">Convide quem está online para correr ao vivo, ou corra contra o fantasma do campeão de cada trecho.</p>
+  <h2>Duelos</h2><p class="lead">Convide quem está online para correr ao vivo. No ranking de um trecho, Desafiar põe o fantasma do adversário na pista.</p>
   <div class="colunas rola"><div id="online" class="ldu painel"></div><div id="ldu" class="ldu painel"></div></div>
-  <div class="row"><button class="go" id="bcampeao2">Desafiar campeão</button><button class="alt" data-volta data-foco>Voltar</button></div>
+  <div class="row"><button class="alt" data-volta data-foco>Voltar</button></div>
 </section>
 <section id="veto" class="screen" hidden>
   <h2 id="vtit"></h2><p class="lead"><span id="vtxt" role="status"></span> <b id="vtempo"></b></p>
@@ -139,35 +139,40 @@
   <div class="menu"><button class="go" id="cont">Continuar</button><button data-a="re">Recomeçar</button><button data-a="mapa">Trocar trecho</button><button data-a="carro">Trocar veículo</button><button data-a="titulo">Menu inicial</button></div>
   <div class="menu op so-toque"><button data-tqop="dir">Direção<span></span></button><button data-tqop="inv" role="switch">Inverter lados<span></span></button></div>
 </section>
+<section id="assiste" class="screen" hidden>
+  <div class="painel"><p id="anome"></p><p id="aeu"></p></div>
+  <p id="anum"><b id="atm"></b><span id="akm"></span></p>
+  <div class="row"><button class="go" id="avolta">Ver resultado</button><button class="alt" id="acam">Câmera</button></div>
+</section>
 <section id="fim" class="screen" hidden>
   <h2 id="ft"></h2><p id="fd" class="lead"></p><p id="placar" role="status" hidden></p><div class="fimt rola"><div class="painel"><h4>Parciais</h4><table id="split"></table></div><div id="rank" class="rank painel" hidden></div></div>
-  <div class="row duplo"><button class="go" id="vrev">Revanche</button><button class="alt" id="vfim">Sair do duelo</button></div>
+  <div class="row duplo"><button class="go" id="vrev">Revanche</button><button class="alt" id="vver" hidden>Assistir</button><button class="alt" id="vfim">Sair do duelo</button></div>
   <div class="row solo"><button class="go" data-a="re">Correr de novo</button><button class="alt" data-a="next">Próximo trecho</button><button class="alt" data-a="mapa">Trocar trecho</button><button class="alt" data-a="carro">Trocar veículo</button><button class="alt" data-a="titulo">Menu inicial</button></div>
 </section>
 
-<script src="js/base.js?v=59"></script>
-<script src="js/toque.js?v=59"></script>
-<script src="js/trechos.js?v=59"></script>
-<script src="js/clima.js?v=59"></script>
-<script src="js/shaders.js?v=59"></script>
-<script src="js/sprites.js?v=59"></script>
-<script src="js/carros.js?v=59"></script>
-<script src="js/pista.js?v=59"></script>
-<script src="js/efeitos.js?v=59"></script>
-<script src="js/falas.js?v=59"></script>
-<script src="js/vozes.js?v=59"></script>
-<script src="js/musica.js?v=59"></script>
-<script src="js/dano.js?v=59"></script>
-<script src="js/comandos.js?v=59"></script>
-<script src="js/controle.js?v=59"></script>
-<script src="js/jogo.js?v=59"></script>
-<script src="js/conta.js?v=59"></script>
-<script src="js/piloto.js?v=59"></script>
-<script src="js/numeros.js?v=59"></script>
-<script src="js/duelo.js?v=59"></script>
-<script src="js/aula.js?v=59"></script>
-<script src="js/vivo.js?v=59"></script>
-<script src="js/menu.js?v=59"></script>
-<script src="js/creditos.js?v=59"></script>
+<script src="js/base.js?v=60"></script>
+<script src="js/toque.js?v=60"></script>
+<script src="js/trechos.js?v=60"></script>
+<script src="js/clima.js?v=60"></script>
+<script src="js/shaders.js?v=60"></script>
+<script src="js/sprites.js?v=60"></script>
+<script src="js/carros.js?v=60"></script>
+<script src="js/pista.js?v=60"></script>
+<script src="js/efeitos.js?v=60"></script>
+<script src="js/falas.js?v=60"></script>
+<script src="js/vozes.js?v=60"></script>
+<script src="js/musica.js?v=60"></script>
+<script src="js/dano.js?v=60"></script>
+<script src="js/comandos.js?v=60"></script>
+<script src="js/controle.js?v=60"></script>
+<script src="js/jogo.js?v=60"></script>
+<script src="js/conta.js?v=60"></script>
+<script src="js/piloto.js?v=60"></script>
+<script src="js/numeros.js?v=60"></script>
+<script src="js/duelo.js?v=60"></script>
+<script src="js/aula.js?v=60"></script>
+<script src="js/vivo.js?v=60"></script>
+<script src="js/menu.js?v=60"></script>
+<script src="js/creditos.js?v=60"></script>
 </body>
 </html>

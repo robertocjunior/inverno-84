@@ -4,7 +4,7 @@
 const K={};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT'&&e.code!=='Escape')return;const k=KM[e.code];
  if(mode==='run'||mode==='count'){if(k){K[k]=1;e.preventDefault()}}else if(teclaMenu(e))return;if(e.repeat)return;
- if(aula&&e.code==='Enter'&&mode==='run')pulaPasso();if(e.code==='Escape'||k==='pausa')togglePause();if(k==='cam'&&mode==='run')camM=(camM+1)%3;if(k==='som')setSound(!sound);if(k==='rec'&&mode==='run')recover()});
+ if(aula&&e.code==='Enter'&&mode==='run')pulaPasso();if(e.code==='Escape'||k==='pausa')togglePause();if(k==='cam'&&(mode==='run'||vendo))camM=(camM+1)%3;if(k==='som')setSound(!sound);if(k==='rec'&&mode==='run')recover()});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(!vivo&&(mode==='run'||mode==='count'))togglePause()});
 let gasLargada=0;
@@ -67,7 +67,7 @@ function togglePause(){if(vivo)return perguntaSair();if(mode==='pause'){audio();
 function finish(){if(T.cl)T.cl.gasto=true;const t=time,old=best?.t;splits.push(t);const nw=!old||t<old;if(RECORDES&&nw){const r={t,sp:splits,e:E.id};store.set(recKey(T.st),{...r,g:gravaTrajeto(rec)})||store.set(recKey(T.st),r)}
  $('ft').textContent=fmt(t);$('fd').textContent=!RECORDES?`${T.st.name}, ${M.name}`:nw?(old?`Novo recorde: ${(old-t).toFixed(2).replace('.',',')} s mais rápido.`:'Primeiro tempo registrado. Agora tente baixar esse tempo.'):`Faltou ${(t-old).toFixed(2).replace('.',',')} s para o seu recorde.`;
  $('split').innerHTML=splits.map((s,i)=>{const d=alvo?.sp?.[i]!=null?s-alvo.sp[i]:null;return`<tr><td>${i<3?'Parcial '+(i+1):'Chegada'}</td><td>${fmt(s)}</td><td class="${d<0?'good':'bad'}">${d==null?'':(d<0?'−':'+')+Math.abs(d).toFixed(2)}</td></tr>`}).join('');
- blip(880,.5);blip(1318,.7);show('end');contaChegada();fimDuelo(t,nw);if(vivo)fimVivo(t,nw);mostraRank($('rank'),T.st,5,auto?null:envia(T.st,M).finally(()=>duelo&&fechaDuelo()));cala();for(const q of T.notes)q.said=1;reageChegada(nw&&!!old)}
+ blip(880,.5);blip(1318,.7);show('end');contaChegada();fimDuelo(t,nw);if(vivo)fimVivo(t,nw);mostraRank($('rank'),T.st,5,auto?null:envia(T.st,M).finally(()=>duelo&&escoa()));cala();for(const q of T.notes)q.said=1;reageChegada(nw&&!!old)}
 let lastC=9,noteK='';
 const nCol=g=>g<3?'#ff6a59':g<5?'#ffd27a':'#a9e8cf';
 function noteH(q){if(q.lama)return`<div><svg viewBox="0 0 40 40" fill="none" stroke="#e0a873" stroke-width="4"><path d="M3 16q5.500-7 11 0t11 0 11 0M3 26q5.500-7 11 0t11 0 11 0"/></svg><b>Atoleiro</b></div>`;if(q.jump)return`<div><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4"><path d="M3 33h9l9-13 4 13h12"/><path d="M20 13l12-5m-7-3 7 3-3 7"/></svg><b>Salto</b></div>`;
@@ -90,7 +90,7 @@ addEventListener('pointermove',e=>{if(!cam.mexe||e.pointerId!==cam.id)return;if(
 for(const n of['pointerup','pointercancel','blur'])addEventListener(n,e=>{if(n==='blur'||e.pointerId===cam.id)cam.mexe=false});
 addEventListener('contextmenu',e=>{if(naTela(e))e.preventDefault()});
 addEventListener('wheel',e=>{if(!naTela(e)||e.ctrlKey||mode==='menu'&&!gar)return;cam.zo=clamp(cam.zo*Math.exp(Math.sign(e.deltaY)*.08),.7,1.8);store.set('zoom',cam.zo)},{passive:true});
-function olhar(dt){const g=controle(),z=v=>eixo(v,.18),corre=mode==='run'||mode==='count',s=1-Math.exp(-dt*9);
+function olhar(dt){const g=controle(),z=v=>eixo(v,.18),corre=mode==='run'||mode==='count'||vendo,s=1-Math.exp(-dt*9);
  const tx=(corre?(K.olhaE?1.5:0)-(K.olhaD?1.5:0):0)-z(g?.axes[2])*2.6,ty=z(g?.axes[3])*.7;cam.px+=(tx-cam.px)*s;cam.py+=(ty-cam.py)*s;if(Math.abs(tx)+Math.abs(ty)>0)cam.solta=Math.min(cam.solta,1);
  if(!cam.mexe)cam.solta+=dt;cam.ox=Math.atan2(Math.sin(cam.ox),Math.cos(cam.ox));
  /* volta para trás do carro pouco depois de soltar */
@@ -111,7 +111,7 @@ function size(){const dp=Math.min(devicePixelRatio||1,2),cw=Math.max(2,innerWidt
 function camera(dt,t){olhar(dt);
  const f=[Math.sin(C.a),Math.cos(C.a)],sp=Math.hypot(C.vx,C.vz);let fov=1.02+.3*sst(8,46,sp);
  if(noPiloto())fov=camPiloto(dt);
- else if(mode==='menu'||mode==='end'){cam.shot-=dt;if(cam.shot<=0){cam.shot=9;cam.k=((cam.k??-1)+1)%3}
+ else if(mode==='menu'||mode==='end'&&!vendo){cam.shot-=dt;if(cam.shot<=0){cam.shot=9;cam.k=((cam.k??-1)+1)%3}
   if(gar&&cam.solta>2.5)cam.g+=dt*(calm?0:.3);const k=gar?1:cam.k,an=C.a+(gar?.7+cam.g:[2.45,-.5,.95][k]+Math.sin(t*.13)*.25)+cam.ox+cam.px,R0=(passo()>=0?8.8:[7,7.5,6.2][k])*clamp((M.cam.tras+2.6)/4.6,.95,1.3)*cam.zo,R=gar?Math.min(R0,6.8/Math.abs(Math.sin(an-C.a)+1e-6)):R0;/* parado, não passa da cerca */const x=C.x+Math.sin(an)*R,z=C.z+Math.cos(an)*R;
   cam.p=[x,Math.max(T.gh(x,z)+.55,C.y+[1.3,1.1,.9][k]+Math.sin(clamp(cam.oy+cam.py,-.25,1.2))*R),z];const sh=innerWidth>innerHeight?(passo()<0?1.9:.3):0,rx=-(cam.p[2]-C.z)/R,rz=(cam.p[0]-C.x)/R;cam.t=[C.x-rx*-sh,C.y+1.0,C.z-rz*-sh];fov=.95}
  else{const va=sp>4&&C.vf>0?Math.atan2(C.vx,C.vz):C.a;let ta=C.a+Math.atan2(Math.sin(va-C.a),Math.cos(va-C.a))*.55;let da=ta-cam.a;da=Math.atan2(Math.sin(da),Math.cos(da));cam.a+=da*(1-Math.exp(-dt*6));
@@ -124,7 +124,7 @@ function camera(dt,t){olhar(dt);
    const w=5*(1-sst(0,.9,Math.hypot(ox,oy)));cam.t=[C.x+Math.sin(a)*w,C.y+.6+c.alt*.32,C.z+Math.cos(a)*w]}}
  if(!calm){const s=C.shake*.22+(mode==='run'?sp*.00035:0);for(let i=0;i<3;i++)cam.p[i]+=Math.sin(t*(47+i*13)+i)*s}
  if(innerHeight>innerWidth)fov*=1.2;cam.f=fov}
-let VP=null;const atual=g=>!g&&noPiloto()&&carroPiloto||({m:M,car:!g&&dano?.de===car?dano.m:car,wheel});
+let VP=null;const atual=g=>!g&&vendo&&vivo?.v||!g&&noPiloto()&&carroPiloto||({m:M,car:!g&&dano?.de===car?dano.m:car,wheel});
 function carM(c,wh){const s=Math.sin(c.a),k=Math.cos(c.a);let Z=norm([s,c.p||0,k]),r0=c.r||0;let X=norm([k*Math.cos(r0),Math.sin(r0),-s*Math.cos(r0)]);const Y=norm([Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]]);
  const M=new Float32Array([...X,0,...Y,0,...Z,0,c.x,c.y,c.z,1]);if(!wh)return M;const[x,y,z,st,sp]=wh,cs=Math.cos(st),ss=Math.sin(st),cp=Math.cos(sp),sq=Math.sin(sp);
  return mul(M,new Float32Array([cs,0,-ss,0,ss*sq,cp,cs*sq,0,ss*cp,-sq,cs*cp,0,x,y,z,1]))}
@@ -205,7 +205,7 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=
  if(raw<.2&&document.visibilityState==='visible'){slow+=raw;if(++fc===90){if(slow/90>.0225){if(fx)fx--;else if(qH>216)qH=qH>270?270:216}fc=0;slow=0}}
  if(mode!=='pause'){
   /* ao vivo o relógio não espera: quadro lento vira vários passos */
-  if(vivo)for(let r=clamp(raw,.001,.25);r>0;r-=.05)step(Math.min(r,.05));else step(dt);camera(dt,t)}
+  if(vivo)for(let r=clamp(raw,.001,.25);r>0;r-=.05)step(Math.min(r,.05));else step(dt);if(!vendo)camera(dt,t)}
  quadroControle();
  let gh=null;if(vivo){if(mode==='run'||mode==='count')gh=fantasmaVivo(dt);enviaPos()}else if(mode==='run'&&duelo&&alvo?.g){const k=time/.1,j=k|0,A=alvo.g[j],B=alvo.g[j+1];if(A&&B){const f=k-j;gh={x:mix(A[0],B[0],f),y:mix(A[1],B[1],f),z:mix(A[2],B[2],f),a:mix(A[3],B[3],f),p:clamp((B[1]-A[1])/Math.max(1,Math.hypot(B[0]-A[0],B[2]-A[2])),-.4,.4),r:0,spin:duelo.s[j]/.335};const far=Math.hypot(gh.x-C.x,gh.z-C.z)>1.6;const e=$('pg');if(e){T.nr(gh.x,gh.z,near);e.style.left=clamp((near.s-PRE)/T.st.len*100,0,100)+'%'}if(!far)gh=null}}
- render(t,gh);if(mode==='run'||mode==='count')hud(dt);if(vivo)hudVivo(gh);else if(duelo)hudDuelo(gh);sfx();trilha(dt)}
+ if(vendo)assiste(dt,t);else render(t,gh);if(mode==='run'||mode==='count')hud(dt);if(vivo)hudVivo(gh);else if(duelo)hudDuelo(gh);sfx();trilha(dt)}
