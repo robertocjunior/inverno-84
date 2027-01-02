@@ -130,7 +130,7 @@ function carM(c,wh){const s=Math.sin(c.a),k=Math.cos(c.a);let Z=norm([s,c.p||0,k
  return mul(M,new Float32Array([cs,0,-ss,0,ss*sq,cp,cs*sq,0,ss*cp,-sq,cs*cp,0,x,y,z,1]))}
 /* ghost: desenha translúcido, como fantasma do adversário */
 function drawCar(c,vp,ghost=0,{m:M,car,wheel}=atual(ghost),P=pCar){use(P,{uVP:vp,uM:carM(c),uGhost:ghost,uPool:T.pool(c.x,c.z),uSol:T.sol(c.x,c.z)});gl.bindVertexArray(car.v);gl.drawArrays(gl.TRIANGLES,0,car.n);gl.bindVertexArray(wheel.v);
- for(const x of[-M.w[0],M.w[0]])for(const z of[M.w[1],M.w[2]]){use(P,{uM:carM({...c,p:c.gp??c.p,r:c.gr??c.r},[x,M.wr||.335,z,z>0?-(c.st||0)*.5:0,c.spin||0])});gl.drawArrays(gl.TRIANGLES,0,wheel.n)}}
+ for(const x of[-M.w[0],M.w[0]])for(const z of[M.w[1],M.w[2]]){if(x<0&&z>0&&noBox()&&cena?.sem)continue;use(P,{uM:carM({...c,p:c.gp??c.p,r:c.gr??c.r},[x,M.wr||.335,z,z>0?-(c.st||0)*.5:0,c.spin||0])});gl.drawArrays(gl.TRIANGLES,0,wheel.n)}}
 function post(P,dst,src,o){gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.b:null);gl.viewport(0,0,dst?dst.w:cv.width,dst?dst.h:cv.height);tex(4,src.t);use(P,o);gl.drawArrays(gl.TRIANGLES,0,3)}
 function render(t,ghost){
  const st=T.cl||T.st,F=norm(cam.t.map((v,i)=>v-cam.p[i])),R=norm([-F[2],0,F[0]]),U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]],asp=W/Hh,ty=Math.tan(cam.f/2),tx=ty*asp,n=.25,f=900,P=cam.p;
@@ -140,7 +140,7 @@ function render(t,ghost){
  const G={uVP:vp,uCam:P,uSun:st.sun,uSunC:st.sunC,uAmb:st.amb,uFog:st.fog,uSunF:st.sunF,uZen:st.zen,uDens:st.dens,uBase:C.gy,uT:t%3600,uHead:st.head,uBrake:C.br?1:0,uAur:st.aur,uDisc:st.disc,uCarP:[C.x,C.y,C.z],uCarA:C.a,uLamp:[C.x+cf[0]*1.7,C.y+.95,C.z+cf[2]*1.7],uLampD:norm(cf),uR:R,uU:U,uF:F,uTan:[tx,ty],uEst:st.est,uMnt:st.mnt,uTrp:st.trp,uEsp:st.esp,uBri:st.bri,uFaixa:st.faixa||0,uArv:st.arv??1,uG1:st.g1,uG2:st.g2,uR1:st.r1,uR2:st.r2,uRt:st.rt,uPuf:st.puf,uTrk:st.trk,uSujo:st.bri?0:C.sujo||0,uRes:[W,Hh],uFx:fx,uNiv:T.yw??-999,uSal:st.agua?.sal||0,uVol:st.chuva?.02:.006+st.dens*.7};
  /* no box, o farol vira a lâmpada do teto */
  if(noBox()&&st.head){G.uHead=Math.min(st.head,1.7);G.uLamp=[C.x,C.y+5.4,C.z];G.uLampD=[0,-1,0]}
- const eu={...C,p:C.p+C.ps*.05,r:C.r+C.rs,gp:C.p,gr:C.r};
+ const eu=ergueCarro({...C,p:C.p+C.ps*.05,r:C.r+C.rs,gp:C.p,gr:C.r});
  /* sombra do carro vista do sol */
  {const L=st.sun,X=norm([L[2],0,-L[0]]).map(v=>noBox()?v*.56:v),Y=[L[1]*X[2]-L[2]*X[1],L[2]*X[0]-L[0]*X[2],L[0]*X[1]-L[1]*X[0]],c=G.uCarP,q=v=>v[0]*c[0]+v[1]*c[1]+v[2]*c[2];G.uLX=X;G.uLY=Y;
   const k=1/4,z=-1/30;gl.bindFramebuffer(gl.FRAMEBUFFER,CS.b);gl.viewport(0,0,CS.n,CS.n);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);

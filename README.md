@@ -133,7 +133,7 @@ O tempo dos rivais depende do veículo escolhido e da **Dificuldade**, em Opçõ
 
 ## Box
 
-Antes de largar, o carro aparece no box, com os mecânicos, o piloto e o placar do trecho. Em neve e asfalto é uma garagem; nos outros pisos, uma tenda. A cena fica em `js/boxe.js`. Para criar uma ação do piloto, some um nome em `ATOS` e a pose em `piloto()`.
+Antes de largar, o carro aparece no box, com os mecânicos, o piloto e o placar do trecho. Em neve e asfalto é uma garagem; nos outros pisos, uma tenda. A cena fica em `js/boxe.js`. Para criar uma ação do piloto, some um nome em `ATOS` e a pose em `piloto()`. Os serviços dos mecânicos ficam em `SERVICOS`; cada um usa as medidas que `medeCarro()` tira da malha do veículo, então vale para qualquer carro.
 
 ## Duelos
 
