@@ -108,9 +108,9 @@ function telaVeto(){const v=vivo;if(!v||tela!=='veto')return;const n=esc(v.nome)
 $('vmapas').onclick=e=>{const b=e.target.closest('[data-veta]');if(b&&!b.disabled)veta(b.dataset.veta)};
 
 /* ---------- Veículo ---------- */
-function faseCarro(){const v=vivo;cur=STAGES.findIndex(s=>s.id===sobra()[0]);v.fase='carro';v.ate=relogio()+T_CARRO*1000;setCar(M,v.pint);abre('carro')}
+function faseCarro(){const v=vivo;cur=STAGES.findIndex(s=>s.id===sobra()[0]);v.fase='carro';v.ate=relogio()+T_CARRO*1000;soLivres();setCar(M,v.pint);abre('carro')}
 const passosVivo=()=>{const v=vivo;return[['Trecho',STAGES[cur].name],['Veículo',`<span id="ptempo"></span>${v.carroRival?esc(v.nome)+' já escolheu':''}`],['Pintura sorteada',v.pint.name]].map(([n,x],i)=>`<li${i===1?' aria-current="step"':''}><button disabled>${n}<span>${x}</span></button></li>`).join('')};
-function confirmaCarro(){const v=vivo;if(v?.fase!=='carro')return;v.fase='espera';v.carro=M;fala({k:'carro',id:M.id});$('vesp').textContent=v.carroRival?'Preparando a largada':`Aguardando ${v.nome}`;abre('vespera');confere()}
+function confirmaCarro(){const v=vivo;if(v?.fase!=='carro')return;if(!livre(M)){if(relogio()<v.ate)return;soLivres()}v.fase='espera';v.carro=M;fala({k:'carro',id:M.id});$('vesp').textContent=v.carroRival?'Preparando a largada':`Aguardando ${v.nome}`;abre('vespera');confere()}
 function confere(){const v=vivo;if(v.host&&v.fase==='espera'&&v.carroRival){const em=relogio()+1500+Math.min(v.rtt,800);fala({k:'larga',em});marcaLargada(em)}}
 /* os dois relógios foram comparados pelo ping, então a contagem começa no mesmo instante */
 function marcaLargada(em){const v=vivo,r=v.rodada;v.fase='larga';v.go=em+3000;$('vesp').textContent='Preparando a largada';setTimeout(()=>{if(vivo===v&&v.rodada===r&&v.fase==='larga'){v.fase='corre';$('vsai').hidden=true;start()}},Math.max(0,em-relogio()))}

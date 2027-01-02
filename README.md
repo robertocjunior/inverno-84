@@ -112,7 +112,7 @@ Três copilotos gravados em português com o [ElevenLabs](https://elevenlabs.io)
 
 ## Conta e ranking
 
-O jogo roda sem conta. Visitantes têm um trecho e um veículo de cada categoria (lista `LIVRES` em `js/conta.js`); com conta, tudo é liberado.
+O jogo roda sem conta. Visitantes têm um trecho e um veículo de cada categoria (lista `LIVRES` em `js/conta.js`); com conta, todos os trechos são liberados, e os outros veículos se ganham nos circuitos.
 
 O tutorial fica em Opções e tem três módulos, cada um com o seu trecho (`js/aula.js`). Ele é oferecido no primeiro acesso de cada conta.
 
@@ -124,6 +124,12 @@ Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparec
 - O projeto usa o plano gratuito Spark.
 - As regras de acesso ficam em `firebase/firestore.rules`. Ao mudar o arquivo, publique o texto no console, em **Firestore Database > Regras**.
 - A `chave` em `js/conta.js` só identifica o projeto e não é secreta.
+
+## Circuitos
+
+Em **Circuitos**, cada trecho tem cinco rivais fictícios. Chegar em primeiro libera um veículo, do pior ao melhor: são 5 circuitos, 19 trechos e 19 veículos. O próximo circuito abre quando falta vencer no máximo um trecho do anterior. Os 5 veículos de `LIVRES`, em `js/conta.js`, já vêm liberados.
+
+O tempo dos rivais depende do veículo escolhido e da **Dificuldade**, em Opções. Ele parte dos tempos medidos com o piloto automático, em `js/tempos.js`, multiplicados pelo fator de `NIVEIS`, em `js/circuitos.js`. As vitórias ficam na conta.
 
 ## Duelos
 

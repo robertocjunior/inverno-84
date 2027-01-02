@@ -141,7 +141,7 @@ body.toque #opcoes .op{width:auto;max-width:none;grid-template-columns:1fr}#opco
 #modulos button{min-height:50px}
 #pause .op{width:min(620px,100%)}#pause .op button{font-size:19px;white-space:nowrap}}
 /* num duelo, o tempo do adversário já está no alto da ficha */
-#lado:has(.contra) #rmapa{display:none}
+#lado:has(.contra:not(.cir)) #rmapa{display:none}
 
 /* telas grandes: tudo cresce junto */
 @media(min-height:900px) and (min-width:1500px){.screen,#pop{zoom:1.25}#info svg{height:76px}}
@@ -164,3 +164,7 @@ body.toque #opcoes .op{width:auto;max-width:none;grid-template-columns:1fr}#opco
 #stats i{display:flex}#stats s{display:block;height:100%;background:#7fdc9b}
 #vmapas button{position:relative}#vmapas .selos{position:absolute;top:8px;right:8px}
 body.toque #lista.mapa .selos,body.toque #lista.carro .selos{position:absolute;right:8px;top:7px;min-width:0}body.toque #lista:is(.mapa,.carro) button{position:relative;padding-right:66px}body.toque #lista .trava .selos{right:36px}body.toque #lista:is(.mapa,.carro) .trava{padding-right:96px}body.toque .terreno{font-size:15px;margin:0 0 6px}
+
+/* circuitos */
+#lado:has(.cir) .traco,#lado:has(.cir) #info>p:not(.contra){display:none}#lado:has(.cir) #rmapa li{padding:1px 0}
+#lista .feito{color:#8fe3a8}#lista button[aria-pressed=true] .feito{color:#1c6b3a}#fd.ganhou{color:#8fe3a8;font-weight:700}#ok:disabled{opacity:.6;cursor:default}

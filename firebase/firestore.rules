@@ -48,6 +48,13 @@ service cloud.firestore {
       allow update: if numerosValidos(uid) && naoDiminui();
     }
 
+    // Trechos vencidos nos circuitos, que liberam veículos; só o dono vê, e vitória não some
+    match /circuitos/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if circuitosValidos(uid);
+      allow update: if circuitosValidos(uid) && request.resource.data.v.keys().hasAll(resource.data.v.keys());
+    }
+
     // Marca de administrador: cada um só vê a própria, e só o console do Firebase cria
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
@@ -68,6 +75,15 @@ service cloud.firestore {
         && d.macacao is string && d.macacao.matches('^[a-z0-9]{1,20}$')
         && d.luva is string && d.luva.matches('^[a-z0-9]{1,20}$')
         && d.sapato is string && d.sapato.matches('^[a-z0-9]{1,20}$');
+    }
+    function circuitosValidos(uid) {
+      let d = request.resource.data;
+      return request.auth != null && request.auth.uid == uid
+        && d.keys().hasOnly(['v']) && d.v is map
+        && d.v.keys().hasOnly(['cacau', 'juparana', 'regencia', 'colatina', 'sooretama', 'bacabal', 'sweetlamb', 'transamazonica',
+            'vargasen', 'sestriere', 'rovaniemi', 'turini', 'fafe', 'elatia', 'ouninpohja', 'calvi',
+            'tenere', 'atacama', 'uyuni'])
+        && d.v.values().toSet().hasOnly([0, 1, 2]);
     }
     function inteiro(d, k) {
       return d.get(k, 0) is int && d.get(k, 0) >= 0 && d.get(k, 0) < 1000000000000;

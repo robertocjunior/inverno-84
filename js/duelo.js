@@ -14,12 +14,12 @@ async function desafia(st,uid,nome,b){const tx=b.textContent;b.disabled=true;b.t
 async function puxaFantasma(st,uid,nome){let f;try{f=(await banco(`/trechos/${st}/fantasmas/${uid}`,undefined,'GET')).fields}catch(x){if(x.http===404)return null;throw x}const g=lerTrajeto(f.g.stringValue);if(!g)return null;
   const m=CARS.find(c=>c.id===f.carro.stringValue)||CARS[0],e=TEAMS.find(t=>t.id===f.pintura.stringValue)||TEAMS[0];
   return{st,uid,nome:f.nome.stringValue||nome,m,e,t:+f.t.doubleValue,g}}
-function enfrenta(d){cur=STAGES.findIndex(s=>s.id===d.st);duelo={...d,v:malhas(d.m,d.e)};abre('carro')}
+function enfrenta(d){campanha=false;cur=STAGES.findIndex(s=>s.id===d.st);duelo={...d,v:malhas(d.m,d.e)};abre('carro')}
 
 /* ---------- Desafiar campeão ----------
    Escolhe o trecho e corre contra o primeiro do ranking. Se o primeiro for o próprio jogador, vale o seguinte. */
 let campeao=false;
-function abreCampeao(){if(!conta)return abre('conta');audio();campeao=true;abre('mapa');const c=conta;leLideres().then(()=>{if(conta===c&&campeao&&mode==='menu'&&tela==='mapa'){const f=document.activeElement?.closest('#lista');desenha();if(f)foco()}}).catch(()=>{})}
+function abreCampeao(){if(!conta)return abre('conta');audio();campanha=false;campeao=true;abre('mapa');const c=conta;leLideres().then(()=>{if(conta===c&&campeao&&mode==='menu'&&tela==='mapa'){const f=document.activeElement?.closest('#lista');desenha();if(f)foco()}}).catch(()=>{})}
 async function desafiaCampeao(){const b=$('ok'),s=STAGES[cur];if(b.disabled)return;const aqui=()=>campeao&&mode==='menu'&&tela==='mapa'&&STAGES[cur]===s;b.disabled=true;b.textContent='Carregando...';
  const erra=m=>{if(!aqui())return;b.textContent=m;setTimeout(()=>{if(aqui()){botaoOk();foco()}},2500)};
  try{const l=(await ranking(s)).filter(d=>d.uid!==conta?.uid);for(const d of l){const f=await puxaFantasma(s.id,d.uid,d.nome);if(!aqui())return;if(f)return enfrenta(f)}erra(l.length?'Sem fantasma ainda':'Ninguém para desafiar aqui')}catch{erra('Sem conexão')}}
