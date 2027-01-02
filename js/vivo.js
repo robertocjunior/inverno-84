@@ -32,7 +32,7 @@ async function leOnline(){onlineEm=relogio();const c=conta,r=await banco(':runQu
 async function ronda(){if(!conta){if(chegou||envio){chegou=envio=null;pop()}online=null;return}if(document.hidden||barrado)return;
  if(relogio()-presenteEm>45000||presenteLivre!==disponivel())await marcaPresenca();
  if(disponivel())await leConvites();if(mode==='menu'&&tela==='duelos'&&relogio()-onlineEm>7000)await leOnline()}
-function rodaRonda(){if(rondando)return;rondando=true;ronda().catch(x=>{if(x.http===403){barrado=true;telaOnline('O duelo ao vivo ainda não foi liberado no servidor.')}else telaOnline('Sem conexão.')}).finally(()=>rondando=false)}
+function rodaRonda(){if(rondando)return;rondando=true;ronda().catch(async x=>{if(x.http===403){if(mode!=='menu'||vivo||conectando)return;const p=conta&&await lePunicao();if(p)return expulsa(p);barrado=true;telaOnline('O duelo ao vivo ainda não foi liberado no servidor.')}else telaOnline('Sem conexão.')}).finally(()=>rondando=false)}
 setInterval(rodaRonda,5000);
 function abreOnline(){barrado=false;onlineEm=-1e9;telaOnline();rodaRonda()}
 /* quem estava com o foco continua com ele */

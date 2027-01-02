@@ -116,7 +116,7 @@ O jogo roda sem conta. Visitantes têm um trecho e um veículo de cada categoria
 
 O tutorial fica em Opções e tem três módulos, cada um com o seu trecho (`js/aula.js`). Ele é oferecido no primeiro acesso de cada conta.
 
-`admin.html` lista e cria jogadores e troca senhas. O botão só aparece para quem tem um documento em `admins/{uid}` no Firestore, criado pelo console. A página não guarda segredos: as ações exigem autorização da conta Google dona do projeto.
+`admin.html` é o painel de administração: visão geral, jogadores, punições, ranking, desempenho e histórico. Dá para suspender por um prazo, banir, anular tempos, criar jogadores e trocar senhas. O botão só aparece para quem tem um documento em `admins/{uid}` no Firestore, criado pelo console. A página não guarda segredos: as regras do banco conferem cada ação, e criar jogador ou trocar senha exige também autorização da conta Google dona do projeto. As punições ficam em `moderacao`, e o registro de quem fez o quê, em `auditoria`, que ninguém altera.
 
 Quem entra em **Entrar**, no menu inicial, guarda os tempos no Firebase e aparece no ranking de cada trecho.
 

@@ -7,62 +7,101 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Administração, Inverno 84</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=75">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/admin.css?v=76">
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="js/admin.js?v=75" defer></script>
+<script src="js/admin-base.js?v=76" defer></script>
+<script src="js/trechos.js?v=76" defer></script>
+<script src="js/tempos.js?v=76" defer></script>
+<script src="js/admin.js?v=76" defer></script>
 </head>
 <body>
-<header><h1>Administração</h1><a href="./">Voltar ao jogo</a></header>
 <p id="estado" role="status">Verificando a sua conta...</p>
-<section id="testes" hidden>
-  <h2>Modo debug</h2>
-  <p>Escolha qualquer pista, veículo, hora e tempo. Dirija ou deixe o piloto automático correr, com informações na tela. Nenhum tempo é gravado.</p>
-  <a class="go" href="./?debug=1">Abrir em modo debug</a>
-</section>
-<section id="desempenho" class="caixa" hidden>
-  <div class="topo"><h2>Desempenho</h2><button id="atualiza">Atualizar</button></div>
-  <p id="dtxt" class="dica" role="status"></p>
-  <div id="dados" hidden>
-    <h3>Trechos</h3><div class="larga"><table id="ttrechos"></table></div>
-    <h3>Onde caem os quadros</h3><p class="dica">Da largada, à esquerda, até a chegada. Quanto mais alta a barra, mais quedas naquele ponto.</p><div id="mapas"></div>
-    <h3>Aparelhos</h3><div class="larga"><table id="taparelhos"></table></div>
-    <h3>Duelos ao vivo</h3><div class="larga"><table id="tduelos"></table></div>
-    <h3>Últimas corridas</h3><div class="larga"><table id="tcorridas"></table></div>
-    <h3>Erros de código</h3><div class="larga"><table id="terros"></table></div>
-  </div>
-</section>
-<section id="porta" hidden>
-  <p>Para gerenciar os jogadores, confirme com a conta Google dona do projeto. A autorização vale por uma hora, só nesta aba, e não fica guardada.</p>
-  <button id="bgoogle" class="go">Continuar com o Google</button>
-</section>
-<main id="painel" hidden>
-  <section>
-    <h2>Novo jogador</h2>
-    <form id="novo" autocomplete="off">
-      <label>Usuário<input id="nome" required minlength="3" maxlength="20" pattern="[a-z0-9]+" autocapitalize="off" spellcheck="false" title="Letras minúsculas e números, de 3 a 20"></label>
-      <label>Senha inicial<span class="junto"><input id="senha" required minlength="6" maxlength="60" spellcheck="false"><button type="button" id="gera">Gerar</button></span></label>
-      <p class="dica">No primeiro acesso, o jogo pede para a pessoa trocar a senha.</p>
-      <button class="go" id="cria">Criar jogador</button>
-      <p id="erro" role="alert"></p>
-    </form>
-    <div id="pronto" hidden><p></p><button id="copia">Copiar convite</button></div>
-  </section>
-  <section>
-    <h2>Trocar senha</h2>
-    <form id="troca" autocomplete="off">
-      <label>Jogador<select id="quem" required></select></label>
-      <label>Senha nova<span class="junto"><input id="outra" required minlength="6" maxlength="60" spellcheck="false"><button type="button" id="gera2">Gerar</button></span></label>
-      <p class="dica">Use se alguém esquecer a senha. Os tempos e duelos continuam na conta.</p>
-      <button class="go" id="salva">Trocar senha</button>
-      <p id="erro2" role="alert"></p>
-    </form>
-    <div id="pronto2" hidden><p></p><button id="copia2">Copiar mensagem</button></div>
-  </section>
-  <section class="larga">
-    <h2>Jogadores <span id="total"></span></h2>
-    <table><thead><tr><th>Usuário</th><th>Criado em</th><th>Último acesso</th><th>Situação</th></tr></thead><tbody id="lista"></tbody></table>
-  </section>
-</main>
+<div id="app" hidden>
+  <nav id="barra" aria-label="Seções">
+    <p class="marca"><b>Inverno 84</b>Administração</p>
+    <div id="menu">
+      <button data-sec="geral">Visão geral</button>
+      <button data-sec="jogadores">Jogadores</button>
+      <button data-sec="punicoes">Punições<span id="npun"></span></button>
+      <button data-sec="ranking">Ranking</button>
+      <button data-sec="desempenho">Desempenho</button>
+      <button data-sec="historico">Histórico</button>
+    </div>
+    <div class="pe">
+      <a href="./?debug=1">Abrir em modo debug</a>
+      <a href="./">Voltar ao jogo</a>
+      <div id="google"><span id="gtxt"></span><button id="bgoogle">Conectar conta Google</button></div>
+    </div>
+  </nav>
+  <main>
+    <header><h1 id="titulo"></h1><div class="acoes"><button id="bnovo" class="go">Novo jogador</button><button id="atualiza">Atualizar</button></div></header>
+    <p id="aviso" role="alert" hidden></p>
+
+    <section data-tela="geral" hidden>
+      <div id="cartoes"></div>
+      <div class="duas">
+        <div class="caixa"><h2>Online agora</h2><ul id="gonline" class="lista"></ul></div>
+        <div class="caixa"><h2>Últimas ações</h2><ul id="gacoes" class="lista"></ul></div>
+      </div>
+    </section>
+
+    <section data-tela="jogadores" hidden>
+      <div class="filtros">
+        <input id="busca" type="search" placeholder="Buscar por nome" aria-label="Buscar por nome" autocomplete="off" spellcheck="false">
+        <div id="filtro" class="abas" role="group" aria-label="Filtrar"></div>
+      </div>
+      <div class="caixa rola"><table id="tjogadores"></table></div>
+      <div class="paginas"><span id="conta"></span><button id="mais" hidden>Buscar mais antigos</button><button id="ante">Anterior</button><button id="prox">Próxima</button></div>
+    </section>
+
+    <section data-tela="punicoes" hidden>
+      <div class="caixa rola"><h2>Em vigor</h2><table id="tpun"></table></div>
+      <div class="caixa rola"><h2>Encerradas e tempos anulados</h2><table id="tpunfim"></table></div>
+    </section>
+
+    <section data-tela="ranking" hidden>
+      <div class="filtros"><label>Trecho <select id="rtrecho"></select></label><p class="dica">A referência é o tempo do piloto automático com o mesmo veículo. Muito abaixo dela, vale conferir.</p></div>
+      <div class="caixa rola"><table id="trank"></table></div>
+    </section>
+
+    <section data-tela="desempenho" hidden>
+      <div class="filtros"><div id="dabas" class="abas" role="group" aria-label="Dados"></div><p id="dtxt" class="dica" role="status"></p></div>
+      <div id="dados" class="caixa rola" hidden>
+        <div data-dado="Trechos"><table id="ttrechos"></table></div>
+        <div data-dado="Quedas na pista"><p class="dica">Da largada, à esquerda, até a chegada. Quanto mais alta a barra, mais quedas naquele ponto.</p><div id="mapas"></div></div>
+        <div data-dado="Aparelhos"><table id="taparelhos"></table></div>
+        <div data-dado="Duelos"><table id="tduelos"></table></div>
+        <div data-dado="Corridas"><table id="tcorridas"></table></div>
+        <div data-dado="Erros"><table id="terros"></table></div>
+      </div>
+    </section>
+
+    <section data-tela="historico" hidden>
+      <div class="caixa rola"><table id="thist"></table></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="ficha" aria-labelledby="fnome">
+  <header><div><h2 id="fnome"></h2><p id="fsit"></p></div><button id="ffecha">Fechar</button></header>
+  <div id="fbotoes" class="acoes"></div>
+  <p id="fpun" hidden></p>
+  <dl id="fnum"></dl>
+  <h3>Melhores tempos</h3><div class="rola"><table id="ftempos"></table></div>
+  <h3>Aparelho</h3><p id="fap" class="dica"></p>
+  <p id="fuid" class="dica"></p>
+</dialog>
+
+<dialog id="acao" aria-labelledby="atit">
+  <form id="aform" autocomplete="off">
+    <h2 id="atit"></h2><p id="atxt"></p>
+    <div id="acampos"></div>
+    <p id="aerro" role="alert"></p>
+    <div class="acoes"><button class="go" id="aok"></button><button type="button" id="acanc">Cancelar</button></div>
+  </form>
+  <div id="apronto" hidden><p></p><div class="acoes"><button class="go" id="acopia">Copiar mensagem</button><button id="afim">Fechar</button></div></div>
+</dialog>
+<datalist id="motivos"><option value="Tempo irregular"><option value="Ofensa a outro jogador"><option value="Abandono repetido de duelos"><option value="Nome de usuário impróprio"><option value="Conta compartilhada"></datalist>
 </body>
 </html>

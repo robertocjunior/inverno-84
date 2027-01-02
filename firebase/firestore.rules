@@ -6,11 +6,13 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if tempoValido(trecho, uid);
       allow update: if tempoValido(trecho, uid) && request.resource.data.t < resource.data.t;
+      allow delete: if administrador();
     }
     // Trajeto desse melhor tempo, usado nos duelos
     match /trechos/{trecho}/fantasmas/{uid} {
       allow read: if request.auth != null;
       allow create, update: if fantasmaValido(trecho, uid);
+      allow delete: if administrador();
     }
     // Uma vitória por fantasma vencido; ninguém altera nem apaga
     match /duelos/{id} {
@@ -41,16 +43,16 @@ service cloud.firestore {
       allow create, update: if pilotoValido(uid);
     }
 
-    // Distância, tempo, corridas e batidas de cada jogador; só ele vê, e nada diminui
+    // Distância, tempo, corridas e batidas de cada jogador; só ele e o administrador veem, e nada diminui
     match /numeros/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+      allow get: if request.auth != null && (request.auth.uid == uid || administrador());
       allow create: if numerosValidos(uid);
       allow update: if numerosValidos(uid) && naoDiminui();
     }
 
-    // Trechos vencidos nos circuitos, que liberam veículos; só o dono vê, e vitória não some
+    // Trechos vencidos nos circuitos, que liberam veículos; só o dono e o administrador veem, e vitória não some
     match /circuitos/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+      allow get: if request.auth != null && (request.auth.uid == uid || administrador());
       allow create: if circuitosValidos(uid);
       allow update: if circuitosValidos(uid) && request.resource.data.v.keys().hasAll(resource.data.v.keys());
     }
@@ -67,16 +69,65 @@ service cloud.firestore {
       allow delete: if request.auth != null && id.split('_')[0] == request.auth.uid;
     }
 
-    // Marca de administrador: cada um só vê a própria, e só o console do Firebase cria
+    // Marca de administrador: cada um só vê a própria, administrador vê todas, e só o console do Firebase cria
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
+      allow read: if administrador();
+    }
+    // Suspensão, banimento e tempos anulados; o jogador só lê o próprio, para saber o motivo
+    match /moderacao/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read: if administrador();
+      allow create, update: if administrador() && moderacaoValida(uid);
+    }
+    // O que cada administrador fez; ninguém altera nem apaga
+    match /auditoria/{id} {
+      allow read: if administrador();
+      allow create: if administrador() && registroValido();
     }
 
     function dono(uid, nome) {
       return request.auth != null
         && request.auth.uid == uid
         && nome is string
-        && nome + '@inverno84.game' == request.auth.token.email;
+        && nome + '@inverno84.game' == request.auth.token.email
+        && liberado(uid);
+    }
+    // Suspenso ou banido não grava tempo, não fica online e não duela
+    function liberado(uid) {
+      let p = /databases/$(database)/documents/moderacao/$(uid);
+      return !exists(p) || !punido(get(p).data);
+    }
+    function punido(m) {
+      return m.tipo == 'banido' || (m.tipo == 'suspenso' && m.ate > request.time);
+    }
+    // Tempo anulado não volta: só vale um mais lento que ele
+    function anulado(trecho, uid) {
+      let p = /databases/$(database)/documents/moderacao/$(uid);
+      return exists(p) ? get(p).data.anulados.get(trecho, 0) : 0;
+    }
+    function moderacaoValida(uid) {
+      let d = request.resource.data;
+      return !exists(/databases/$(database)/documents/admins/$(uid))
+        && d.keys().hasOnly(['nome', 'tipo', 'ate', 'motivo', 'por', 'anulados', 'em'])
+        && d.keys().hasAll(['nome', 'tipo', 'ate', 'motivo', 'por', 'anulados', 'em'])
+        && d.nome is string && d.nome.size() <= 60
+        && d.tipo in ['', 'suspenso', 'banido']
+        && (d.tipo == 'suspenso' ? d.ate is timestamp : d.ate == null)
+        && d.motivo is string && d.motivo.size() <= 200
+        && d.por is string && d.por.size() <= 60
+        && d.anulados is map && d.anulados.size() <= 100
+        && d.em == request.time;
+    }
+    function registroValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['por', 'porNome', 'acao', 'alvo', 'alvoNome', 'motivo', 'em'])
+        && dono(d.por, d.porNome)
+        && d.acao is string && d.acao.size() <= 120
+        && d.alvo is string && d.alvo.size() <= 128
+        && d.alvoNome is string && d.alvoNome.size() <= 60
+        && d.motivo is string && d.motivo.size() <= 200
+        && d.em == request.time;
     }
     function administrador() {
       return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
@@ -158,6 +209,7 @@ service cloud.firestore {
       let d = request.resource.data;
       return request.auth != null
         && request.auth.uid == resource.data.para
+        && liberado(request.auth.uid)
         && resource.data.estado == 'espera'
         && request.time < resource.data.em + duration.value(60, 's')
         && d.diff(resource.data).affectedKeys().hasOnly(['estado', 'resposta'])
@@ -171,7 +223,7 @@ service cloud.firestore {
         && d.keys().hasOnly(['nome', 'carro', 't', 'sp'])
         && d.keys().hasAll(['nome', 'carro', 't', 'sp'])
         && d.carro is string && d.carro.size() <= 30
-        && d.t is number && d.t > 20 && d.t < 3600
+        && d.t is number && d.t > 20 && d.t < 3600 && d.t > anulado(trecho, uid)
         && d.sp is list && d.sp.size() == 4;
     }
     function fantasmaValido(trecho, uid) {

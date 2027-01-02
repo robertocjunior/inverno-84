@@ -19,7 +19,7 @@ async function pede(url,corpo,cab={},metodo='POST'){const r=await fetch(url,{met
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error((j.error||j[0]?.error)?.message||'HTTP '+r.status),{http:r.status});return j}
 async function entra(nome,senha){nome=nome.trim().toLowerCase();if(nome.endsWith(NUVEM.dominio))nome=nome.slice(0,-NUVEM.dominio.length);
  const r=await pede(NUVEM.login+'?key='+NUVEM.chave,{email:nome+NUVEM.dominio,password:senha,returnSecureToken:true});
- conta={uid:r.localId,nome,rt:r.refreshToken};passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000};store.set('conta',conta);carregaVeste();carregaNumeros();carregaCircuitos();carregaTelemetria();zeraConta();await sincroniza().catch(()=>{})}
+ conta={uid:r.localId,nome,rt:r.refreshToken};passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000};store.set('conta',conta);carregaVeste();carregaNumeros();carregaCircuitos();carregaTelemetria();zeraConta();const c=conta;await sincroniza().catch(()=>{});if(conta!==c)throw Object.assign(new Error('PUNIDO'),{dito:textoPunicao||'Não foi possível entrar. Tente de novo.'})}
 const zeraConta=()=>{chefe=false;noBanco={};campanha=false;prova=null;nuvem={};lideres={};tracos={};ranks={};duelos=[];duelosEm=0};
 function sai(){desligaDebug();clearTimeout(salvaEm);guardaNumeros();conta=passe=duelo=null;carregaVeste();carregaNumeros();carregaCircuitos();carregaTelemetria();zeraConta();store.set('conta',null)}
 /* o passe vale uma hora; renova sozinho e sai da conta se ela foi desativada ou a senha mudou */
@@ -33,7 +33,14 @@ const noTrecho=(s,tipo,uid)=>`${NUVEM.raiz}/trechos/${s.id}/${tipo}/${uid}`;
 /* junta os tempos desta máquina com os da conta, nos dois sentidos */
 /* a marca só mostra o botão; o painel em admin.html exige a conta Google dona do projeto */
 async function leChefe(){const c=conta,ok=await banco('/admins/'+c.uid,undefined,'GET').then(()=>true,()=>false);if(conta===c){chefe=ok;telaConta();aplicaDebug()}}
-async function sincroniza(){if(!conta)return;leChefe();sincronizaVeste().catch(()=>{});sincronizaTelemetria().catch(()=>{});sincronizaNumeros().catch(()=>{});const cir=sincronizaCircuitos().catch(()=>{});const c=conta,r=await banco(':batchGet',{documents:STAGES.flatMap(s=>['tempos','fantasmas'].map(t=>noTrecho(s,t,c.uid))),mask:{fieldPaths:['nome','carro','t','sp']}});if(conta!==c)return;
+/* ---------- Suspensão e banimento ----------
+   As regras do banco é que bloqueiam; aqui o jogo só explica, sai da conta e apaga os tempos anulados pelo administrador. */
+let textoPunicao='';
+async function lePunicao(){const c=conta,f=await banco('/moderacao/'+c.uid,undefined,'GET').then(r=>r.fields,()=>null);if(conta!==c||!f)return null;
+ for(const[id,v]of Object.entries(f.anulados?.mapValue?.fields||{})){const s=STAGES.find(s=>s.id===id),t=+(v.doubleValue??v.integerValue);if(s)for(const m of CARS){const b=store.get(recKey(s,m));if(b&&mil(b.t)<=t+.0005)store.set(recKey(s,m),null)}}
+ const tipo=f.tipo.stringValue,ate=tipo==='suspenso'?Date.parse(f.ate.timestampValue):Infinity;return tipo&&ate>Date.now()+desvio?{tipo,ate,motivo:f.motivo.stringValue}:null}
+function expulsa(p){textoPunicao=(p.tipo==='banido'?'Esta conta foi banida.':`Esta conta está suspensa até ${new Date(p.ate).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}.`)+(p.motivo?` Motivo: ${p.motivo}`:'');const naTela=mode==='menu'&&tela==='conta';sai();telaConta();if(!naTela){soLivres();abre('titulo');pop(esc(textoPunicao),[['Entendi','go',()=>pop()]])}}
+async function sincroniza(){if(!conta)return;const eu=conta,p=await lePunicao();if(conta!==eu)return;if(p)return expulsa(p);leChefe();sincronizaVeste().catch(()=>{});sincronizaTelemetria().catch(()=>{});sincronizaNumeros().catch(()=>{});const cir=sincronizaCircuitos().catch(()=>{});const c=conta,r=await banco(':batchGet',{documents:STAGES.flatMap(s=>['tempos','fantasmas'].map(t=>noTrecho(s,t,c.uid))),mask:{fieldPaths:['nome','carro','t','sp']}});if(conta!==c)return;
  for(const x of r)if(x.found){const p=x.found.name.split('/'),id=p.at(-3);if(p.at(-2)==='fantasmas'){tracos[id]=+x.found.fields.t.doubleValue;continue}
   const d=tempo(x.found),s=STAGES.find(s=>s.id===id),m=CARS.find(m=>m.id===d.carro);nuvem[id]=d.t;
   if(s&&m&&!(mil(store.get(recKey(s,m))?.t??1e9)<=d.t))store.set(recKey(s,m),{t:d.t,sp:d.sp})}
@@ -60,9 +67,9 @@ async function mostraRank(el,s,n,antes){if(!el)return;el.st=s;el.hidden=!conta;i
 /* ---------- Tela ---------- */
 function telaConta(){$('bconta').lastChild.textContent=conta?conta.nome:'';$('bconta').firstChild.textContent=conta?'Piloto':'Entrar';$('bconta').dataset.dica=conta?'Capacete, macacão, luvas, sapatilhas e senha.':'Entre para liberar os trechos, ganhar veículos e aparecer no ranking.';$('fconta').hidden=!!conta;$('btroca').hidden=!conta;$('quem').textContent=conta?conta.nome:'';$('bduelos').hidden=$('bcirc').hidden=!conta;$('badm').hidden=$('bdebug').hidden=!chefe||TOQUE;telaTelemetria();if(RECORDES)$('brec').hidden=!conta;const P=conta?pendentes():[];$('bduelos').lastChild.textContent=P.length||'';$('aviso').hidden=!P.length;if(P.length){const d=P[0];$('aviso').innerHTML=`<span><b>${esc(d.deNome)}</b> bateu seu tempo em ${esc(nomeTrecho(d.trecho))}</span><button class="alt">Revanche</button>`;$('aviso').lastChild.onclick=e=>desafia(d.trecho,d.de,d.deNome,e.target)}}
 const ERROS={rede:'Sem conexão. Verifique a internet e tente de novo.',INVALID_LOGIN_CREDENTIALS:'Usuário ou senha incorretos.',INVALID_PASSWORD:'Usuário ou senha incorretos.',EMAIL_NOT_FOUND:'Usuário ou senha incorretos.',INVALID_EMAIL:'Usuário ou senha incorretos.',USER_DISABLED:'Esta conta está desativada.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Espere alguns minutos e tente de novo.'};
-$('fconta').onsubmit=async e=>{e.preventDefault();const b=$('bentra');if(b.disabled)return;b.disabled=true;b.textContent='Entrando...';$('erro').textContent='';
+$('fconta').onsubmit=async e=>{e.preventDefault();const b=$('bentra');if(b.disabled)return;b.disabled=true;b.textContent='Entrando...';$('erro').textContent='';if(textoPunicao){textoPunicao='';pop()}
  try{await entra($('usuario').value,$('senha').value);$('senha').value='';const nova=await senhaInicial();if(mode==='menu')soLivres();telaConta();if(mode==='menu'&&tela==='conta'){const t=depois;nova?pedeSenha(true):abre(t==='mapa'||t==='carro'?t:'titulo')}}
- catch(x){$('erro').textContent=ERROS[x.message.split(' ')[0]]||(x.http?'Não foi possível entrar. Tente de novo.':ERROS.rede);$('senha').select()}
+ catch(x){$('erro').textContent=x.dito||ERROS[x.message.split(' ')[0]]||(x.http?'Não foi possível entrar. Tente de novo.':ERROS.rede);$('senha').select()}
  finally{b.disabled=false;b.textContent='Entrar'}};
 /* a senha ainda é a que o dono criou se nunca mudou desde a criação da conta */
 const senhaInicial=async()=>{try{const u=(await pede(NUVEM.dados+'?key='+NUVEM.chave,{idToken:await token()})).users[0];return Math.abs(u.passwordUpdatedAt-u.createdAt)<5000}catch{return false}};

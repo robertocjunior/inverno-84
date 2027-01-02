@@ -49,7 +49,7 @@ O final `@inverno84.game` pode ficar como está. Se quiser mudar, troque nos tr�
 
 ## 4. Painel de administração (opcional)
 
-O painel (`admin.html`) lista e cria jogadores e troca senhas. Sem ele, faça isso no console do Firebase.
+O painel (`admin.html`) mostra jogadores e ranking, suspende, bane, anula tempos, cria jogadores e troca senhas. Só as duas últimas ações precisam do ID do cliente abaixo.
 
 ### Marcar o administrador
 
@@ -70,7 +70,7 @@ No primeiro uso, o Google avisa que não verificou o app. É esperado, porque o 
 ## 5. Últimos ajustes
 
 - Em `index.html`, troque o endereço de `og:image` pelo do seu site.
-- Sempre que mudar arquivos em `js/`, `css/` ou `vozes/`, aumente o número `?v=` em `index.html` e `admin.html`. Sem isso, o navegador pode usar a versão antiga.
+- Sempre que mudar arquivos em `js/`, `css/` ou `vozes/`, aumente o número `?v=` em `index.html`, `admin.html` e `dados.html`. Sem isso, o navegador pode usar a versão antiga.
 - Envie as mudanças para a `main`. O Pages publica sozinho.
 
 ## 6. Conferir
