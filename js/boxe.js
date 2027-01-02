@@ -91,7 +91,7 @@ const COISAS={revista:()=>mesh(q=>{for(const s of[1,-1]){const a=[0,0,0],b=[s*.1
 /* ---------- Montagem ---------- */
 const ATOS=['lendo','agua','balanca','olha','celular','capacete','alonga','lanche'],pecasBox={};
 /* serviços que não combinam com a forma do veículo */
-const NAO_CABE={parabrisa:['x3','band','willys'],farol:['x3']};
+const NAO_CABE={parabrisa:['x3','band','willys','t4','pajero','hilux'],farol:['x3']};
 let cena=null,erg=0;const ultimoBox={};
 /* sorteia sem repetir o da vez anterior */
 function sorteiaBox(k,L){const F=L.length>1?L.filter(v=>v!==ultimoBox[k]):L;return ultimoBox[k]=F[Math.random()*F.length|0]}
@@ -161,25 +161,25 @@ const SERVICOS={
    return Object.assign(t=>{const v=sst(.05,.4,(t/8)%1)*(1-sst(.7,.98,(t/8)%1)),x=mix(-(g.rx+.27),-M.w[0],v),y=mix(g.r+.02,g.r+sobeEm(M.w[1]),sst(.3,.9,v)),b=Math.sin(t*2.3)*.05*(1-v),c=g.r-.015,P=s=>volve(B,[x-.07,y-.02+s*b*.5,M.w[1]+s*c]);
     return{B,p:ajoelha([P(-1),P(1)],mix(.25,.5,v)),o:[['@roda',poeM(x,y,M.w[1])],['disco',mat([0,1,0],[-1,0,0],[0,0,1],[-M.w[0]+.04,g.r+sobeEm(M.w[1]),M.w[1]])]]}},{sem:true,alto:.09})},
   /* calibra o pneu */
-  calibra(g){const B=poeM(-(Math.max(g.rx,g.larg(M.w[1],g.r*1.6))+.5),0,M.w[1]-.06,Math.PI/2);
+  calibra(g){const B=poeM(-(Math.max(g.rx,g.larg(M.w[1],g.r*1.6))+.55),0,M.w[1]-.06,Math.PI/2);
    return t=>{const v=volve(B,[-(g.rx+.02),g.r+sobeEm(M.w[1])-g.r*.38,M.w[1]+g.r*.3]),m=[v[0],v[1]+Math.sin(t*2.1)*.008,v[2]-.05],r=ciclo(t,6,.5,.9),p=[.17,.84+r*.05,.33];
     return{B,p:ajoelha(v[0]>0?[m,[-p[0],p[1],p[2]]]:[p,m],.36,[v[0]>0?-.25*r:.25*r,.25+r*.2]),o:[['manometro',mul(B,poeM(v[0]>0?-p[0]:p[0],p[1]+.06,p[2]+.05,0,-.9))],...fio(B,m,[v[0]>0?-p[0]:p[0],p[1]+.04,p[2]+.05])]}}}},
  capo:{
   /* passa pano no capô */
-  pano(g){const z0=M.P.at(-1)[0],z=mix(z0,g.f,.42),w=g.larg(z),x=w-.27,B=poeM(w+.24,0,z,-Math.PI/2),c=alcanca(g.cima(x,z)+.05,.51);
+  pano(g){const z0=M.P.at(-1)[0],z=mix(z0,g.f,.42),w=Math.max(g.larg(z),g.rx-.04)+(M.gaiola?.14:0),x=g.borda(z)-.27,B=poeM(w+.24,0,z,-Math.PI/2),c=alcanca(g.cima(x,z)+.05,.51);
    return t=>{const a=t*2.6,p=[x+Math.cos(a)*.08,0,clamp(z+Math.sin(a)*.14+Math.sin(t*.4)*.07,z0+.06,g.f-.16)];p[1]=topo(g,p[0],p[2])+.045;const H=volve(B,p),q=apoia(g,z+.33);
     return{B,p:{...c,tor:Math.sin(a)*.04,cab:[.05,.22],pes:DEPE,maos:[volve(B,q),[H[0],H[1]+.015,H[2]]]},o:[['pano',mul(B,poeM(H[0],H[1]-.022,H[2],a*.12))]]}}},
   /* limpa o para-brisa, seguindo a inclinação do vidro */
-  parabrisa(g){const A=M.P.at(-1)[0],Z=M.P.at(-2)[0],p0=u=>{const z=mix(A,Z,u),x=mix(.58,.46,u);return[x,g.cima(x,z),z]},zc=p0(.42),w=g.larg(zc[2]+.1),B=poeM(w+.24,0,zc[2]+.12+.34*clamp(1-(A-Z)/.7,0,1),-Math.PI/2-.12),c=alcanca(zc[1]+.05,w+.22-zc[0]);
-   return t=>{const u=.42+Math.sin(t*1.9)*.2,p=p0(u),H=volve(B,[p[0]+Math.cos(t*1.9)*.05,topo(g,p[0],p[2])+.05,p[2]]),q=apoia(g,zc[2]+.42);
-    return{B,p:{...c,tor:-.1+Math.sin(t*1.9)*.07,cab:[-.1,.08],pes:DEPE,maos:[volve(B,q),H]},o:[['pano',mul(B,mul(poeM(H[0],H[1]-.02,H[2]),poeM(0,0,0,0,.25)))]]}}},
+  parabrisa(g){const A=M.P.at(-1)[0],Z=M.P.at(-2)[0],p0=u=>{const z=mix(A,Z,u),x=mix(.58,.46,u);return[x,g.cima(x,z),z]},zc=p0(.42),w=Math.max(g.larg(zc[2]+.1),g.rx),B=poeM(w+.24,0,zc[2]+.12+.34*clamp(1-(A-Z)/.7,0,1),-Math.PI/2-.12),c=alcanca(zc[1]+.05,w+.22-zc[0]);
+   return t=>{const u=.42+Math.sin(t*1.9)*.2,p=p0(u),H=volve(B,[p[0]+Math.cos(t*1.9)*.05,topo(g,p[0],p[2])+.075,p[2]]),q=apoia(g,zc[2]+.42);
+    return{B,p:{...c,tor:-.1+Math.sin(t*1.9)*.07,cab:[-.1,.08],pes:DEPE,cotovelo:[[.7,-1,-.25],[-.9,.5,-.1]],maos:[volve(B,q),H]},o:[['pano',mul(B,mul(poeM(H[0],H[1]-.02,H[2]),poeM(0,0,0,0,.25)))]]}}},
   /* desamassa o para-lama */
-  martelo(g){const z=mix(M.P.at(-1)[0],g.f,.5),w=g.larg(z),x=w-.15,B=poeM(w+.34,0,z,-Math.PI/2),c=alcanca(g.cima(x,z)+.1,.3);
+  martelo(g){const z=mix(M.P.at(-1)[0],g.f,.5),w=Math.max(g.larg(z),g.rx-.04)+(M.gaiola?.14:0),x=g.borda(z)-.15,B=poeM(w+.34,0,z,-Math.PI/2),c=alcanca(g.cima(x,z)+.1,.3);
    return t=>{const u=(t*1.15)%1,pausa=ciclo(t,9,.7,1),v=(u<.6?sst(0,.6,u):1-sst(.6,.72,u))*(1-pausa),H=volve(B,[x,topo(g,x,z)+.06,z]),p=.35-v*1.1,h=[H[0],H[1]+Math.sin(p)*.22+v*.05,H[2]-Math.cos(p)*.22],q=apoia(g,z+.24);
     return{B,p:{...c,cab:[pausa*.3,.28-pausa*.1],pes:DEPE,maos:[volve(B,q),h]},o:[['martelo',mul(B,poeM(...h,0,p))]]}}}},
  frente:{
   /* deitado na esteira; carro baixo sobe no cavalete para ele caber */
-  deitado(g){const alto=clamp(.45-g.chao,0,.24)*1.05;return Object.assign(t=>{const d=Math.sin(t*.35)*.05,B=mat([1,0,0],[0,0,-1],[0,1,0],[-.16,.19,g.f+.02+d]),k=Math.max(0,Math.sin(t*1.3))*.05;
+  deitado(g){const alto=clamp(.45-g.chao,0,.24)*1.05;return Object.assign(t=>{const d=Math.sin(t*.35)*.05,B=mat([1,0,0],[0,0,-1],[0,1,0],[-clamp(2*M.w[0]-g.rx-.46,.02,.16),.19,g.f+.02+d]),k=Math.max(0,Math.sin(t*1.3))*.05;
    return{B,p:{q:[0,0,0],pes:[[.14,-.52,-.09],[-.14,-.6+k,-.09+k*.4]],joelho:[[.2,0,1],[-.2,0,1]],frente:[0,0,1],sola:[[[0,0,1],[0,-1,0]],[[0,-.15,1],[0,-1,-.15]].map(norm)],maos:[[.12+Math.sin(t*3)*.03,.72,.1],[-.12,.74,.1]]},o:[['esteira',B]]}},{alto})},
   /* lustra o farol */
   farol(g){const x=.56,y=g.cima(x,g.f-.14)-.13,z=Math.max(...[-.06,0,.06].flatMap(a=>[-.06,0,.06].map(b=>g.frente(x+a,y+b)))),f=.35,B=poeM(x+Math.sin(f)*.6,0,z+Math.cos(f)*.6,f+Math.PI);

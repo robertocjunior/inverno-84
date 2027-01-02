@@ -44,7 +44,7 @@ $('bcirc').onclick=()=>abreCircuitos();
 function preparaProva(){prova=null;if(!naCampanha()||vivo||duelo||!aberta(STAGES[cur]))return;const l=rivais(STAGES[cur],M),t=l[0].t;prova={s:STAGES[cur],m:M,l,n:nivel,sp:[...REFS[STAGES[cur].id].slice(0,3).map(f=>t*f),t]}}
 function fimProva(t){const p=prova,eu={nome:conta.nome,carro:p.m,t:mil(t)},l=[...p.l,eu].sort((a,b)=>a.t-b.t||(a===eu?1:-1)),pos=l.indexOf(eu)+1,el=$('rank');
  let tx=pos===1?'1º lugar.':`${pos}º lugar. Faltou ${(eu.t-p.l[0].t).toFixed(2).replace('.',',')} s para vencer.`;
- if(pos===1&&!auto){const novo=vencidos[p.s.id]==null;if(novo||p.n>vencidos[p.s.id]){vencidos[p.s.id]=p.n;guardaCircuitos();enviaCircuitos()}
+ if(pos===1&&!auto&&!testada){const novo=vencidos[p.s.id]==null;if(novo||p.n>vencidos[p.s.id]){vencidos[p.s.id]=p.n;guardaCircuitos();enviaCircuitos()}
   if(novo){tx='1º lugar. Você ganhou um veículo novo!';esperaPremio(p.s)}}
  $('fd').textContent=tx;$('fd').classList.toggle('ganhou',pos===1);el.st=p.s;el.vez=(el.vez||0)+1;el.hidden=false;el.innerHTML=`<h4>Classificação, nível ${NIVEIS[p.n][0].toLowerCase()}</h4>${tabelaRivais(l,eu)}`}
 

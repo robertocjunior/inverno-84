@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- Partículas e marcas ---------- */
-const SN=1500,snowV=(()=>{const r=rng(4),a=new Float32Array(SN*8);for(let i=0;i<SN;i++){const p=[r(),r(),r()],s=.1+r()*.9;a.set([...p,s,...p,-s],i*8)}const b=buf(a);return{l:vao(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);attr(0,4,4,0)}),p:vao(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);attr(0,4,8,0)})}})();
+const SN=7000,snowV=(()=>{const r=rng(4),a=new Float32Array(SN*8);for(let i=0;i<SN;i++){const p=[r(),r(),r()],s=.1+r()*.9;a.set([...p,s,...p,-s],i*8)}const b=buf(a);return{q:vao(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);attr(0,4,8,0,1)}),l:vao(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);attr(0,4,4,0)}),p:vao(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);attr(0,4,8,0)})}})();
 const PN=340,puf=Array.from({length:PN},()=>({l:0})),pD=new Float32Array(PN*6),pB=buf(pD.byteLength,gl.DYNAMIC_DRAW);let pi=0;
 const pV=vao(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,quad);attr(0,2,2,0);gl.bindBuffer(gl.ARRAY_BUFFER,pB);attr(1,4,6,0,1);attr(2,2,6,4,1)});
 const spray=(x,y,z,vx,vy,vz,s,l)=>{const p=puf[pi=(pi+1)%PN];Object.assign(p,{x,y,z,vx,vy,vz,s,l,m:l,r:Math.random()})};

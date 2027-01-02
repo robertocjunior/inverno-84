@@ -8,13 +8,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Administração, Inverno 84</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=67">
+<link rel="stylesheet" href="css/admin.css?v=68">
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="js/admin.js?v=67" defer></script>
+<script src="js/admin.js?v=68" defer></script>
 </head>
 <body>
 <header><h1>Administração</h1><a href="./">Voltar ao jogo</a></header>
 <p id="estado" role="status">Verificando a sua conta...</p>
+<section id="testes" hidden>
+  <h2>Modo debug</h2>
+  <p>Escolha qualquer pista, veículo, hora e tempo. Dirija ou deixe o piloto automático correr, com informações na tela. Nenhum tempo é gravado.</p>
+  <a class="go" href="./?debug=1">Abrir em modo debug</a>
+</section>
 <section id="porta" hidden>
   <p>Para gerenciar os jogadores, confirme com a conta Google dona do projeto. A autorização vale por uma hora, só nesta aba, e não fica guardada.</p>
   <button id="bgoogle" class="go">Continuar com o Google</button>

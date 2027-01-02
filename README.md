@@ -170,6 +170,13 @@ Quem chega mais de 5 segundos na frente passa a assistir à corrida do outro, co
 
 Ao alterar um arquivo de `js/` ou `css/`, aumente o número em `?v=` no `index.html` para o navegador não usar a versão antiga.
 
+## Ambiente e modo debug
+
+- **Clima:** chuva em camadas, neve, nevasca e, no deserto, tempestade de areia no lugar de chuva e neblina.
+- **Lente da câmera:** gotas que escorrem, gelo nas bordas, areia e barro, em pixel art. As gotas marcam o barro por onde passam.
+- **Ao redor da pista:** vilas, renas e trenós na neve; caravanas, acampamentos, ruínas e miragens no deserto.
+- **Modo debug:** só para administradores, em Opções ou no painel de administração. Escolhe pista, veículo, hora e tempo, mostra informações na tela e tem um piloto automático que erra como gente. F2 troca o piloto, F4 mostra as informações, F9 copia o relatório e F10 mostra o menu. Nada é registrado em recordes, desbloqueios ou estatísticas.
+
 ## Licença
 
 Uso pessoal e não comercial, pela [PolyForm Noncommercial 1.0.0](LICENSE.md): pode jogar, copiar, modificar e compartilhar, mantendo o aviso de autoria. Uso comercial não é permitido.

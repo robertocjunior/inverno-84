@@ -47,7 +47,7 @@ function recordes(busca=true){if(!conta)return abre('conta');const c=conta,nada=
  $('tabela').innerHTML=`<thead><tr><th>Trecho</th><th>Recorde</th><th>Piloto</th><th>Seu tempo</th></tr></thead>`+GRUPOS.map(g=>`<tbody><tr><th colspan="4">${g}</th></tr>${STAGES.filter(s=>s.grupo===g).map(s=>{const b=melhor(s),l=lideres[s.id]?.d;
   return`<tr${l?.uid===c.uid?' class="eu"':''}><td>${s.name}</td><td>${l?fmt(l.t):l===null?nada:busca==='erro'?'':'...'}</td><td>${l?`${esc(l.nome)}<small>${esc(CARS.find(m=>m.id===l.carro)?.name||'')}</small>`:''}</td><td>${b?fmt(b.t):nada}</td></tr>`}).join('')}</tbody>`).join('');$('rolarec').scrollTop=topo;
  if(busca===true)leLideres().then(()=>false,()=>'erro').then(r=>{if(conta===c&&mode==='menu'&&tela==='recordes')recordes(r)})}
-function opcoes(){telaDif();$('voz').lastChild.textContent=nomeCopiloto();for(const[k,v]of[['snd',sound],['mus',musica],['vib',vibra]]){$(k).setAttribute('aria-checked',v);$(k).lastChild.textContent=v?'Ligado':'Desligado'}}
+function opcoes(){telaDif();$('voz').lastChild.textContent=nomeCopiloto();for(const[k,v]of[['snd',sound],['mus',musica],['vib',vibra],['bdebug',depura]]){$(k).setAttribute('aria-checked',v);$(k).lastChild.textContent=v?'Ligado':'Desligado'}}
 function setSound(v){sound=v;store.set('som',v);if(AC)au.m.gain.value=v?.7:0;if(!v)cala();opcoes()}
 
 /* setas, Enter e Esc; o controle usa os mesmos comandos */

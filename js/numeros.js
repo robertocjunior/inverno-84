@@ -4,7 +4,7 @@
    O banco soma o que chega, então jogar em dois aparelhos não apaga nada. O tutorial não conta. */
 const SOMAS=['metros','segundos','largadas','corridas','batidas','vitorias'],semNumeros=()=>({tot:{carros:{}},novo:{carros:{}}});
 let numeros=semNumeros(),subindo=null,ultimaBatida=0;
-function conta1(){return!!conta&&!aula&&!auto}
+function conta1(){return!!conta&&!aula&&!auto&&!depura&&!testada}
 const chaveN=()=>'numeros.'+conta.uid,guardaNumeros=()=>{if(conta)store.set(chaveN(),numeros)};
 function carregaNumeros(){const s=conta&&store.get(chaveN());numeros=semNumeros();if(s)for(const k of['tot','novo'])numeros[k]={...s[k],carros:{...s[k]?.carros}}}
 const somaN=(k,v=1)=>{numeros.novo[k]=(numeros.novo[k]||0)+v};

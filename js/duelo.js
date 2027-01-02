@@ -41,7 +41,7 @@ const placar=uid=>[duelos.filter(d=>d.para===uid).length,duelos.filter(d=>d.de==
 const chave=d=>`${d.trecho}_${d.de}_${d.para}_${Math.trunc(d.alvo*1000)}`;
 function fimDuelo(t,nw){if(vivo)return;$('placar').hidden=!duelo;if(!duelo)return;const v=mil(t)<duelo.t,d=Math.abs(duelo.t-mil(t)).toFixed(2).replace('.',',');
  $('fd').textContent=(v?`Você venceu ${duelo.nome} por ${d} s.`:`${duelo.nome} venceu por ${d} s.`)+(nw?' E é o seu novo recorde.':'');$('placar').textContent='';
- if(v&&!auto){const c=conta,k='vitorias.'+c.uid,n={trecho:duelo.st,de:c.uid,deNome:c.nome,para:duelo.uid,paraNome:duelo.nome,carro:M.id,t:mil(t),alvo:duelo.t};
+ if(v&&!auto&&!testada){const c=conta,k='vitorias.'+c.uid,n={trecho:duelo.st,de:c.uid,deNome:c.nome,para:duelo.uid,paraNome:duelo.nome,carro:M.id,t:mil(t),alvo:duelo.t};
   duelo.ja=duelos.some(x=>chave(x)===chave(n));if(!duelo.ja)store.set(k,[...(store.get(k)||[]),n])}}
 async function fechaDuelo(){const d=duelo,el=$('placar');const r=await escoa();if(duelo!==d||mode!=='end')return;const[a,b]=placar(d.uid);
  el.innerHTML=`Placar: ${esc(conta.nome)} <b>${a} x ${b}</b> ${esc(d.nome)}`+(r==='recusada'?`<br>${esc(d.nome)} mudou o tempo durante o duelo. Desafie de novo para valer o ponto.`:r==='guardada'?'<br>Sem conexão. A vitória será enviada depois.':d.ja?'<br>Você já tinha vencido este tempo. O placar não muda.':'')}

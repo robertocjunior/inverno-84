@@ -7,7 +7,7 @@ const GELO={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudfl
 const T_VETO=20,T_CARRO=45,T_CONVITE=45;
 let vivo=null,envio=null,chegou=null,conectando=false,online=null,onlineEm=-1e9,presenteEm=-1e9,presenteLivre=null,desvio=0,barrado=false,rondando=false;
 const relogio=()=>performance.now(),pausaMs=ms=>new Promise(r=>setTimeout(r,ms));
-const disponivel=()=>!vivo&&!aula&&!conectando;
+const disponivel=()=>!vivo&&!aula&&!conectando&&!depura;
 const idade=f=>(Date.now()+desvio-Date.parse(f.em.timestampValue))/1000;
 const seca=v=>Number.isFinite(v)&&Math.abs(v)<1e6;
 
@@ -36,7 +36,7 @@ function rodaRonda(){if(rondando)return;rondando=true;ronda().catch(x=>{if(x.htt
 setInterval(rodaRonda,5000);
 function abreOnline(){barrado=false;onlineEm=-1e9;telaOnline();rodaRonda()}
 /* quem estava com o foco continua com ele */
-function telaOnline(erro){const f=document.activeElement?.dataset.conv,foi=f!=null&&document.activeElement.closest('#online')&&'online',quem=foi&&document.activeElement.dataset.uid;
+function telaOnline(erro){if(depura)erro='Desligue o modo debug para duelar ao vivo.';const f=document.activeElement?.dataset.conv,foi=f!=null&&document.activeElement.closest('#online')&&'online',quem=foi&&document.activeElement.dataset.uid;
  const h='<div><h3>Jogadores online</h3>'+(erro?`<p class="lead">${erro}</p>`:!online?'<p class="lead">Procurando...</p>':!online.length?'<p class="lead">Ninguém online agora.</p>':`<ul>${online.map((p,i)=>`<li><span>${esc(p.nome)}</span><button data-conv="${i}" data-uid="${esc(p.uid)}"${p.livre&&!envio?'':' disabled'}>${p.livre?'Convidar':'Ocupado'}</button></li>`).join('')}</ul>`)+'</div>';$('online').innerHTML=h;
  if(foi){const b=[...$(foi).querySelectorAll('[data-uid]')].find(b=>b.dataset.uid===quem&&!b.disabled);b?b.focus({preventScroll:true}):foco()}}
 $('online').onclick=e=>{const b=e.target.closest('[data-conv]'),p=b&&online?.[b.dataset.conv];if(p)convida(p.uid,p.nome)};

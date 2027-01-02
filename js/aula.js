@@ -57,7 +57,7 @@ function encerraAula(){if(!aula)return;const a=aula.antes;aula=null;$('aula').hi
 /* fala e devolve o controle da fila para as notas quando acaba; ler é o tempo de leitura quando não há voz */
 function falaAula(){const a=aula,{id,txt}=a.passo;cala();reagindo=false;a.fala=null;a.ler=a.t+1+txt.length*.055;if(!sound||!voice)return;const e=falando=a.fala=arqAula(id),acabou=()=>{if(a.fala===e){a.fala=null;a.ler=a.t+.3;a.livre=a.t+1.2}if(falando===e)proxima()};
  e.currentTime=0;e.onended=acabou;e.onerror=()=>{if(a.fala===e)a.fala=null;if(falando===e)proxima()};e.play().catch(e.onerror)}
-function proximoPasso(){const a=aula,L=AULAS[a.i];a.p++;const p=L.passos[a.p]||L.fim,fim=p===L.fim;if(fim){blip(880,.3);blip(1318,.4);store.set('modulos',[...new Set([...feitas(),a.i])])}
+function proximoPasso(){const a=aula,L=AULAS[a.i];a.p++;const p=L.passos[a.p]||L.fim,fim=p===L.fim;if(fim){blip(880,.3);blip(1318,.4);if(!depura)store.set('modulos',[...new Set([...feitas(),a.i])])}
  a.pad=usaPad;Object.assign(a,{t:0,livre:0,esq:0,dir:0,puxou:0,freou:false,voltou:false,feito:false,lembrou:0,cam:camM,passo:p});
  /* fora da estrada, a ré pode estar bloqueada por uma árvore */
  if(p.id==='c4'&&Math.abs(C.d)>4.5){place(C.s);snapCam()}

@@ -9,7 +9,7 @@ const NUVEM={chave:'AIzaSyAQrou5646QcY2GxeR8WvliSs8yr49kago',dominio:'@inverno84
 let conta=store.get('conta'),passe=null,renovando=null,nuvem={},tracos={},ranks={},lideres={},chefe=false;
 /* sem conta, um trecho e um veículo de cada categoria; com conta, todos os trechos, e os outros veículos se ganham nos circuitos */
 const LIVRES={trechos:['fafe','rovaniemi','uyuni','jalapao','cacau'],carros:['lince','quattro','p206','t4','willys']};
-const livre=e=>!e||(STAGES.includes(e)?!!conta||LIVRES.trechos.includes(e.id):!CARS.includes(e)||LIVRES.carros.includes(e.id)||!!conta&&ganhou(e));
+const livre=e=>!e||depura||(STAGES.includes(e)?!!conta||LIVRES.trechos.includes(e.id):!CARS.includes(e)||LIVRES.carros.includes(e.id)||!!conta&&ganhou(e));
 /* visitante começa por algo que pode usar */
 function soLivres(){if(!livre(STAGES[cur]))cur=STAGES.findIndex(s=>livre(s)&&s.grupo===STAGES[cur].grupo);if(!livre(M))setCar(CLASSES.find(c=>c[1].includes(M))[1].find(livre)||CARS[0],E)}
 let depois=null;
@@ -21,7 +21,7 @@ async function entra(nome,senha){nome=nome.trim().toLowerCase();if(nome.endsWith
  const r=await pede(NUVEM.login+'?key='+NUVEM.chave,{email:nome+NUVEM.dominio,password:senha,returnSecureToken:true});
  conta={uid:r.localId,nome,rt:r.refreshToken};passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000};store.set('conta',conta);carregaVeste();carregaNumeros();carregaCircuitos();zeraConta();await sincroniza().catch(()=>{})}
 const zeraConta=()=>{chefe=false;noBanco={};campanha=false;prova=null;nuvem={};lideres={};tracos={};ranks={};duelos=[];duelosEm=0};
-function sai(){clearTimeout(salvaEm);guardaNumeros();conta=passe=duelo=null;carregaVeste();carregaNumeros();carregaCircuitos();zeraConta();store.set('conta',null)}
+function sai(){desligaDebug();clearTimeout(salvaEm);guardaNumeros();conta=passe=duelo=null;carregaVeste();carregaNumeros();carregaCircuitos();zeraConta();store.set('conta',null)}
 /* o passe vale uma hora; renova sozinho e sai da conta se ela foi desativada ou a senha mudou */
 async function token(){if(passe&&passe.ate>Date.now()+60000)return passe.id;const c=conta;
  return renovando??=pede(NUVEM.renova+'?key='+NUVEM.chave,'grant_type=refresh_token&refresh_token='+encodeURIComponent(c.rt),{'Content-Type':'application/x-www-form-urlencoded'})
@@ -32,7 +32,7 @@ const num=v=>({doubleValue:+v.toFixed(3)}),txt=v=>({stringValue:v}),mil=v=>+v.to
 const noTrecho=(s,tipo,uid)=>`${NUVEM.raiz}/trechos/${s.id}/${tipo}/${uid}`;
 /* junta os tempos desta máquina com os da conta, nos dois sentidos */
 /* a marca só mostra o botão; o painel em admin.html exige a conta Google dona do projeto */
-async function leChefe(){const c=conta,ok=await banco('/admins/'+c.uid,undefined,'GET').then(()=>true,()=>false);if(conta===c){chefe=ok;telaConta()}}
+async function leChefe(){const c=conta,ok=await banco('/admins/'+c.uid,undefined,'GET').then(()=>true,()=>false);if(conta===c){chefe=ok;telaConta();aplicaDebug()}}
 async function sincroniza(){if(!conta)return;leChefe();sincronizaVeste().catch(()=>{});sincronizaNumeros().catch(()=>{});const cir=sincronizaCircuitos().catch(()=>{});const c=conta,r=await banco(':batchGet',{documents:STAGES.flatMap(s=>['tempos','fantasmas'].map(t=>noTrecho(s,t,c.uid))),mask:{fieldPaths:['nome','carro','t','sp']}});if(conta!==c)return;
  for(const x of r)if(x.found){const p=x.found.name.split('/'),id=p.at(-3);if(p.at(-2)==='fantasmas'){tracos[id]=+x.found.fields.t.doubleValue;continue}
   const d=tempo(x.found),s=STAGES.find(s=>s.id===id),m=CARS.find(m=>m.id===d.carro);nuvem[id]=d.t;
@@ -40,7 +40,7 @@ async function sincroniza(){if(!conta)return;leChefe();sincronizaVeste().catch((
  for(const s of STAGES){const b=melhor(s);if(b)await envia(s,b.c).catch(()=>{})}
  await cir;await escoa();await leDuelos().catch(()=>{});telaConta();if(noPiloto())telaNumeros()}
 /* o tempo e o trajeto sobem juntos; se só falta o trajeto, sobe só ele */
-async function envia(s,m){const c=conta,b=store.get(recKey(s,m));if(!c||!b)return;const t=mil(b.t),n=nuvem[s.id]??1e9,g=b.g&&(typeof b.g==='string'?b.g:gravaTrajeto(b.g)),W=[];
+async function envia(s,m){if(depura)return;const c=conta,b=store.get(recKey(s,m));if(!c||!b)return;const t=mil(b.t),n=nuvem[s.id]??1e9,g=b.g&&(typeof b.g==='string'?b.g:gravaTrajeto(b.g)),W=[];
  if(t<n)W.push({update:{name:noTrecho(s,'tempos',c.uid),fields:{nome:txt(c.nome),carro:txt(m.id),t:num(t),sp:{arrayValue:{values:b.sp.map(num)}}}}});
  const traco=g&&g.length<=200000&&t<=n&&tracos[s.id]!==t;
  if(traco)W.push({update:{name:noTrecho(s,'fantasmas',c.uid),fields:{nome:txt(c.nome),carro:txt(m.id),pintura:txt(b.e||TEAMS[0].id),t:num(t),g:txt(g)}}});
@@ -58,7 +58,7 @@ async function mostraRank(el,s,n,antes){if(!el)return;el.st=s;el.hidden=!conta;i
  try{if(antes)await antes.catch(()=>{});const l=await ranking(s);if(ok())el.innerHTML='<h4>Ranking</h4>'+tabelaRank(l,n)}catch{if(ok())el.innerHTML='<h4>Ranking</h4><p>Sem conexão com o ranking.</p>'}}
 
 /* ---------- Tela ---------- */
-function telaConta(){$('bconta').lastChild.textContent=conta?conta.nome:'';$('bconta').firstChild.textContent=conta?'Piloto':'Entrar';$('bconta').dataset.dica=conta?'Capacete, macacão, luvas, sapatilhas e senha.':'Entre para liberar os trechos, ganhar veículos e aparecer no ranking.';$('fconta').hidden=!!conta;$('btroca').hidden=!conta;$('quem').textContent=conta?conta.nome:'';$('bduelos').hidden=$('bcirc').hidden=!conta;$('badm').hidden=!chefe;if(RECORDES)$('brec').hidden=!conta;const P=conta?pendentes():[];$('bduelos').lastChild.textContent=P.length||'';$('aviso').hidden=!P.length;if(P.length){const d=P[0];$('aviso').innerHTML=`<span><b>${esc(d.deNome)}</b> bateu seu tempo em ${esc(nomeTrecho(d.trecho))}</span><button class="alt">Revanche</button>`;$('aviso').lastChild.onclick=e=>desafia(d.trecho,d.de,d.deNome,e.target)}}
+function telaConta(){$('bconta').lastChild.textContent=conta?conta.nome:'';$('bconta').firstChild.textContent=conta?'Piloto':'Entrar';$('bconta').dataset.dica=conta?'Capacete, macacão, luvas, sapatilhas e senha.':'Entre para liberar os trechos, ganhar veículos e aparecer no ranking.';$('fconta').hidden=!!conta;$('btroca').hidden=!conta;$('quem').textContent=conta?conta.nome:'';$('bduelos').hidden=$('bcirc').hidden=!conta;$('badm').hidden=$('bdebug').hidden=!chefe;if(RECORDES)$('brec').hidden=!conta;const P=conta?pendentes():[];$('bduelos').lastChild.textContent=P.length||'';$('aviso').hidden=!P.length;if(P.length){const d=P[0];$('aviso').innerHTML=`<span><b>${esc(d.deNome)}</b> bateu seu tempo em ${esc(nomeTrecho(d.trecho))}</span><button class="alt">Revanche</button>`;$('aviso').lastChild.onclick=e=>desafia(d.trecho,d.de,d.deNome,e.target)}}
 const ERROS={rede:'Sem conexão. Verifique a internet e tente de novo.',INVALID_LOGIN_CREDENTIALS:'Usuário ou senha incorretos.',INVALID_PASSWORD:'Usuário ou senha incorretos.',EMAIL_NOT_FOUND:'Usuário ou senha incorretos.',INVALID_EMAIL:'Usuário ou senha incorretos.',USER_DISABLED:'Esta conta está desativada.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Espere alguns minutos e tente de novo.'};
 $('fconta').onsubmit=async e=>{e.preventDefault();const b=$('bentra');if(b.disabled)return;b.disabled=true;b.textContent='Entrando...';$('erro').textContent='';
  try{await entra($('usuario').value,$('senha').value);$('senha').value='';const nova=await senhaInicial();if(mode==='menu')soLivres();telaConta();if(mode==='menu'&&tela==='conta'){const t=depois;nova?pedeSenha(true):abre(t==='mapa'||t==='carro'?t:'titulo')}}

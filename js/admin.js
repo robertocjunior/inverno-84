@@ -20,6 +20,7 @@ async function verifica(){let c=null;try{c=JSON.parse(localStorage.getItem('inve
  try{const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+CHAVE,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt}),credentials:'omit'});if(!r.ok)return diz('Entre de novo na sua conta pelo jogo.');
   const t=await r.json();await pede(`https://firestore.googleapis.com/v1/projects/${PROJETO}/databases/(default)/documents/admins/${encodeURIComponent(t.user_id)}`,{passe:t.id_token})}
  catch(e){return diz(e.http===403||e.http===404?'Esta página é só para administradores.':'Sem conexão. Recarregue a página.')}
+ $('testes').hidden=false;
  if(!CLIENTE)return diz('Falta configurar o acesso do Google (CLIENTE em js/admin.js).');diz('');$('porta').hidden=false}
 $('bgoogle').onclick=()=>{if(!window.google?.accounts?.oauth2)return diz('O acesso do Google ainda não carregou. Espere um instante e tente de novo.');
  window.google.accounts.oauth2.initTokenClient({client_id:CLIENTE,scope:ESCOPOS,error_callback:()=>diz('A janela do Google foi fechada.'),callback:r=>{if(r.error||!window.google.accounts.oauth2.hasGrantedAllScopes(r,...ESCOPOS.split(' ')))return diz('Autorização incompleta. Aceite a permissão na janela do Google.');

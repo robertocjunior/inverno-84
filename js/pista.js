@@ -65,7 +65,7 @@ function build(st,cl=null){
  for(const j of J)fans(j+18,9);
  if(st.casa)for(let s=PRE+60;s<PRE+st.len;s+=330+r()*260){const sd=r()<.5?-1:1,[x,z]=side(s,sd*(19+r()*6));if(!clear(x,z,15)||AG&&gh(x,z)<AG.y+1)continue;for(let i=spr.length;i--;)if(Math.hypot(spr[i].x-x,spr[i].z-z)<8)spr.splice(i,1);put(st.casa,x,z,5.6,{flip:false,rad:4,sink:.5});glow(x,z,13,1,.7)}
  if(st.grupo!=='Deserto')for(let s=0;s<n*DS;s+=130){const[x,z]=side(s,-62);if(clear(x,z,40)&&!(AG&&gh(x,z)<AG.y+1))put('pylon',x,z,34,{v:0,flip:false})}
- cenario({st,r,n,put,side,clear,gh,vn,lmI,LM,notes,AG,spr,nr,o,muro,BR});
+ const pocas=[];cenario({pocas,cl,glow,st,r,n,put,side,clear,gh,vn,lmI,LM,notes,AG,spr,nr,o,muro,BR});
  for(const e of spr)e.rad=RIGIDO[e.n]?.(e)??e.rad;
  spr.sort((a,b)=>a.z-b.z);
  const D=new Float32Array(spr.length*13);spr.forEach((e,i)=>{const k=lmI(e.x,e.z),u=e.u;D.set([e.x,e.y,e.z,e.w,e.h,e.ang,e.flip?u[2]:u[0],u[1],e.flip?u[0]:u[2],u[3],k<0?0:LM[k+1]/255,k<0?0:LM[k+2]/255,e.sway],i*13)});
@@ -78,11 +78,11 @@ function build(st,cl=null){
  const pool=(x,z)=>{const i=lmI(x,z);return i<0?[0,0]:[LM[i+1]/255,LM[i+2]/255]};
  /* quanto sol chega ao carro, entre as sombras das árvores */
  const sol=(x,z)=>{let s=0;for(const[a,b]of[[0,0],[.8,.8],[-.8,.8],[.8,-.8],[-.8,-.8]]){const i=lmI(x+a,z+b);s+=i<0?0:LM[i]/255}return 1-s*.16};
- T={st,cl,n,X,Z,H,Y,K,nr,gh,side,sol,notes:notes.sort((a,b)=>a.s-b.s),cps,fin,zA,rows,LH,spr,pool,agua,BR,yw:AG?AG.y:null,tv,sv,sb,lt,bufs:[vb,ib,sb]}}
+ T={st,cl,pocas,fumo:spr.filter(e=>e.fumo),n,X,Z,H,Y,K,nr,gh,side,sol,notes:notes.sort((a,b)=>a.s-b.s),cps,fin,zA,rows,LH,spr,pool,agua,BR,yw:AG?AG.y:null,tv,sv,sb,lt,bufs:[vb,ib,sb]}}
 /* cenário de cada lugar: margem, plantações, cercas, gado, poças e atoleiros */
-function cenario({st,r,n,put,side,clear,gh,vn,lmI,LM,notes,AG,spr,nr,o,muro,BR}){
+function cenario({pocas,cl,glow,st,r,n,put,side,clear,gh,vn,lmI,LM,notes,AG,spr,nr,o,muro,BR}){
  const fim=PRE+st.len,seco=(x,z)=>!AG||gh(x,z)>AG.y+.4;
- const poca=(s,d,a,b)=>{const[x,z,h]=side(s,d),sa=Math.sin(h),ca=Math.cos(h);for(let u=-b;u<=b;u+=.4)for(let v=-a;v<=a;v+=.3){const e=(u*u)/(b*b)+(v*v)/(a*a);if(e>1)continue;const i=lmI(x+sa*u-ca*v,z+ca*u+sa*v);if(i>=0)LM[i+3]=Math.max(LM[i+3],255*Math.min(1,(1-e)*2))}};
+ const poca=(s,d,a,b)=>{pocas.push({s,d});const[x,z,h]=side(s,d),sa=Math.sin(h),ca=Math.cos(h);for(let u=-b;u<=b;u+=.4)for(let v=-a;v<=a;v+=.3){const e=(u*u)/(b*b)+(v*v)/(a*a);if(e>1)continue;const i=lmI(x+sa*u-ca*v,z+ca*u+sa*v);if(i>=0)LM[i+3]=Math.max(LM[i+3],255*Math.min(1,(1-e)*2))}};
  if(st.poca)for(let s=PRE+90;s<fim-40;s+=1000/st.poca*(.5+r()))poca(s,(r()-.5)*6,1+r()*1.1,2+r()*3.5);
  for(const s of st.lamaEm||[]){poca(s,0,5.6,12);notes.push({s:s-15,lama:1})}
  if(st.atoleiro)for(let k=0;k<st.atoleiro;k++){const s=PRE+st.len*(k+.6+r()*.5)/(st.atoleiro+.4);if(notes.some(q=>q.jump&&Math.abs(q.s-s)<50))continue;poca(s+9,0,5.6,10+r()*5);notes.push({s:s-6,lama:1});
@@ -93,7 +93,8 @@ function cenario({st,r,n,put,side,clear,gh,vn,lmI,LM,notes,AG,spr,nr,o,muro,BR})
  if(st.cerca)for(let s=PRE-60;s<n*DS-20;s+=4){const[x,z,a]=side(s,st.cerca*7.9),[x2,z2]=side(s+4,st.cerca*7.9);if(clear(x,z,7.2)&&clear(x2,z2,7.2)&&seco(x,z)){put(st.cercaS||'cerca',(x+x2)/2,(z+z2)/2,{muro:1.1,guardrail:.95}[st.cercaS]||1.35,{ang:Math.atan2(x2-x,z2-z)+Math.PI/2,flip:false,sink:.05});const B=BR[st.cerca>0?1:0],i=Math.round(s/DS);if([0,1,2].some(k=>B[i+k]?.[1]>8))spr.pop();else muro(s,s+4,st.cerca,7.9,7.9)}}
  if(st.gado)for(let s=PRE+80;s<fim;s+=110+r()*160){const sd=st.cerca||1;for(let k=0;k<1+r()*4;k++){const[x,z]=side(s+r()*16,sd*(12+r()*16));if(clear(x,z,10.5)){limpa(spr,x,z,2);const b=st.gado.length>1?st.gado[r()*st.gado.length|0]:st.gado[0],h=ALT[b];put(b,x,z,h+r()*h*.147,{rad:.9,sink:.03,sh:b==='girafa'?.1:.4})}}}
  /* pontões, chapadas e torres de pedra ao fundo */
- if(st.monte){const[nm,vao,h0,hv]=st.monte,perto=nm==='torre';for(let s=100,k=0;s<n*DS;s+=vao*(.7+r()*.6),k++){const[x,z]=side(s,(k&1?1:-1)*(perto?34+r()*r()*120:125+r()*45));if(clear(x,z,perto?26:95)&&seco(x,z)){const h=h0+r()*hv;if(perto)limpa(spr,x,z,h*.35);put(nm,x,z,h,{sink:h*(perto?.07:.34),rad:perto?h*.2:0})}}}}
+ if(st.monte){const[nm,vao,h0,hv]=st.monte,perto=nm==='torre';for(let s=100,k=0;s<n*DS;s+=vao*(.7+r()*.6),k++){const[x,z]=side(s,(k&1?1:-1)*(perto?34+r()*r()*120:125+r()*45));if(clear(x,z,perto?26:95)&&seco(x,z)){const h=h0+r()*hv;if(perto)limpa(spr,x,z,h*.35);put(nm,x,z,h,{sink:h*(perto?.07:.34),rad:perto?h*.2:0})}}}
+ vida({st,cl,n,put,side,clear,gh,AG,spr,muro,glow,poca})}
 /* raio de colisão dos itens que dependem do tamanho; arbusto, capim e baliza não seguram o carro */
 const RIGIDO={pedra:e=>e.w*.38,rock:e=>e.w*.38,agave:e=>e.w*.25,bana:()=>.35,cafe:e=>e.w*.3,chev:()=>1,cupim:e=>e.w*.35};
 const ALT={boi:1.7,zebra:1.5,girafa:4.8,camelo:2.3,lhama:1.6,ovelha:.95,rena:1.6};
