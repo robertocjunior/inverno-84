@@ -2,7 +2,7 @@
 /* ---------- Trecho: traçado, terreno, cenário ---------- */
 let T=null;const DS=2,PRE=70,POST=460,COLS=73,ROW=3,LMW=256;
 const colO=Array.from({length:COLS},(_,k)=>{const j=(k-(COLS-1)/2)/((COLS-1)/2);return 190*(.21*j+.79*j*Math.abs(j)*Math.abs(j))});
-function build(st){
+function build(st,cl=null){
  const AG=st.agua,r=rng(st.seed),n=Math.ceil((PRE+st.len+POST)/DS),K=new Float32Array(n),notes=[],J=[];
  let s=PRE+130,h=0;
  /* traçado escrito à mão (tutorial); o dos outros trechos é sorteado pela semente */
@@ -43,7 +43,7 @@ function build(st){
  const LH=Math.min(4096,Math.ceil(zE-zA)),LM=new Uint8Array(LMW*LH*4),rxz=z=>{const f=clamp((z-zA)/ROW,0,rows-1.001),q=f|0;return mix(RX[q],RX[q+1],f-q)};
  const lmI=(x,z)=>{const c=Math.floor((x-rxz(z))*2+LMW/2),q=Math.floor(z-zA);return c<1||c>LMW-2||q<0||q>=LH?-1:(q*LMW+c)*4};
  const glow=(x,z,R,ch,am)=>{for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a+=.5){const i=lmI(x+a,z+b);if(i<0)continue;const d=(a*a+b*b)/(R*R);if(d<1)LM[i+ch]=Math.min(255,LM[i+ch]+am*255*(1-d)*(1-d))}};
- const hs=Math.hypot(st.sun[0],st.sun[2]),sx=-st.sun[0]/hs,sz=-st.sun[2]/hs,cot=hs/st.sun[1];
+ const SL=(cl||st).sun,hs=Math.hypot(SL[0],SL[2]),sx=-SL[0]/hs,sz=-SL[2]/hs,cot=hs/SL[1];
  const shade=(x,z,h,wd)=>{const L=Math.min(h*cot*.8,46);for(let t=0;t<L;t+=.5){const f=1-t/L,hw=Math.max(.25,f*wd*(.75+.25*Math.sin(t*2)));for(let q=-hw;q<=hw;q+=.45){const i=lmI(x+sx*t+sz*q,z+sz*t-sx*q);if(i>=0)LM[i]=Math.max(LM[i],255*(.35+.65*f))}}};
  const spr=[];const put=(name,x,z,h,q={})=>{const L=SP[name],v=L[q.v??(r()*L.length|0)];const e={n:name,x,z,y:gh(x,z)-(q.sink??.15),h,w:h*v.a,u:v.u,ang:q.ang??99,sway:q.sway||0,flip:q.flip??(r()<.5),rad:q.rad||0};spr.push(e);if(q.sh)shade(x,z,h,q.sh*h);return e};
  const side=(s,d)=>{const i=clamp(Math.round(s/DS),0,n-1);return[X[i]-Math.cos(H[i])*d,Z[i]+Math.sin(H[i])*d,H[i]]};
@@ -78,7 +78,7 @@ function build(st){
  const pool=(x,z)=>{const i=lmI(x,z);return i<0?[0,0]:[LM[i+1]/255,LM[i+2]/255]};
  /* quanto sol chega ao carro, entre as sombras das árvores */
  const sol=(x,z)=>{let s=0;for(const[a,b]of[[0,0],[.8,.8],[-.8,.8],[.8,-.8],[-.8,-.8]]){const i=lmI(x+a,z+b);s+=i<0?0:LM[i]/255}return 1-s*.16};
- T={st,n,X,Z,H,Y,K,nr,gh,side,sol,notes:notes.sort((a,b)=>a.s-b.s),cps,fin,zA,rows,LH,spr,pool,agua,BR,yw:AG?AG.y:null,tv,sv,sb,lt,bufs:[vb,ib,sb]}}
+ T={st,cl,n,X,Z,H,Y,K,nr,gh,side,sol,notes:notes.sort((a,b)=>a.s-b.s),cps,fin,zA,rows,LH,spr,pool,agua,BR,yw:AG?AG.y:null,tv,sv,sb,lt,bufs:[vb,ib,sb]}}
 /* cenário de cada lugar: margem, plantações, cercas, gado, poças e atoleiros */
 function cenario({st,r,n,put,side,clear,gh,vn,lmI,LM,notes,AG,spr,nr,o,muro,BR}){
  const fim=PRE+st.len,seco=(x,z)=>!AG||gh(x,z)>AG.y+.4;

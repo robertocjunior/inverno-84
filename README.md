@@ -51,6 +51,8 @@ Os nomes de veículos e equipes são fictícios. Projeto de fã, sem vínculo co
 | M | Som |
 | Esc ou P | Pausa |
 
+Horário e clima são sorteados a cada corrida e só mudam a luz, a visibilidade e o som. Traçado e aderência não mudam, então os tempos do ranking continuam comparáveis.
+
 Com a conta aberta, clique no seu nome, no canto do menu inicial, para ver o piloto e os números dele: melhor volta, distância, tempo de corrida e outros. **Editar piloto** troca capacete, macacão, luvas e sapatilhas. Tudo fica na conta; o carro ao lado é o da última corrida no aparelho.
 
 As teclas e os botões do controle podem ser trocados em **Opções > Comandos**. Esc, mouse e analógicos são fixos. A escolha fica guardada no navegador.

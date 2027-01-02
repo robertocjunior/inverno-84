@@ -148,3 +148,6 @@ body.toque #opcoes .op{width:auto;max-width:none;grid-template-columns:1fr}#opco
 @media(min-height:1250px) and (min-width:2200px){.screen,#pop{zoom:1.55}#info svg{height:66px}}
 /* pouca altura útil: ficha compacta, para o ranking caber inteiro */
 @media(min-height:501px) and (max-height:800px),(min-height:900px) and (max-height:1040px) and (min-width:1500px){#info svg{height:36px}#info h3{font-size:30px}#info p{margin:3px 0 6px;line-height:1.2;min-height:2.4em}#info .contra{min-height:0}#info dl{margin-top:8px;gap:4px 18px}.rank li{padding:2px 0}#lado{padding-block:9px}#rmapa{margin-top:6px;padding-top:6px}}
+
+/* traçado à esquerda, horário e clima à direita */
+.traco{display:flex;align-items:center;gap:14px}#info .traco svg{flex:1;width:0}.traco span{flex:0 0 42%;font-size:17px;line-height:1.15;color:var(--creme)}body.toque .traco span{font-size:15px}
