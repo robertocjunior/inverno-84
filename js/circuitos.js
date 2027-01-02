@@ -57,4 +57,4 @@ async function enviaCircuitos(){const c=conta,v=vencidos,N=noBanco;if(!c)return;
  try{await banco(':commit',{writes:[{update:{name:`${NUVEM.raiz}/circuitos/${c.uid}`,fields:{v:{mapValue:{fields:Object.fromEntries(K.map(i=>[i,{integerValue:String(q[i])}]))}}}},updateMask:{fieldPaths:K.map(i=>'v.'+i)}}]});for(const i of K)N[i]=q[i]}catch{}}
 async function sincronizaCircuitos(){const c=conta;if(!c)return;let d;try{d=await banco('/circuitos/'+c.uid,undefined,'GET')}catch(x){if(x.http!==404)return}if(conta!==c)return;
  const f=d?.fields?.v?.mapValue?.fields||{};let mudou=false;noBanco={};for(const k of CIRCUITOS)for(const i of k.trechos){const n=f[i]?clamp(+f[i].integerValue|0,0,2):-1;if(n>=0)noBanco[i]=n;if(n>(vencidos[i]??-1)){vencidos[i]=n;mudou=true}}
- guardaCircuitos();await enviaCircuitos();if(mudou&&conta===c&&mode==='menu'&&!vivo){if(passo()>=0)desenha();else if(tela==='rota')desenhaRota()}}
+ guardaCircuitos();await enviaCircuitos();if(mudou&&conta===c&&mode==='menu'&&!vivo){if(passo()>=0)desenha();else if(tela==='rota')telaRota()}}

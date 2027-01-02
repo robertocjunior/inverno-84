@@ -59,7 +59,7 @@ function comando(c){if(c==='volta'&&vivo){perguntaSair();return true}const s=[..
  if(mode==='menu'&&passo()>=0){const t=TELAS[tela],L=t.itens(),i=L.indexOf(t.atual());
   if(h!==TOQUE&&t.abas)vizinhaAba(v);else escolhe(clamp(i+(t.abas||h||TOQUE?v:v*2),0,L.length-1));return true}
  if(tela==='recordes'&&mode==='menu'&&!h){$('rolarec').scrollBy({top:v*120});return true}
- if(tela==='rota'&&mode==='menu'&&s.id==='rota')return andaRota(v),true;
+ if(tela==='rota'&&mode==='menu'&&s.id==='rota')return h?andaCircuito(v):andaRota(v),true;
  if(tela==='veto'&&mode==='menu'&&s.id==='veto'&&vizinho(c))return true;
  const B=[...s.querySelectorAll('button,input')].filter(e=>e.offsetParent&&!e.disabled),i=B.indexOf(document.activeElement);B[(i+v+B.length)%B.length]?.focus();return true}
 /* na grade de trechos, vai para o botão mais perto na direção pedida */
