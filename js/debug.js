@@ -72,12 +72,13 @@ function quadroDebug(dt,raw){quadros.push(raw*1000);if(quadros.length>240)quadro
  hitA=C.hit;
  if(mode==='end'&&DBG.emenda&&auto&&(fimT+=dt)>4){let c;do c=CARS[Math.random()*CARS.length|0];while(c===M);corre84(Math.random()*STAGES.length|0,c)}
  if((dbgT-=dt)>0)return;dbgT=.12;const x=$('dbgx');x.hidden=!DBG.info||DBG.painel;if(!x.hidden)x.textContent=relatorio84().map(([a,b])=>a.padEnd(16)+b).join('\n')+(diario.length?'\n\n'+diario.join('\n'):'')}
-function ligaDebug(){if(depura)return;depura=true;duelo=null;if(chegou||envio){chegou=envio=null;pop()}if(!dbgEl){montaDebug();arrasta84();preparaDebug()}dbgEl.hidden=false;document.body.classList.add('debug');mostra84(true);opcoes()}
+/* só no computador */
+function ligaDebug(){if(depura||TOQUE)return;depura=true;duelo=null;if(chegou||envio){chegou=envio=null;pop()}if(!dbgEl){montaDebug();arrasta84();preparaDebug()}dbgEl.hidden=false;document.body.classList.add('debug');mostra84(true);opcoes()}
 function desligaDebug(){if(!depura)return;depura=auto=false;hm=null;dbgEl.hidden=true;document.body.classList.remove('debug');if(T?.cl)T.cl.gasto=true;if(mode==='menu')soLivres();opcoes()}
 function preparaDebug(){const sorteio=sorteiaClima;sorteiaClima=(s,k)=>{const c=sorteio(s,k);if(!depura||!DBG.hora&&!DBG.tempo)return c;const P=PESOS[regiao(s)];return Object.assign(montaClima(s,DBG.hora||c.hora,P[DBG.tempo]?DBG.tempo:c.tempo),{chave:k??null})};
  addEventListener('keydown',e=>{if(!depura)return;const f={F2:()=>piloto84(!auto),F4:()=>{DBG.info=!DBG.info},F10:()=>mostra84(!DBG.painel),F9:()=>navigator.clipboard?.writeText([...relatorio84().map(l=>l.join(': ')),'',...diario].join('\n')).then(()=>msg('Relatório copiado',1.2),()=>msg('Não foi possível copiar',1.2))}[e.code];if(f){e.preventDefault();if(!e.repeat)f()}},true)}
 /* liga sozinho se a escolha estava salva; no meio de uma corrida, espera voltar ao menu */
-function aplicaDebug(){if(!chefe||depura||!store.get('debug'))return;if(mode==='menu'&&!vivo&&!conectando)ligaDebug();else setTimeout(aplicaDebug,2000)}
-$('bdebug').onclick=()=>{if(!chefe)return;store.set('debug',!depura);if(depura)desligaDebug();else{ligaDebug();if(!TOQUE){mostra84(false);$('bdebug').focus()}}};
+function aplicaDebug(){if(TOQUE||!chefe||depura||!store.get('debug'))return;if(mode==='menu'&&!vivo&&!conectando)ligaDebug();else setTimeout(aplicaDebug,2000)}
+$('bdebug').onclick=()=>{if(!chefe||TOQUE)return;store.set('debug',!depura);if(depura)desligaDebug();else{ligaDebug();mostra84(false);$('bdebug').focus()}};
 addEventListener('error',e=>{erros.push(String(e.message).slice(0,120));if(erros.length>50)erros.shift()});addEventListener('unhandledrejection',e=>{erros.push(String(e.reason?.message||e.reason).slice(0,120))});
 if(/[?&]debug=1\b/.test(location.search)){const t0=Date.now(),v=setInterval(()=>{if(chefe){clearInterval(v);store.set('debug',true);aplicaDebug()}else if(Date.now()-t0>15000||!conta){clearInterval(v);const p=document.createElement('p');p.id='dbgn';p.setAttribute('role','alert');p.textContent='O modo debug é só para administradores.';document.body.append(p);setTimeout(()=>p.remove(),6000)}},250)}

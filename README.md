@@ -187,6 +187,7 @@ Com a permissão do jogador, o jogo envia desempenho das corridas e qualidade da
 - **Clima:** chuva em camadas, neve, nevasca e, no deserto, tempestade de areia no lugar de chuva e neblina.
 - **Lente da câmera:** gotas que escorrem, gelo nas bordas, areia e barro, em pixel art. As gotas marcam o barro por onde passam.
 - **Ao redor da pista:** vilas, renas e trenós na neve; caravanas, acampamentos, ruínas e miragens no deserto.
+- O modo debug e o painel de administração só funcionam no computador.
 - **Modo debug:** só para administradores, em Opções ou no painel de administração. Escolhe pista, veículo, hora e tempo, mostra informações na tela e tem um piloto automático que erra como gente. F2 troca o piloto, F4 mostra as informações, F9 copia o relatório e F10 mostra o menu. Nada é registrado em recordes, desbloqueios ou estatísticas.
 
 ## Licença

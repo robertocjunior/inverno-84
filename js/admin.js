@@ -15,7 +15,9 @@ function fecha(t){acesso=null;jogadores=[];$('painel').hidden=true;for(const f o
 const porque=e=>e.http===403?'Esta conta Google não tem acesso ao projeto.':e.http?'O Google recusou o pedido: '+e.message:'Sem conexão. Tente de novo.';
 
 /* ---------- Entrada ---------- */
-async function verifica(){let c=null;try{c=JSON.parse(localStorage.getItem('inverno84.conta'))}catch{}
+/* mesmo critério de celular e tablet do jogo (TOQUE, em js/toque.js) */
+const CELULAR=matchMedia('(pointer:coarse) and (hover:none)').matches||/Android|iPhone|iPod|iPad|Mobile/i.test(navigator.userAgent);
+async function verifica(){if(CELULAR)return diz('A administração só funciona no computador.');let c=null;try{c=JSON.parse(localStorage.getItem('inverno84.conta'))}catch{}
  if(!c?.rt)return diz('Entre na sua conta pelo jogo antes de abrir esta página.');
  try{const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+CHAVE,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt}),credentials:'omit'});if(!r.ok)return diz('Entre de novo na sua conta pelo jogo.');
   const t=await r.json();await pede(`https://firestore.googleapis.com/v1/projects/${PROJETO}/databases/(default)/documents/admins/${encodeURIComponent(t.user_id)}`,{passe:t.id_token});passeJogo=t.id_token}
