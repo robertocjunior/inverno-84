@@ -51,7 +51,7 @@ Os nomes de veículos e equipes são fictícios. Projeto de fã, sem vínculo co
 | M | Som |
 | Esc ou P | Pausa |
 
-Com a conta aberta, clique no seu nome, no canto do menu inicial, para vestir o piloto: capacete, macacão, luvas e sapatilhas. A escolha fica na conta.
+Com a conta aberta, clique no seu nome, no canto do menu inicial, para ver o piloto e os números dele: melhor volta, distância, tempo de corrida e outros. **Editar piloto** troca capacete, macacão, luvas e sapatilhas. Tudo fica na conta; o carro ao lado é o da última corrida no aparelho.
 
 As teclas e os botões do controle podem ser trocados em **Opções > Comandos**. Esc, mouse e analógicos são fixos. A escolha fica guardada no navegador.
 

@@ -97,7 +97,7 @@ const cabecaMesh=o=>mesh(q=>{const{f,a,b,c,st}=o,ab=f!=='fechado';
 
 /* ---------- Escolha ---------- */
 const PADRAO=()=>Object.fromEntries(PECAS.map(k=>[k,ROUPAS[k].L[0].id]));
-let veste=PADRAO(),pendeVeste=false,peca='capacete',salvaEm=0,estadoP='';const malhaP={};
+let veste=PADRAO(),pendeVeste=false,peca='capacete',editando=false,salvaEm=0,estadoP='';const malhaP={};
 const chaveP=()=>'piloto.'+conta.uid,limpaVeste=o=>Object.fromEntries(PECAS.map(k=>[k,roupa(k,o?.[k]).id]));
 function carregaVeste(){const s=conta&&store.get(chaveP());veste=limpaVeste(s);pendeVeste=!!s?.pend;estadoP=''}
 const guardaVeste=()=>store.set(chaveP(),{...veste,pend:pendeVeste});
@@ -110,29 +110,33 @@ async function sincronizaVeste(){const c=conta;if(!c)return;if(pendeVeste)return
  const d=await banco('/pilotos/'+c.uid,undefined,'GET').catch(()=>null);if(conta!==c||pendeVeste||!d?.fields)return;veste=limpaVeste(Object.fromEntries(PECAS.map(k=>[k,d.fields[k]?.stringValue])));guardaVeste();if(tela==='piloto'&&mode==='menu')telaPiloto()}
 function vesteItem(i,foca=true){const L=ROUPAS[peca].L,e=L[i];if(!e)return;if(veste[peca]!==e.id){veste[peca]=e.id;pendeVeste=true;guardaVeste();avisoP('Salvando...');clearTimeout(salvaEm);salvaEm=setTimeout(enviaVeste,1200)}
  [...$('plista').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const b=$('plista').children[i];if(foca)b.focus({preventScroll:true});b.scrollIntoView(centro())}
-function telaPiloto(){$('pabas').innerHTML=PECAS.map(k=>`<button data-peca="${k}" aria-pressed="${k===peca}">${ROUPAS[k].nome}</button>`).join('');
+function telaPiloto(){$('piloto').classList.toggle('edita',editando);for(const k of['pabas','plista','ppronto','psalvo'])$(k).hidden=!editando;for(const k of['pnum','pedita','bsenha','bsair'])$(k).hidden=editando;$('ptit').textContent=editando?'Editar piloto':'Piloto';
+ $('pabas').innerHTML=PECAS.map(k=>`<button data-peca="${k}" aria-pressed="${k===peca}">${ROUPAS[k].nome}</button>`).join('');
  $('plista').innerHTML=ROUPAS[peca].L.map((e,i)=>`<button data-i="${i}" aria-pressed="${e.id===veste[peca]}"><b>${e.name}</b><i>${[e.a,e.b,e.c].map(c=>`<u style="background:${c}"></u>`).join('')}</i></button>`).join('');$('psalvo').textContent=estadoP;
  if(TOQUE)$('plista').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
 function mudaPeca(k){peca=k;telaPiloto();cam.ox=0;cam.solta=9;foco()}
 const vizinhaPeca=v=>mudaPeca(PECAS[(PECAS.indexOf(peca)+v+PECAS.length)%PECAS.length]);
 /* setas: um eixo troca a peça, o outro corre a lista e depois os botões da tela */
 function comandoPiloto(c){const v=c==='cima'||c==='esq'?-1:1,h=c==='esq'||c==='dir';if(h!==TOQUE)return vizinhaPeca(v);
- const B=[...$('plista').children,...$('piloto').querySelectorAll('.pconta button'),$('piloto').querySelector('[data-volta]')].filter(b=>b.offsetParent),n=$('plista').children.length;let i=B.indexOf(document.activeElement);if(i<0)i=ROUPAS[peca].L.findIndex(e=>e.id===veste[peca]);
+ const B=[...$('plista').children,$('ppronto')].filter(b=>b.offsetParent),n=$('plista').children.length;let i=B.indexOf(document.activeElement);if(i<0)i=ROUPAS[peca].L.findIndex(e=>e.id===veste[peca]);
  const j=clamp(i+v,0,B.length-1);j<n?vesteItem(j):B[j].focus()}
 $('pabas').onclick=e=>{const b=e.target.closest('button');if(b)mudaPeca(b.dataset.peca)};
 $('plista').onclick=e=>{const b=e.target.closest('button');if(b)vesteItem(+b.dataset.i)};
 
 /* ---------- Cena ----------
    De pé, à frente do carro. A câmera chega perto da peça escolhida; arrastar gira em volta. */
+/* a tela abre com os números; a roupa só muda depois de Editar */
+function editaPiloto(v){editando=v;telaPiloto();if(!v)telaNumeros();cam.ox=cam.oy=0;cam.solta=9;foco()}
+$('pedita').onclick=()=>editaPiloto(true);$('ppronto').onclick=()=>editaPiloto(false);
 const noPiloto=()=>mode==='menu'&&tela==='piloto',camP={y:0,r:0};
 const ALVO_P={capacete:[1.62,1.55],macacao:[.98,3.3],luva:[.95,1.75],sapato:[.3,1.75]};
 function lugarP(){const s=Math.sin(C.a),k=Math.cos(C.a),x=C.x+s*3-k*.5,z=C.z+k*3+s*.5;return{x,z,y:T.gh(x,z)+.01,a:C.a+.12}}
-function camPiloto(dt){const p=lugarP(),[y,r]=ALVO_P[peca],q=camP.r?1-Math.exp(-dt*6):1;camP.y+=(y-camP.y)*q;camP.r+=(r-camP.r)*q;
+function camPiloto(dt){const p=lugarP(),[y,r]=editando?ALVO_P[peca]:ALVO_P.macacao,q=camP.r?1-Math.exp(-dt*6):1;camP.y+=(y-camP.y)*q;camP.r+=(r-camP.r)*q;
  const R=camP.r*cam.zo*(innerWidth<innerHeight?1.5:1),an=p.a+.42+cam.ox+cam.px,el=clamp(.1+cam.oy+cam.py,-.12,.9),f=.82,x=p.x+Math.sin(an)*Math.cos(el)*R,z=p.z+Math.cos(an)*Math.cos(el)*R,cy=p.y+camP.y;
  cam.p=[x,Math.max(cy+Math.sin(el)*R,T.gh(x,z)+.15),z];
  /* no computador a lista fica à esquerda, então o piloto vai para a direita; no celular ela fica embaixo */
- const meia=Math.tan(f/2)*R,d=TOQUE?.04:.26,sh=meia*innerWidth/innerHeight*d,rx=-(p.z-z),rz=p.x-x,n=Math.hypot(rx,rz);
- cam.t=[p.x-rx/n*sh,cy-(TOQUE?meia*.18:0),p.z-rz/n*sh];return f}
+ const meia=Math.tan(f/2)*R,d=!TOQUE?.26:editando?.04:.2,sh=meia*innerWidth/innerHeight*d,rx=-(p.z-z),rz=p.x-x,n=Math.hypot(rx,rz);
+ cam.t=[p.x-rx/n*sh,cy-(TOQUE&&editando?meia*.18:0),p.z-rz/n*sh];return f}
 function drawPiloto(vp,P=pCar){const o=roupa('macacao',veste.macacao),l=roupa('luva',veste.luva),s=roupa('sapato',veste.sapato),h=roupa('capacete',veste.capacete),p=lugarP(),t=calm?0:relogio()/1000;
  const corpo=[malhaP['m'+o.id]??=macacaoMesh(o),malhaP['l'+l.id]??=luvaMesh(l),malhaP['s'+s.id]??=sapatoMesh(s)],cab=malhaP['c'+h.id]??=cabecaMesh(h);
  const poe=(m,M)=>{use(P,{uVP:vp,uM:M,uGhost:0,uSujo:0,uPool:T.pool(p.x,p.z),uSol:T.sol(p.x,p.z)});gl.bindVertexArray(m.v);gl.drawArrays(gl.TRIANGLES,0,m.n)};

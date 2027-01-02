@@ -19,9 +19,9 @@ async function pede(url,corpo,cab={},metodo='POST'){const r=await fetch(url,{met
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error((j.error||j[0]?.error)?.message||'HTTP '+r.status),{http:r.status});return j}
 async function entra(nome,senha){nome=nome.trim().toLowerCase();if(nome.endsWith(NUVEM.dominio))nome=nome.slice(0,-NUVEM.dominio.length);
  const r=await pede(NUVEM.login+'?key='+NUVEM.chave,{email:nome+NUVEM.dominio,password:senha,returnSecureToken:true});
- conta={uid:r.localId,nome,rt:r.refreshToken};passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000};store.set('conta',conta);carregaVeste();zeraConta();await sincroniza().catch(()=>{})}
+ conta={uid:r.localId,nome,rt:r.refreshToken};passe={id:r.idToken,ate:Date.now()+r.expiresIn*1000};store.set('conta',conta);carregaVeste();carregaNumeros();zeraConta();await sincroniza().catch(()=>{})}
 const zeraConta=()=>{chefe=false;nuvem={};lideres={};tracos={};ranks={};duelos=[];duelosEm=0};
-function sai(){clearTimeout(salvaEm);conta=passe=duelo=null;carregaVeste();zeraConta();store.set('conta',null)}
+function sai(){clearTimeout(salvaEm);guardaNumeros();conta=passe=duelo=null;carregaVeste();carregaNumeros();zeraConta();store.set('conta',null)}
 /* o passe vale uma hora; renova sozinho e sai da conta se ela foi desativada ou a senha mudou */
 async function token(){if(passe&&passe.ate>Date.now()+60000)return passe.id;const c=conta;
  return renovando??=pede(NUVEM.renova+'?key='+NUVEM.chave,'grant_type=refresh_token&refresh_token='+encodeURIComponent(c.rt),{'Content-Type':'application/x-www-form-urlencoded'})
@@ -33,12 +33,12 @@ const noTrecho=(s,tipo,uid)=>`${NUVEM.raiz}/trechos/${s.id}/${tipo}/${uid}`;
 /* junta os tempos desta máquina com os da conta, nos dois sentidos */
 /* a marca só mostra o botão; o painel em admin.html exige a conta Google dona do projeto */
 async function leChefe(){const c=conta,ok=await banco('/admins/'+c.uid,undefined,'GET').then(()=>true,()=>false);if(conta===c){chefe=ok;telaConta()}}
-async function sincroniza(){if(!conta)return;leChefe();sincronizaVeste().catch(()=>{});const c=conta,r=await banco(':batchGet',{documents:STAGES.flatMap(s=>['tempos','fantasmas'].map(t=>noTrecho(s,t,c.uid))),mask:{fieldPaths:['nome','carro','t','sp']}});if(conta!==c)return;
+async function sincroniza(){if(!conta)return;leChefe();sincronizaVeste().catch(()=>{});sincronizaNumeros().catch(()=>{});const c=conta,r=await banco(':batchGet',{documents:STAGES.flatMap(s=>['tempos','fantasmas'].map(t=>noTrecho(s,t,c.uid))),mask:{fieldPaths:['nome','carro','t','sp']}});if(conta!==c)return;
  for(const x of r)if(x.found){const p=x.found.name.split('/'),id=p.at(-3);if(p.at(-2)==='fantasmas'){tracos[id]=+x.found.fields.t.doubleValue;continue}
   const d=tempo(x.found),s=STAGES.find(s=>s.id===id),m=CARS.find(m=>m.id===d.carro);nuvem[id]=d.t;
   if(s&&m&&!(mil(store.get(recKey(s,m))?.t??1e9)<=d.t))store.set(recKey(s,m),{t:d.t,sp:d.sp})}
  for(const s of STAGES){const b=melhor(s);if(b)await envia(s,b.c).catch(()=>{})}
- await escoa();await leDuelos().catch(()=>{});telaConta()}
+ await escoa();await leDuelos().catch(()=>{});telaConta();if(noPiloto())telaNumeros()}
 /* o tempo e o trajeto sobem juntos; se só falta o trajeto, sobe só ele */
 async function envia(s,m){const c=conta,b=store.get(recKey(s,m));if(!c||!b)return;const t=mil(b.t),n=nuvem[s.id]??1e9,g=b.g&&(typeof b.g==='string'?b.g:gravaTrajeto(b.g)),W=[];
  if(t<n)W.push({update:{name:noTrecho(s,'tempos',c.uid),fields:{nome:txt(c.nome),carro:txt(m.id),t:num(t),sp:{arrayValue:{values:b.sp.map(num)}}}}});

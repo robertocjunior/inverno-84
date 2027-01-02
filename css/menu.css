@@ -90,6 +90,9 @@ h1 b{font-weight:800;background:var(--hot);color:#160403;padding:.03em .14em .05
 #plista{display:grid;grid-template-columns:1fr 1fr;width:430px;max-width:100%;flex:0 1 auto;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#fff5 #0000;background:var(--painel);padding:6px;border-top:3px solid #ffffff2e}
 #plista button{text-align:left;padding:7px 14px;min-height:56px;border-bottom:1px solid var(--linha);border-left:5px solid #0000;line-height:1.1}#plista button:hover{background:#ffffff14}#plista button[aria-pressed=true]{background:var(--ice);color:#0c1420;border-left-color:var(--hot)}
 #plista button:focus-visible,body.pad #plista button:focus{outline:3px solid var(--hot);outline-offset:-3px}#plista b{font-size:20px}#plista i{display:flex;height:9px;margin-top:6px;transform:skewX(-30deg)}#plista u{flex:1;border-right:2px solid #0a121c}
+#piloto:not(.edita) .so-edita,body:not(.toque) .edita [data-volta]{display:none}
+#pnum{width:min(480px,100%);flex:0 1 auto;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#fff5 #0000;padding:16px 20px}.pmelhor h3{margin:0;font-size:18px;color:var(--dim);font-weight:600}.pmelhor strong{display:block;font-size:50px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums}.pmelhor p{margin:0;line-height:1.25}.pmelhor p b{display:block;font-size:22px}.pmelhor p span{font-size:17px;color:var(--dim)}
+#pnum dl{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin:14px 0 0}#pnum dl div{border-top:1px solid var(--linha);padding:7px 0}#pnum dt{font-size:16px;color:var(--dim);line-height:1.2}#pnum dd{margin:0;font-size:22px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .pconta{position:absolute;right:clamp(18px,5vw,72px);top:7vh;display:grid;gap:8px;width:210px}.pconta b{font-size:24px;line-height:1.1}#psalvo{color:var(--dim);font-size:16px;line-height:1.25;min-height:2.5em}
 
 /* duelos */

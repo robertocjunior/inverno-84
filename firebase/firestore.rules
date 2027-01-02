@@ -41,6 +41,13 @@ service cloud.firestore {
       allow create, update: if pilotoValido(uid);
     }
 
+    // Distância, tempo, corridas e batidas de cada jogador; só ele vê, e nada diminui
+    match /numeros/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if numerosValidos(uid);
+      allow update: if numerosValidos(uid) && naoDiminui();
+    }
+
     // Marca de administrador: cada um só vê a própria, e só o console do Firebase cria
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
@@ -61,6 +68,25 @@ service cloud.firestore {
         && d.macacao is string && d.macacao.matches('^[a-z0-9]{1,20}$')
         && d.luva is string && d.luva.matches('^[a-z0-9]{1,20}$')
         && d.sapato is string && d.sapato.matches('^[a-z0-9]{1,20}$');
+    }
+    function inteiro(d, k) {
+      return d.get(k, 0) is int && d.get(k, 0) >= 0 && d.get(k, 0) < 1000000000000;
+    }
+    function numerosValidos(uid) {
+      let d = request.resource.data;
+      return request.auth != null && request.auth.uid == uid
+        && d.keys().hasOnly(['metros', 'segundos', 'largadas', 'corridas', 'batidas', 'vitorias', 'vel', 'carros'])
+        && inteiro(d, 'metros') && inteiro(d, 'segundos') && inteiro(d, 'largadas') && inteiro(d, 'corridas')
+        && inteiro(d, 'batidas') && inteiro(d, 'vitorias') && inteiro(d, 'vel') && d.get('vel', 0) <= 400
+        && d.get('carros', {}) is map && d.get('carros', {}).size() <= 60;
+    }
+    function naoDiminui() {
+      let d = request.resource.data;
+      let a = resource.data;
+      return d.get('metros', 0) >= a.get('metros', 0) && d.get('segundos', 0) >= a.get('segundos', 0)
+        && d.get('largadas', 0) >= a.get('largadas', 0) && d.get('corridas', 0) >= a.get('corridas', 0)
+        && d.get('batidas', 0) >= a.get('batidas', 0) && d.get('vitorias', 0) >= a.get('vitorias', 0)
+        && d.get('vel', 0) >= a.get('vel', 0);
     }
     function presencaValida(uid) {
       let d = request.resource.data;

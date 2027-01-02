@@ -135,7 +135,7 @@ function hudVivo(gh){const v=vivo;if(mode!=='run'&&mode!=='count'){$('nome').hid
 /* ---------- Resultado e revanche ---------- */
 function fimVivo(t,nw){const v=vivo;v.fase='fim';v.fimMeu=mil(t);v.nw=nw;v.quer=false;$('vsai').hidden=true;fala({k:'fim',t:v.fimMeu});resultado()}
 function resultado(){const v=vivo,n=v.nome,a=v.fimMeu,b=v.fimRival,sabe=b!=null||v.caiu;
- if(sabe&&!v.contou){v.contou=true;if(b==null||a<b)v.pontos[0]++;else if(b<a)v.pontos[1]++}
+ if(sabe&&!v.contou){v.contou=true;if(b==null||a<b){v.pontos[0]++;contaVitoria()}else if(b<a)v.pontos[1]++}
  $('fd').textContent=(!sabe?`Aguardando ${n} chegar.`:b==null?`${n} saiu da corrida. Você venceu.`:a===b?'Empate.':a<b?`Você venceu ${n} por ${(b-a).toFixed(2).replace('.',',')} s.`:`${n} venceu por ${(a-b).toFixed(2).replace('.',',')} s.`)+(v.nw?' É o seu novo recorde no trecho.':'');
  $('placar').hidden=!sabe;$('placar').innerHTML=`Placar: ${esc(conta?.nome||'Você')} <b>${v.pontos[0]} x ${v.pontos[1]}</b> ${esc(n)}`;telaRevanche()}
 function telaRevanche(){const v=vivo,b=$('vrev');b.disabled=v.caiu||v.fimRival==null||v.quer;b.textContent=v.quer&&!v.caiu?`Aguardando ${v.nome}`:v.querRival&&!v.caiu?'Aceitar revanche':'Revanche'}
