@@ -104,7 +104,7 @@ function registraVeto(id,eu){const v=vivo;v.vetos.push({id,eu});v.ate=relogio()+
  if(sobra().length===1){v.fase='escolhido';blip(880,.4);setTimeout(()=>{if(vivo===v&&v.fase==='escolhido')faseCarro()},2500)}telaVeto()}
 function telaVeto(){const v=vivo;if(!v||tela!=='veto')return;const n=esc(v.nome),fim=v.fase==='escolhido',meu=v.fase==='veto'&&minhaVez();
  $('vtit').textContent='Duelo contra '+v.nome;$('vtxt').innerHTML=v.fase==='inicio'?'Preparando os trechos...':fim?`Vai ser em <b>${esc(nomeTrecho(sobra()[0]))}</b>.`:meu?'<b>Sua vez.</b> Elimine um trecho.':`Vez de ${n} eliminar um trecho.`;$('vtempo').hidden=v.fase!=='veto';$('vtempo').textContent=T_VETO+' s';
- $('vmapas').innerHTML=v.mapas.map(i=>{const s=STAGES.find(s=>s.id===i),x=v.vetos.find(x=>x.id===i);return`<button data-veta="${i}" class="${x?'fora':fim?'final':''}"${x||!meu?' disabled':''}><small>${s.grupo}</small><b>${s.name}</b><span>${x?'Eliminado por '+(x.eu?'você':n):`${s.piso}, ${km(s)}`}</span></button>`}).join('');if(meu&&$('vsai').hidden)foco()}
+ $('vmapas').innerHTML=v.mapas.map(i=>{const s=STAGES.find(s=>s.id===i),x=v.vetos.find(x=>x.id===i);return`<button data-veta="${i}" class="${x?'fora':fim?'final':''}"${x||!meu?' disabled':''}><small>${s.grupo}</small>${selosTrecho(s)}<b>${s.name}</b><span>${x?'Eliminado por '+(x.eu?'você':n):`${s.piso}, ${km(s)}`}</span></button>`}).join('');if(meu&&$('vsai').hidden)foco()}
 $('vmapas').onclick=e=>{const b=e.target.closest('[data-veta]');if(b&&!b.disabled)veta(b.dataset.veta)};
 
 /* ---------- Veículo ---------- */

@@ -11,17 +11,17 @@ let gasLargada=0;
 const input=()=>leControle(leToque({st:(K.r?1:0)-(K.l?1:0),th:K.up?1:0,br:K.dn?1:0,hb:K.hb?1:0}));
 
 /* ---------- Física ---------- */
-const C={},near={},GR=g=>[0,11,18,26,35,48][g]*M.vm/47;
+const C={},near={},GR=g=>[0,11,18,26,35,48][g]*rende().vm/47;
 function place(s,d=0){const[x,z,a]=T.side(s,d);Object.assign(C,{x,z,a,vx:0,vz:0,vy:0,w:0,st:0,y:T.gh(x,z),gy:0,air:0,p:0,r:0,ps:0,rs:0,sp:0,vf:0,vl:0,th:0,br:0,spin:0,shake:0,hit:0,gear:1,rpm:.2,pp:0,rr:0});C.gy=C.y;T.nr(x,z,near);C.s=near.s;C.d=near.d}
 function recover(){if(aula)aula.voltou=true;const s=clamp(C.s-6,PRE,T.fin);place(s);snapCam();tl=[null,null]}
 function phys(dt,i){
- const sa=Math.sin(C.a),ca=Math.cos(C.a);let vf=C.vx*sa+C.vz*ca,vl=-C.vx*ca+C.vz*sa;const S0=T.st,of=M.of||1,v=Math.hypot(vf,vl),k=clamp((Math.abs(C.d)-6)/4,0,1),gnd=C.air<.16,ag=C.ag=gnd?T.agua(C.x,C.z):0;
+ const sa=Math.sin(C.a),ca=Math.cos(C.a);let vf=C.vx*sa+C.vz*ca,vl=-C.vx*ca+C.vz*sa;const S0=T.st,R0=rende(),of=R0.of,v=Math.hypot(vf,vl),k=clamp((Math.abs(C.d)-6)/4,0,1),gnd=C.air<.16,ag=C.ag=gnd?T.agua(C.x,C.z):0;
  C.st+=(i.st-C.st)*Math.min(1,dt*(Math.abs(i.st)>.05?6.5:10));
  if(gnd){const sl=Math.atan2(vl,Math.abs(vf)+1);
-  vf+=i.th*M.ac*(1-Math.max(vf,0)/M.vm)*(1-k*.4)*dt;
+  vf+=i.th*R0.ac*(1-Math.max(vf,0)/R0.vm)*(1-k*.4)*dt;
   if(i.br)vf+=vf>.4?-M.bk*i.br*dt:vf>-8?-5*i.br*dt:0;if(i.hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),6.5*dt);
   vf*=Math.exp(-(.035+S0.dr*of+k*S0.off*of+ag*.75*of+(i.th?0:.12))*dt);vf-=C.pp*6*dt;if(v<.6&&!i.th&&!i.br)vf*=Math.exp(-6*dt);
-  const g=i.hb?1.1:M.gr-M.sl*i.th*Math.abs(C.st);const nl=vl*Math.exp(-g*(i.hb?1:S0.gr)*(1-ag*.35)*dt);if(i.th)vf+=(Math.abs(vl)-Math.abs(nl))*.42*Math.sign(vf||1);vl=nl;
+  const g=i.hb?1.1:R0.gr-M.sl*i.th*Math.abs(C.st);const nl=vl*Math.exp(-g*(i.hb?1:S0.gr)*(1-ag*.35)*dt);if(i.th)vf+=(Math.abs(vl)-Math.abs(nl))*.42*Math.sign(vf||1);vl=nl;
   const tw=-C.st*(i.hb?M.tw+.6:M.tw)*sst(0,9,v)*Math.sign(vf>-.5?1:-1)/(1+(v/46)**2);
   C.w+=(tw-C.w)*Math.min(1,dt*(i.hb?4.2:5.2));C.w-=sl*M.al*dt}
  C.a+=C.w*dt;const s2=Math.sin(C.a),c2=Math.cos(C.a);
@@ -52,7 +52,7 @@ function bate(ux,uz,pen,o,largo,s2,c2){C.x+=ux*pen;C.z+=uz*pen;const vn=C.vx*ux+
  C.vx=(C.vx-ux*vn*q)*k;C.vz=(C.vz-uz*vn*q)*k;C.w+=(ux*c2-uz*s2)*(f*(o>0?1.6:o<0?-1.6:.3)+(largo&&o>0?.07:0));if(f<=.12)return;contaBatida();amassa(ux,uz,o,f,largo);
  C.shake=Math.max(C.shake,f*1.3);C.hit=f;thud(f*1.4);for(let n=0;n<30*f;n++)spray(C.x+s2*o-ux,C.y+Math.random()*1.5,C.z+c2*o-uz,(Math.random()-.5)*7,Math.random()*3,(Math.random()-.5)*7,.55,1.2)}
 function robot(){const v=Math.max(C.vf,0),ls=C.s+7+v*.62,[x,z]=T.side(ls,0);let e=Math.atan2(x-C.x,z-C.z)-C.a;e=Math.atan2(Math.sin(e),Math.cos(e));
- let mv=M.vm;for(let d=0;d<v*2.6+10;d+=4){const k=Math.abs(T.K[clamp((C.s+d)/DS|0,0,T.n-1)]);if(k>.003)mv=Math.min(mv,Math.sqrt(12*Math.min(T.st.gr,1.2)/k+2*9*Math.max(0,d-6)))}
+ let mv=rende().vm;for(let d=0;d<v*2.6+10;d+=4){const k=Math.abs(T.K[clamp((C.s+d)/DS|0,0,T.n-1)]);if(k>.003)mv=Math.min(mv,Math.sqrt(12*Math.min(T.st.gr,1.2)/k+2*9*Math.max(0,d-6)))}
  return{st:clamp(-e*2.7,-1,1),th:v<mv-1?1:0,br:v>mv+2?1:0,hb:0}}
 
 /* ---------- Fluxo do jogo ---------- */

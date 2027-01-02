@@ -155,3 +155,12 @@ body.toque #opcoes .op{width:auto;max-width:none;grid-template-columns:1fr}#opco
 /* assistindo ao adversário: só o essencial por cima da corrida */
 #assiste{background:linear-gradient(0deg,#060a11b3,#060a1100 26%);justify-content:space-between}#assiste .painel{width:fit-content;padding:10px 18px}#assiste p{margin:0}#anome{font-size:26px;font-weight:700;line-height:1.15}#aeu{font-size:18px;color:var(--dim)}
 #anum{position:absolute;right:clamp(18px,5vw,72px);top:7vh;text-align:right;line-height:1;font-variant-numeric:tabular-nums}#atm{display:block;font-size:46px}#akm{font-size:22px;color:var(--ice)}body.toque #assiste #anum{top:14px;right:max(16px,env(safe-area-inset-right))}body.toque #atm{font-size:34px}
+
+/* selos de terreno */
+.selos{display:inline-flex;gap:3px;flex:none}.selo{width:25px;height:27px;background:center/contain no-repeat;flex:none}.selo.apagado{filter:saturate(.25) brightness(.6)}.selo.aceso{filter:drop-shadow(0 0 5px #ffe9a8)}
+#lista.mapa .selos{order:-1;min-width:53px;justify-content:flex-end}#lista.mapa b{margin-right:auto}#lista.carro b{margin-right:auto}
+#info dt .selos{vertical-align:middle;margin:-8px 0 -6px 8px}#info dt .selo{width:23px;height:25px}
+.terreno{display:flex;align-items:center;gap:9px;min-height:30px;margin:0 0 10px;font-size:17px;line-height:1.1;color:var(--dim)}.terreno.ok{color:#8fe3a8;font-weight:700}
+#stats i{display:flex}#stats s{display:block;height:100%;background:#7fdc9b}
+#vmapas button{position:relative}#vmapas .selos{position:absolute;top:8px;right:8px}
+body.toque #lista.mapa .selos,body.toque #lista.carro .selos{position:absolute;right:8px;top:7px;min-width:0}body.toque #lista:is(.mapa,.carro) button{position:relative;padding-right:66px}body.toque #lista .trava .selos{right:36px}body.toque #lista:is(.mapa,.carro) .trava{padding-right:96px}body.toque .terreno{font-size:15px;margin:0 0 6px}

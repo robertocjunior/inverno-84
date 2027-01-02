@@ -51,6 +51,8 @@ Os nomes de veículos e equipes são fictícios. Projeto de fã, sem vínculo co
 | M | Som |
 | Esc ou P | Pausa |
 
+Trechos e veículos têm selos de terreno: neve e gelo, lama e barro, praia, deserto, terra e pedra, asfalto. Com um selo em comum, o veículo ganha velocidade, arranque, aderência e perde menos fora da estrada; sem selo em comum, nada muda. As listas e o bônus ficam em `js/terrenos.js`.
+
 Horário e clima são sorteados a cada corrida e só mudam a luz, a visibilidade e o som. Traçado e aderência não mudam, então os tempos do ranking continuam comparáveis.
 
 Com a conta aberta, clique no seu nome, no canto do menu inicial, para ver o piloto e os números dele: melhor volta, distância, tempo de corrida e outros. **Editar piloto** troca capacete, macacão, luvas e sapatilhas. Tudo fica na conta; o carro ao lado é o da última corrida no aparelho.
