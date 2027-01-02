@@ -18,7 +18,7 @@ function audio(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||webki
  const ns=k=>{const n=AC.createBufferSource();n.buffer=nb;n.loop=true;n.connect(k);n.start()};
  au.eg=g(0,au.m);au.ef=f('lowpass',500,au.eg);const sh=AC.createWaveShaper();sh.curve=Float32Array.from({length:257},(_,i)=>Math.tanh((i/128-1)*3));sh.connect(au.ef);const pre=g(.4,sh);au.o=[os('sawtooth',pre),os('square',pre),os('sawtooth',pre)];
  au.wg=g(0,au.m);au.wf=f('bandpass',500,au.wg);ns(au.wf);au.sg=g(0,au.m);au.sf=f('bandpass',2300,au.sg);ns(au.sf);
- au.cg=g(0,au.m);au.cf=f('highpass',1800,au.cg);ns(au.cf);au.mg=g(.17,au.m);au.mf=f('lowpass',1100,au.mg);const dl=AC.createDelay(1);dl.delayTime.value=.45;const fb=g(.42,dl);dl.connect(fb);dl.connect(au.mf);au.dl=dl;au.nt=AC.currentTime+.1;au.st=0}
+ au.mg=g(.17,au.m);au.mf=f('lowpass',1100,au.mg);const dl=AC.createDelay(1);dl.delayTime.value=.45;const fb=g(.42,dl);dl.connect(fb);dl.connect(au.mf);au.dl=dl;au.nt=AC.currentTime+.1;au.st=0}
 const blip=(f,l,v=.2,t='square')=>{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+l);o.connect(g).connect(au.m);o.start();o.stop(AC.currentTime+l)};
 const thud=v=>{if(!AC)return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=au.nb;f.type='lowpass';f.frequency.value=260;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.35);s.connect(f).connect(g).connect(au.m);s.start();s.stop(AC.currentTime+.4)};
 const CH=[[45,57,60,64],[41,53,57,60],[36,55,60,64],[43,55,59,62]];

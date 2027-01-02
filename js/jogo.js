@@ -220,8 +220,8 @@ function step(dt){
  if(mode==='menu'&&!gar&&(C.s>T.fin||Math.abs(C.d)>25||(C.stk=sp<2?(C.stk||0)+dt:0)>2)){place(PRE+20);clearFx();snapCam()}
  if(mode==='end'&&C.s>T.fin+POST-120){C.vx=C.vz=0}
 }
-function sfx(){if(!AC)return;const t=AC.currentTime,on=mode==='run'||mode==='count',s=(p,v)=>p.setTargetAtTime(v,t,.04),sp=Math.hypot(C.vx,C.vz),hz=(38+C.rpm*118)*M.hz;s(au.eg.gain,on?.055+C.th*.075:0);s(au.ef.frequency,280+C.rpm*1500+C.th*700);s(au.o[0].frequency,hz);s(au.o[1].frequency,hz*.5);s(au.o[2].frequency,hz*1.507);
- s(au.cg.gain,(T.cl||T.st).chuva?.05:['areia','nevasca'].includes(T.cl?.tempo)?.028:0);s(au.sf.frequency,T.st.tom);s(au.wg.gain,on?.03+sp*.003:.03);s(au.wf.frequency,350+sp*14);s(au.sg.gain,on&&C.air<.16?clamp(Math.abs(C.vl)*.014+sp*(.0007+jeito().tre*.0018),0,.17):0);s(au.mg.gain,musica&&semTrilha?on?.1:.17:0);if(semTrilha)music()}
+function sfx(){if(!AC)return;const t=AC.currentTime,on=mode==='run'||mode==='count',s=(p,v)=>p.setTargetAtTime(v,t,.04),sp=Math.hypot(C.vx,C.vz),hz=(38+C.rpm*118)*M.hz,R=ambiente(on,sp);s(au.eg.gain,on?.055+C.th*.075:0);s(au.ef.frequency,(280+C.rpm*1500+C.th*700)*R[2]);s(au.o[0].frequency,hz);s(au.o[1].frequency,hz*R[0]);s(au.o[2].frequency,hz*R[1]);
+ s(au.sf.frequency,T.st.tom);s(au.wg.gain,on?.03+sp*.003:.03);s(au.wf.frequency,350+sp*14);s(au.sg.gain,on&&C.air<.16?clamp(Math.abs(C.vl)*.014+sp*(.0007+jeito().tre*.0018),0,.17):0);s(au.mg.gain,musica&&semTrilha?on?.1:.17:0);if(semTrilha)music()}
 let last=0,acc=0;
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;quadroMedida(raw);const dt=clamp(raw,.001,.05),t=now/1000;size();
  if(raw<.2&&document.visibilityState==='visible'){slow+=raw;if(++fc===90){if(slow/90>.0225){if(fx)fx--;else if(qH>216)qH=qH>270?270:216}fc=0;slow=0}}

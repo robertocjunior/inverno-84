@@ -174,6 +174,10 @@ Ao alterar um arquivo de `js/` ou `css/`, aumente o número em `?v=` no `index.h
 
 Cada piso muda a arrancada, a freada, a resposta do volante, a derrapagem e a trepidação (`JEITO`, em `js/jogo.js`). O barro é a referência. O clima não altera a aderência, para os tempos do ranking serem comparáveis.
 
+## Som do ambiente
+
+Vento, chuva, trovão, areia, mar, água, plateia, bichos, pneu, pedras e turbo são sintetizados em `js/ambiente.js`, sem arquivos de áudio. Cada veículo tem o próprio ronco (`RONCO`).
+
 ## Telemetria
 
 Com a permissão do jogador, o jogo envia desempenho das corridas e qualidade da conexão dos duelos (`js/telemetria.js`). A pergunta aparece uma vez, a chave fica em Opções e a lista completa está em `dados.html`. O banco recusa o envio de quem não permitiu, e desativar apaga o que foi enviado. Os dados aparecem no painel de administração, em **Desempenho**. Corridas em debug, com piloto automático ou do tutorial não são enviadas.
