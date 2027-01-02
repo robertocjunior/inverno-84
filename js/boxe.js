@@ -115,16 +115,18 @@ function medeCarro(){const m=medidas[M.id];if(m)return m;const V=car.pts;
 const sobeEm=z=>erg*(z-M.w[2])/(M.w[1]-M.w[2]),topo=(g,x,z)=>g.palma(x,z)+sobeEm(z);
 function ergueCarro(eu){if(!noBox()||!cena)return eu;erg=cena.sobe(calm?1:relogio()/1000);const L=M.w[1]-M.w[2],i=erg/L;return{...eu,y:eu.y-erg*M.w[2]/L,p:eu.p+i,gp:eu.gp+i}}
 /* lugar mais plano antes da largada, com o carro de frente para quem chega */
-function montaBox(){let bom=40,pior=9;for(let s=30;s<=50;s+=2){const[x,z,a]=T.side(s,0),u=Math.sin(a),v=Math.cos(a),h=(d,l)=>T.gh(x+u*d+v*l,z+v*d-u*l),m=h(0,0),e=Math.max(...[[3,0],[-3,0],[0,2.5],[0,-2.5],[2.6,2.5],[2.6,-2.5],[-2.6,2.5],[-2.6,-2.5]].map(p=>Math.abs(h(...p)-m)));if(e<pior-.01){pior=e;bom=s}}
+function lugarPlano(){let bom=40,pior=9;for(let s=30;s<=50;s+=2){const[x,z,a]=T.side(s,0),u=Math.sin(a),v=Math.cos(a),h=(d,l)=>T.gh(x+u*d+v*l,z+v*d-u*l),m=h(0,0),e=Math.max(...[[3,0],[-3,0],[0,2.5],[0,-2.5],[2.6,2.5],[2.6,-2.5],[-2.6,2.5],[-2.6,-2.5]].map(p=>Math.abs(h(...p)-m)));if(e<pior-.01){pior=e;bom=s}}
  clearFx();place(bom);C.a+=Math.PI;cam.g=cam.ox=cam.oy=0;
  const u=Math.sin(C.a),v=Math.cos(C.a),h=(d,l)=>T.gh(C.x+u*d+v*l,C.z+v*d-u*l);
+ return mat(...(m=>[[m[0],m[1],m[2]],[m[4],m[5],m[6]],[m[8],m[9],m[10]],[m[12],m[13],m[14]]])(carM({x:C.x,y:h(0,0)+.004,z:C.z,a:C.a,p:(h(2.6,0)-h(-2.6,0))/5.2,r:(h(0,2)-h(0,-2))/4})))}
+function montaBox(){const chao=lugarPlano();
  const p=paint(M,E),t=doTrecho(T.st),gar_=t.includes('neve')||t.includes('asfalto'),cor=t.includes('deserto')||t.includes('praia')?['#d9c08c','#f2e8d0']:[p.b===p.a?p.c:p.b,'#eef0ee'];
  const P=['#c98f68','#8a5a3c','#e2b48f','#6b4430','#b57a52'],H=['#1d1612','#3b2618','#5a3a20','#15171b'],i0=Math.random()*5|0;
  const roupaM=n=>({a:n%2?'#39434f':'#2b333d',b:cor[0],c:'#e9c63a',st:['ombros','lateral','peito','liso'][n]}),luv={a:'#1c1f25',b:'#e0702c',c:'#1c1f25'},bota={a:'#2a2420',b:'#15171b',c:'#3b332c'};
  const o=roupa('macacao',veste.macacao),l=roupa('luva',veste.luva),s=roupa('sapato',veste.sapato),chapa=roupa('capacete',veste.capacete);
  const g=medeCarro(),n=Object.fromEntries(Object.entries(SERVICOS).map(([k,L])=>[k,sorteiaBox(k,Object.keys(L).filter(v=>!NAO_CABE[v]?.includes(M.id)))])),ato=sorteiaBox('piloto',ATOS);erg=0;
  const J=Object.entries(n).map(([k,v])=>SERVICOS[k][v](g)),alto=Math.max(...J.map(f=>f.alto||0)),move=J.find(f=>f.sobe);
- cena={ato,n,J,g,sem:J.some(f=>f.sem),apoio:alto>0&&!move,sobe:move?move.sobe:()=>alto,gar:gar_,S:mat(...(m=>[[m[0],m[1],m[2]],[m[4],m[5],m[6]],[m[8],m[9],m[10]],[m[12],m[13],m[14]]])(carM({x:C.x,y:h(0,0)+.004,z:C.z,a:C.a,p:(h(2.6,0)-h(-2.6,0))/5.2,r:(h(0,2)-h(0,-2))/4}))),
+ cena={ato,n,J,g,sem:J.some(f=>f.sem),apoio:alto>0&&!move,sobe:move?move.sobe:()=>alto,gar:gar_,S:chao,
   lugar:guardaMalha((gar_?'g':'t')+cor,()=>(gar_?garagemMesh:tendaMesh)(...cor)),trecos:guardaMalha('x'+cor,()=>trecosMesh(cor[0],COR_BOX.escuro)),cadeira:guardaMalha('c'+o.id,()=>cadeiraMesh(o.b===o.a?o.c:o.b)),casco:guardaMalha('h'+chapa.id,()=>cascoMesh(chapa)),
   piloto:{c:guardaMalha(['p',o.id,l.id,s.id].join(),()=>corpoMesh(o,l,s)),r:guardaMalha('r'+o.id,()=>rostoMesh('#d2a07a','#2b1c12',{a:o.a,b:o.b}))},
   mec:[0,1,2,3].map(n=>({c:guardaMalha(['m',n,cor].join(),()=>corpoMesh(roupaM(n),luv,bota)),r:guardaMalha(['f',n,i0,cor].join(),()=>rostoMesh(P[(n+i0)%5],H[(n+i0)%4],n===2?null:{a:cor[0],b:'#15171b'}))}))}}

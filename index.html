@@ -17,10 +17,10 @@
 <meta property="og:description" content="Rally contra o relógio no navegador, da neve da Lapônia ao barro do Brasil.">
 <meta property="og:image" content="https://robertocjunior.github.io/inverno-84/img/juparana.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/jogo.css?v=73">
-<link rel="stylesheet" href="css/menu.css?v=73">
-<link rel="stylesheet" href="css/debug.css?v=73">
-<link rel="stylesheet" href="css/celular.css?v=73">
+<link rel="stylesheet" href="css/jogo.css?v=74">
+<link rel="stylesheet" href="css/menu.css?v=74">
+<link rel="stylesheet" href="css/debug.css?v=74">
+<link rel="stylesheet" href="css/celular.css?v=74">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -132,12 +132,22 @@
 <section id="duelos" class="screen" hidden>
   <h2>Duelos</h2><p class="lead">Convide quem está online para correr ao vivo, ou corra contra o fantasma do campeão de cada trecho.</p>
   <div class="colunas rola"><div id="online" class="ldu painel"></div><div id="ldu" class="ldu painel"></div></div>
-  <div class="row"><button class="go" id="bcampeao">Desafiar campeão</button><button class="alt" data-volta data-foco>Voltar</button></div>
+  <div class="row"><button class="go" id="bcampeao">Desafiar campeão</button><button class="alt" id="bformato" title="Vale para os seus convites"></button><button class="alt" data-volta data-foco>Voltar</button></div>
 </section>
 <section id="veto" class="screen" hidden>
   <h2 id="vtit"></h2><p class="lead"><span id="vtxt" role="status"></span> <b id="vtempo"></b></p>
   <div id="vmapas"></div>
   <div class="row"><button class="alt" data-volta>Sair do duelo</button></div>
+</section>
+<section id="camp" class="screen" hidden>
+  <h2 id="ctit"></h2><p class="lead"><span id="ctxt" role="status"></span> <b id="ctempo"></b></p>
+  <ol id="clista" class="trechos painel"></ol>
+  <div class="row"><button class="alt" data-volta>Sair do duelo</button></div>
+</section>
+<section id="podio" class="screen" hidden>
+  <p class="novo" id="pdfaixa"></p><h2 id="pdnome"></h2><p id="pdsub" class="lead"></p>
+  <ol id="pdlista" class="trechos painel"></ol>
+  <div class="row"><button class="go" id="pdrev">Revanche</button><button class="alt" id="pdfim">Sair do duelo</button></div>
 </section>
 <section id="vespera" class="screen" hidden><p id="vesp" role="status"></p><button class="alt" data-volta>Sair do duelo</button></section>
 <section id="pause" class="screen" hidden>
@@ -172,39 +182,40 @@
   <div class="row solo"><button class="go" data-a="re">Correr de novo</button><button class="alt" data-a="next">Próximo trecho</button><button class="alt" data-a="mapa">Trocar trecho</button><button class="alt" data-a="carro">Trocar veículo</button><button class="alt" data-a="titulo">Menu inicial</button></div>
 </section>
 
-<script src="js/base.js?v=73"></script>
-<script src="js/toque.js?v=73"></script>
-<script src="js/trechos.js?v=73"></script>
-<script src="js/clima.js?v=73"></script>
-<script src="js/shaders.js?v=73"></script>
-<script src="js/sprites.js?v=73"></script>
-<script src="js/carros.js?v=73"></script>
-<script src="js/terrenos.js?v=73"></script>
-<script src="js/pista.js?v=73"></script>
-<script src="js/vida.js?v=73"></script>
-<script src="js/efeitos.js?v=73"></script>
-<script src="js/lente.js?v=73"></script>
-<script src="js/falas.js?v=73"></script>
-<script src="js/vozes.js?v=73"></script>
-<script src="js/musica.js?v=73"></script>
-<script src="js/dano.js?v=73"></script>
-<script src="js/comandos.js?v=73"></script>
-<script src="js/controle.js?v=73"></script>
-<script src="js/ambiente.js?v=73"></script>
-<script src="js/jogo.js?v=73"></script>
-<script src="js/conta.js?v=73"></script>
-<script src="js/piloto.js?v=73"></script>
-<script src="js/numeros.js?v=73"></script>
-<script src="js/duelo.js?v=73"></script>
-<script src="js/aula.js?v=73"></script>
-<script src="js/vivo.js?v=73"></script>
-<script src="js/tempos.js?v=73"></script>
-<script src="js/circuitos.js?v=73"></script>
-<script src="js/rota.js?v=73"></script>
-<script src="js/boxe.js?v=73"></script>
-<script src="js/telemetria.js?v=73"></script>
-<script src="js/menu.js?v=73"></script>
-<script src="js/creditos.js?v=73"></script>
-<script src="js/debug.js?v=73"></script>
+<script src="js/base.js?v=74"></script>
+<script src="js/toque.js?v=74"></script>
+<script src="js/trechos.js?v=74"></script>
+<script src="js/clima.js?v=74"></script>
+<script src="js/shaders.js?v=74"></script>
+<script src="js/sprites.js?v=74"></script>
+<script src="js/carros.js?v=74"></script>
+<script src="js/terrenos.js?v=74"></script>
+<script src="js/pista.js?v=74"></script>
+<script src="js/vida.js?v=74"></script>
+<script src="js/efeitos.js?v=74"></script>
+<script src="js/lente.js?v=74"></script>
+<script src="js/falas.js?v=74"></script>
+<script src="js/vozes.js?v=74"></script>
+<script src="js/musica.js?v=74"></script>
+<script src="js/dano.js?v=74"></script>
+<script src="js/comandos.js?v=74"></script>
+<script src="js/controle.js?v=74"></script>
+<script src="js/ambiente.js?v=74"></script>
+<script src="js/jogo.js?v=74"></script>
+<script src="js/conta.js?v=74"></script>
+<script src="js/piloto.js?v=74"></script>
+<script src="js/numeros.js?v=74"></script>
+<script src="js/duelo.js?v=74"></script>
+<script src="js/aula.js?v=74"></script>
+<script src="js/vivo.js?v=74"></script>
+<script src="js/tempos.js?v=74"></script>
+<script src="js/circuitos.js?v=74"></script>
+<script src="js/rota.js?v=74"></script>
+<script src="js/boxe.js?v=74"></script>
+<script src="js/campeonato.js?v=74"></script>
+<script src="js/telemetria.js?v=74"></script>
+<script src="js/menu.js?v=74"></script>
+<script src="js/creditos.js?v=74"></script>
+<script src="js/debug.js?v=74"></script>
 </body>
 </html>

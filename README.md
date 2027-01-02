@@ -139,6 +139,8 @@ Antes de largar, o carro aparece no box, com os mecânicos, o piloto e o placar 
 
 **Ao vivo:** em **Duelos**, convide quem está online. Os dois eliminam trechos, um de cada vez, até sobrar um; depois cada um escolhe o veículo, e a pintura é sorteada. Na pista, o adversário aparece como fantasma, em tempo real.
 
+**Campeonato ao vivo:** o botão **Formato**, em **Duelos**, troca o convite para um campeonato de 3 ou 5 trechos. Cada um escolhe um veículo, que vale até o fim, e o jogo sorteia os trechos depois, para dividir a vantagem de terreno entre os dois (`sorteiaTrechos`, pelos tempos de `js/tempos.js`). Cada trecho vencido vale um ponto, a soma dos tempos desempata e o pódio mostra os dois pilotos.
+
 O Firestore só entrega o convite. Depois disso, os dois navegadores trocam dados direto, por WebRTC sobre UDP, sem servidor no meio. Um servidor STUN público informa a cada lado o próprio endereço. Algumas redes bloqueiam conexão direta; nesse caso, o jogo avisa. Quem joga um duelo ao vivo fica com o endereço IP visível para o adversário.
 
 Quem chega mais de 5 segundos na frente passa a assistir à corrida do outro, com a câmera atrás do carro dele, até ele terminar.
@@ -166,6 +168,7 @@ Quem chega mais de 5 segundos na frente passa a assistir à corrida do outro, co
 | `js/conta.js` | Login, envio de tempos e ranking |
 | `js/duelo.js` | Duelos, fantasma do adversário e placar |
 | `js/vivo.js` | Duelo ao vivo: convite, conexão direta, escolhas e sincronia |
+| `js/campeonato.js` | Campeonato ao vivo: sorteio equilibrado, placar e pódio |
 | `js/menu.js` | Menu, seleção e opções |
 
 Ao alterar um arquivo de `js/` ou `css/`, aumente o número em `?v=` no `index.html` para o navegador não usar a versão antiga.

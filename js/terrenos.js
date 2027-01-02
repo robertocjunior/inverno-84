@@ -29,4 +29,5 @@ function rende(c=M,s=T.st){if(c!==rendC||s!==rendS){rendC=c;rendS=s;rendV=combin
 const SELOS={};for(const[k,[,cor,ic]]of Object.entries(TERRENOS))SELOS[k]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 44"><path d="M20 1.500 38 11.800v20.400L20 42.500 2 32.200V11.800z" fill="${cor}" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linejoin="round"/>${ic.replace(' id="r"','')}</svg>`);
 const selo=(t,luz='')=>`<em class="selo ${luz}" role="img" title="${TERRENOS[t][0]}" aria-label="${TERRENOS[t][0]}" style="background-image:url(&quot;${SELOS[t]}&quot;)"></em>`;
 const selosTrecho=s=>`<span class="selos">${doTrecho(s).map(t=>selo(t)).join('')}</span>`;
+const selosVeiculo=c=>`<span class="selos">${doCarro(c).map(t=>selo(t)).join('')}</span>`;
 const selosCarro=(c,s)=>`<span class="selos">${doCarro(c).map(t=>selo(t,doTrecho(s).includes(t)?'aceso':'apagado')).join('')}</span>`;

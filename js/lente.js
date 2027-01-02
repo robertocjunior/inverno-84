@@ -112,7 +112,7 @@ const AR={chuva:{uWind:[-3.4,-1.2],uCai:15,uObt:.019,uRaio:.0052,uBal:.1,uAl:.75
  nevasca:{uWind:[-11,-3],uCai:2.4,uObt:.009,uRaio:.016,uBal:.5,uAl:.95,uMac:.4,uTom:[1.2,1.2,1.2],n:7000},areia:{uWind:[-19,-6],uCai:.5,uObt:.011,uRaio:.007,uBal:.3,uAl:.75,uMac:.7,uTom:[1.35,1.,.52],n:6500}};
 function climaHD(st,G,t){const k=st.chuva?'chuva':st.vaga?null:AR[st.tempo]?st.tempo:st.snow>0?'neve':null;if(!k)return;const{n,...o0}=AR[k],o={uEsc:1,uRaj:0,...o0},mv=mode==='menu'||mode==='end'?.35:1,px=[cv.width,cv.height];
  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.hd.b);gl.viewport(0,0,cv.width,cv.height);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);tex(8,FB.s.d);
- use(pPart,{...G,...o,uVel:[C.vx*mv,0,C.vz*mv],uPxs:px,uAbr:noBox()?5.2:0});gl.bindVertexArray(snowV.q);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Math.floor(n*clamp(st.snow,.2,1)));
+ use(pPart,{...G,...o,uVel:[C.vx*mv,0,C.vz*mv],uPxs:px,uAbr:naCena()?5.2:0});gl.bindVertexArray(snowV.q);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Math.floor(n*clamp(st.snow,.2,1)));
  /* chuva ao longe: a mesma queda numa caixa maior, em fios mais apagados */
  if(k==='chuva'){use(pPart,{uEsc:1.7,uAl:.6,uRaio:.012,uObt:.03,uTom:[1.45,1.5,1.58]});gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,7000)}
  if(k==='chuva'){passoResp(t);gl.bindBuffer(gl.ARRAY_BUFFER,rB);gl.bufferSubData(gl.ARRAY_BUFFER,0,rD);use(pResp,{...G,uPxs:px});gl.bindVertexArray(rV);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,RN)}
