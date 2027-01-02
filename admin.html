@@ -8,9 +8,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Administração, Inverno 84</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=68">
+<link rel="stylesheet" href="css/admin.css?v=69">
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="js/admin.js?v=68" defer></script>
+<script src="js/admin.js?v=69" defer></script>
 </head>
 <body>
 <header><h1>Administração</h1><a href="./">Voltar ao jogo</a></header>
@@ -19,6 +19,18 @@
   <h2>Modo debug</h2>
   <p>Escolha qualquer pista, veículo, hora e tempo. Dirija ou deixe o piloto automático correr, com informações na tela. Nenhum tempo é gravado.</p>
   <a class="go" href="./?debug=1">Abrir em modo debug</a>
+</section>
+<section id="desempenho" class="caixa" hidden>
+  <div class="topo"><h2>Desempenho</h2><button id="atualiza">Atualizar</button></div>
+  <p id="dtxt" class="dica" role="status"></p>
+  <div id="dados" hidden>
+    <h3>Trechos</h3><div class="larga"><table id="ttrechos"></table></div>
+    <h3>Onde caem os quadros</h3><p class="dica">Da largada, à esquerda, até a chegada. Quanto mais alta a barra, mais quedas naquele ponto.</p><div id="mapas"></div>
+    <h3>Aparelhos</h3><div class="larga"><table id="taparelhos"></table></div>
+    <h3>Duelos ao vivo</h3><div class="larga"><table id="tduelos"></table></div>
+    <h3>Últimas corridas</h3><div class="larga"><table id="tcorridas"></table></div>
+    <h3>Erros de código</h3><div class="larga"><table id="terros"></table></div>
+  </div>
 </section>
 <section id="porta" hidden>
   <p>Para gerenciar os jogadores, confirme com a conta Google dona do projeto. A autorização vale por uma hora, só nesta aba, e não fica guardada.</p>

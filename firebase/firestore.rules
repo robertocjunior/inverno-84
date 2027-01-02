@@ -55,6 +55,18 @@ service cloud.firestore {
       allow update: if circuitosValidos(uid) && request.resource.data.v.keys().hasAll(resource.data.v.keys());
     }
 
+    // Escolha de cada jogador sobre o envio de telemetria
+    match /preferencias/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if preferenciaValida(uid);
+    }
+    // Desempenho das corridas e conexão dos duelos: só entra com a permissão ligada, só administrador lê, o dono pode apagar
+    match /telemetria/{id} {
+      allow read: if administrador();
+      allow create, update: if telemetriaValida(id);
+      allow delete: if request.auth != null && id.split('_')[0] == request.auth.uid;
+    }
+
     // Marca de administrador: cada um só vê a própria, e só o console do Firebase cria
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
@@ -65,6 +77,27 @@ service cloud.firestore {
         && request.auth.uid == uid
         && nome is string
         && nome + '@inverno84.game' == request.auth.token.email;
+    }
+    function administrador() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function preferenciaValida(uid) {
+      let d = request.resource.data;
+      return request.auth != null && request.auth.uid == uid
+        && d.keys().hasOnly(['telemetria', 'em'])
+        && d.telemetria is bool
+        && d.em == request.time;
+    }
+    function telemetriaValida(id) {
+      let d = request.resource.data;
+      return dono(d.uid, d.nome)
+        && d.keys().hasOnly(['uid', 'nome', 'tipo', 'd', 'em'])
+        && d.tipo in ['c', 'd']
+        && id.matches('^[A-Za-z0-9]+_' + d.tipo + '(1?[0-9])$')
+        && id.split('_')[0] == d.uid
+        && d.d is string && d.d.size() <= 12000
+        && d.em == request.time
+        && get(/databases/$(database)/documents/preferencias/$(d.uid)).data.telemetria == true;
     }
     function pilotoValido(uid) {
       let d = request.resource.data;
