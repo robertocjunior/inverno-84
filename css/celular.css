@@ -11,9 +11,9 @@ body.toque button{transition:scale .1s}body.toque button:active:not(:disabled){s
 /* voltar: seta no canto, ao lado do título */
 body.toque .screen:not(#titulo,#pause,#fim,#veto,#vsai,#convite)>h2{padding-left:84px;min-height:44px;line-height:44px;font-size:32px}
 body.toque .screen:not(#titulo,#pause,#fim,#veto,#vsai,#convite)>h2::before{left:56px;top:8px;bottom:8px}
-body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#sel) [data-volta]{font-size:0;width:46px;height:44px;min-height:0;padding:0;margin:0}
-body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos) [data-volta]{position:absolute;top:12px;left:max(16px,env(safe-area-inset-left))}
-body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#sel) [data-volta]::after{content:"";position:absolute;left:19px;top:15px;width:13px;height:13px;border:solid var(--ice);border-width:0 0 4px 4px;transform:rotate(45deg)}
+body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#sel) [data-volta]{font-size:0;width:46px;height:44px;min-height:0;padding:0;margin:0}
+body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto) [data-volta]{position:absolute;top:12px;left:max(16px,env(safe-area-inset-left))}
+body.toque :is(#opcoes,#recordes,#creditos,#conta,#novasenha,#tutorial,#duelos,#piloto,#sel) [data-volta]::after{content:"";position:absolute;left:19px;top:15px;width:13px;height:13px;border:solid var(--ice);border-width:0 0 4px 4px;transform:rotate(45deg)}
 body.toque .screen>h2+.lead{margin:0}
 
 /* blocos do menu inicial e da pausa */
@@ -71,6 +71,13 @@ body.toque:not(.compad) .comandos,body.toque [data-cmdaba]{display:none}body.toq
 /* pausa */
 body.toque #pause h2{font-size:34px}body.toque #pause .menu:not(.op){margin:auto 0 0}body.toque #pause .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:0 0 auto}body.toque.pad #pause .op{display:none}body.toque #pause .op button{height:58px}
 
+/* piloto: cartões embaixo, como na escolha de veículo */
+body.toque #piloto{gap:8px;background:linear-gradient(0deg,#060a11e6,#060a1100 40%,#060a1100 75%,#060a11b3)}body.toque #piloto .row{display:contents}body.toque #piloto .dica{display:none}
+body.toque #pabas{order:2;margin-top:auto;gap:6px}body.toque #pabas button{min-height:42px;font-size:18px;padding:2px 14px}
+body.toque #plista{order:3;display:flex;gap:8px;width:100%;height:70px;flex:none;padding:0;background:none;border:0;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain}
+body.toque #plista button{flex:0 0 130px;height:70px;padding:10px 16px;background:var(--b);border:0;border-top:4px solid #ffffff40}body.toque #plista button[aria-pressed=true]{background:var(--ice);border-color:var(--hot)}body.toque:not(.pad) #plista button:focus-visible{outline:0}body.toque #plista i{height:12px}
+body.toque .pconta{top:12px;right:max(16px,env(safe-area-inset-right));width:160px;padding:8px 14px;gap:6px}body.toque .pconta .alt{min-height:42px;font-size:17px;padding:2px 10px}body.toque #psalvo{font-size:14px;line-height:1.15;min-height:0}
+
 /* chegada, duelos e veto */
 body.toque #fim>h2{font-size:44px;padding-left:34px}body.toque #fim>.row{flex-wrap:nowrap;gap:10px}body.toque #fim>.row button{flex:1 1 auto;padding-inline:10px;white-space:nowrap;min-height:54px;font-size:18px}body.toque #fim>.row .go{font-size:23px}body.toque #fim .lead{font-size:18px}
 body.toque .fimt{flex-wrap:nowrap}body.toque #fim .painel{padding:8px 16px}body.toque #rank{width:min(420px,56vw)}body.toque #split td{padding-block:3px}
@@ -84,7 +91,7 @@ body.toque #rolarec{width:100%;flex:1 1 0}body.toque #tabela td{padding-block:6p
 body.toque .ficha{width:min(700px,100%);grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px}body.toque .ficha>:is(p,.row){grid-column:1/-1;margin:0}body.toque .ficha .lead{font-size:16px;line-height:1.25}body.toque .ficha input{min-height:46px;font-size:19px}body.toque .erro{min-height:0}
 
 /* sem controle ligado, nada fica marcado: o toque já mostra o que foi apertado */
-body.toque:not(.pad) :is(.go,.alt,.rank button,.ldu button,#abas button):focus-visible::before{box-shadow:none}
+body.toque:not(.pad) :is(.go,.alt,.rank button,.ldu button,#abas button,#pabas button):focus-visible::before{box-shadow:none}
 body.toque:not(.pad) #modulos button:focus-visible{color:inherit}body.toque:not(.pad) #modulos button:focus-visible::before{background:var(--b);border-color:var(--azul)}body.toque:not(.pad) #modulos button:focus-visible :is(span,em){color:var(--dim)}body.toque:not(.pad) #modulos button:focus-visible em{color:#8fe6c3}
 body.toque:not(.pad) #vmapas button:not(:disabled):not(:active):is(:hover,:focus-visible){background:var(--b);color:inherit}body.toque:not(.pad) #vmapas button:not(:active):is(:hover,:focus-visible) :is(small,span){color:var(--dim)!important}
 body.toque #fim .rank li{min-height:32px}body.toque #fim .rank button{min-height:31px}body.toque #fim{gap:7px}

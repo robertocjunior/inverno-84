@@ -84,7 +84,7 @@ const cam={p:[0,0,0],t:[0,0,0],a:0,f:1.1,d:0},mul=(a,b)=>{const o=new Float32Arr
 const snapCam=()=>{cam.a=C.a;cam.y=null;cam.shot=0;cam.ox=cam.oy=0};
 /* olhar em volta: arrastar com o mouse, Q e E, ou o direcional direito; a roda muda a distância */
 Object.assign(cam,{ox:0,oy:0,px:0,py:0,zo:clamp(store.get('zoom')||1,.7,1.8),mexe:false,solta:9});
-const naTela=e=>!e.target.closest?.('button,#lista,#tabela,#tq,#lado,a')&&(mode!=='pause');
+const naTela=e=>!e.target.closest?.('button,#lista,#plista,#tabela,#tq,#lado,a')&&(mode!=='pause');
 addEventListener('pointerdown',e=>{if(e.button<3&&naTela(e)){cam.mexe=true;cam.id=e.pointerId;cam.solta=0;cam.mx=e.clientX;cam.my=e.clientY}});
 addEventListener('pointermove',e=>{if(!cam.mexe||e.pointerId!==cam.id)return;if(!e.buttons){cam.mexe=false;return}cam.ox-=(e.clientX-cam.mx)*.006;cam.oy=clamp(cam.oy+(e.clientY-cam.my)*.004,-.5,1.2);cam.mx=e.clientX;cam.my=e.clientY;cam.solta=0});
 for(const n of['pointerup','pointercancel','blur'])addEventListener(n,e=>{if(n==='blur'||e.pointerId===cam.id)cam.mexe=false});
@@ -110,7 +110,8 @@ function size(){const dp=Math.min(devicePixelRatio||1,2),cw=Math.max(2,innerWidt
  const b2=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b2);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,FB.c.t,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,FB.s.d,0);FB.f={b:b2}}
 function camera(dt,t){olhar(dt);
  const f=[Math.sin(C.a),Math.cos(C.a)],sp=Math.hypot(C.vx,C.vz);let fov=1.02+.3*sst(8,46,sp);
- if(mode==='menu'||mode==='end'){cam.shot-=dt;if(cam.shot<=0){cam.shot=9;cam.k=((cam.k??-1)+1)%3}
+ if(noPiloto())fov=camPiloto(dt);
+ else if(mode==='menu'||mode==='end'){cam.shot-=dt;if(cam.shot<=0){cam.shot=9;cam.k=((cam.k??-1)+1)%3}
   if(gar&&cam.solta>2.5)cam.g+=dt*(calm?0:.3);const k=gar?1:cam.k,an=C.a+(gar?.7+cam.g:[2.45,-.5,.95][k]+Math.sin(t*.13)*.25)+cam.ox+cam.px,R0=(passo()>=0?8.8:[7,7.5,6.2][k])*clamp((M.cam.tras+2.6)/4.6,.95,1.3)*cam.zo,R=gar?Math.min(R0,6.8/Math.abs(Math.sin(an-C.a)+1e-6)):R0;/* parado, não passa da cerca */const x=C.x+Math.sin(an)*R,z=C.z+Math.cos(an)*R;
   cam.p=[x,Math.max(T.gh(x,z)+.55,C.y+[1.3,1.1,.9][k]+Math.sin(clamp(cam.oy+cam.py,-.25,1.2))*R),z];const sh=innerWidth>innerHeight?(passo()<0?1.9:.3):0,rx=-(cam.p[2]-C.z)/R,rz=(cam.p[0]-C.x)/R;cam.t=[C.x-rx*-sh,C.y+1.0,C.z-rz*-sh];fov=.95}
  else{const va=sp>4&&C.vf>0?Math.atan2(C.vx,C.vz):C.a;let ta=C.a+Math.atan2(Math.sin(va-C.a),Math.cos(va-C.a))*.55;let da=ta-cam.a;da=Math.atan2(Math.sin(da),Math.cos(da));cam.a+=da*(1-Math.exp(-dt*6));
@@ -141,9 +142,9 @@ function render(t,ghost){
  /* sombra do carro vista do sol */
  {const L=st.sun,X=norm([L[2],0,-L[0]]),Y=[L[1]*X[2]-L[2]*X[1],L[2]*X[0]-L[0]*X[2],L[0]*X[1]-L[1]*X[0]],c=G.uCarP,q=v=>v[0]*c[0]+v[1]*c[1]+v[2]*c[2];G.uLX=X;G.uLY=Y;
   const k=1/4,z=-1/30;gl.bindFramebuffer(gl.FRAMEBUFFER,CS.b);gl.viewport(0,0,CS.n,CS.n);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);
-  drawCar(eu,new Float32Array([X[0]*k,Y[0]*k,L[0]*z,0,X[1]*k,Y[1]*k,L[1]*z,0,X[2]*k,Y[2]*k,L[2]*z,0,-q(X)*k,-q(Y)*k,-q(L)*z,1]),0,undefined,pSomb);tex(10,CS.t)}
+  const VS=new Float32Array([X[0]*k,Y[0]*k,L[0]*z,0,X[1]*k,Y[1]*k,L[1]*z,0,X[2]*k,Y[2]*k,L[2]*z,0,-q(X)*k,-q(Y)*k,-q(L)*z,1]);drawCar(eu,VS,0,undefined,pSomb);if(noPiloto())drawPiloto(VS,pSomb);tex(10,CS.t)}
  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.s.b);gl.viewport(0,0,W,Hh);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);tex(3,T.lt);
- use(pCar,G);drawCar(eu,vp);VP=vp;
+ use(pCar,G);drawCar(eu,vp);if(noPiloto())drawPiloto(vp);VP=vp;
  const vd=Math.min(560,3.6/st.dens),bk=mode==='menu'||mode==='end'?vd:70,r0=clamp((P[2]-bk-T.zA)/ROW|0,0,T.rows-2),r1=clamp((P[2]+vd-T.zA)/ROW|0,r0+1,T.rows-1);
  use(pTer,{...G,uLMZ:[T.zA,T.LH]});gl.bindVertexArray(T.tv);gl.drawElements(gl.TRIANGLES,(r1-r0)*(COLS-1)*6,gl.UNSIGNED_INT,r0*(COLS-1)*24);
  const S=T.spr,lb=z=>{let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].z<z?a=m+1:b=m}return a},i0=lb(P[2]-bk),i1=lb(P[2]+vd);

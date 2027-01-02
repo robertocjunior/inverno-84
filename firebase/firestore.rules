@@ -35,6 +35,12 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == de;
     }
 
+    // Roupa do piloto de cada jogador
+    match /pilotos/{uid} {
+      allow get: if request.auth != null;
+      allow create, update: if pilotoValido(uid);
+    }
+
     // Marca de administrador: cada um só vê a própria, e só o console do Firebase cria
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
@@ -45,6 +51,16 @@ service cloud.firestore {
         && request.auth.uid == uid
         && nome is string
         && nome + '@inverno84.game' == request.auth.token.email;
+    }
+    function pilotoValido(uid) {
+      let d = request.resource.data;
+      return dono(uid, d.nome)
+        && d.keys().hasOnly(['nome', 'capacete', 'macacao', 'luva', 'sapato'])
+        && d.keys().hasAll(['nome', 'capacete', 'macacao', 'luva', 'sapato'])
+        && d.capacete is string && d.capacete.matches('^[a-z0-9]{1,20}$')
+        && d.macacao is string && d.macacao.matches('^[a-z0-9]{1,20}$')
+        && d.luva is string && d.luva.matches('^[a-z0-9]{1,20}$')
+        && d.sapato is string && d.sapato.matches('^[a-z0-9]{1,20}$');
     }
     function presencaValida(uid) {
       let d = request.resource.data;

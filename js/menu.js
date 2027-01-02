@@ -1,17 +1,19 @@
 'use strict';
 /* ---------- Telas ----------
    titulo > mapa > carro > pintura > corrida. gar liga o carro parado girando; fora dele o carro anda sozinho no trecho escolhido */
-let tela='titulo',aba={},troca=0;
+let tela='titulo',aba={},troca=0,era0='';
 const PASSOS=[['mapa','Trecho'],['carro','Veículo'],['pintura','Pintura']],passo=()=>PASSOS.findIndex(p=>p[0]===tela);
 const km=s=>(s.len/1000).toFixed(1).replace('.',',')+' km';
 const melhor=s=>CARS.reduce((a,c)=>{const b=store.get(recKey(s,c));return b&&(!a||b.t<a.t)?{t:b.t,c}:a},null);
-function show(m){mode=m;if(m==='pause')$('ptx').textContent=`${T.st.name}, ${M.name}`;document.body.classList.toggle('run',m==='run'||m==='count');for(const k of['titulo','opcoes','recordes','conta','duelos','novasenha','tutorial','creditos','convite','veto','vespera'])$(k).hidden=m!=='menu'||tela!==k;$('sel').hidden=m!=='menu'||passo()<0;$('pause').hidden=m!=='pause';$('fim').hidden=m!=='end';$('hud').hidden=!(m==='run'||m==='count')}
+function show(m){mode=m;if(m==='pause')$('ptx').textContent=`${T.st.name}, ${M.name}`;document.body.classList.toggle('run',m==='run'||m==='count');for(const k of['titulo','opcoes','recordes','conta','piloto','duelos','novasenha','tutorial','creditos','convite','veto','vespera'])$(k).hidden=m!=='menu'||tela!==k;$('sel').hidden=m!=='menu'||passo()<0;$('pause').hidden=m!=='pause';$('fim').hidden=m!=='end';$('hud').hidden=!(m==='run'||m==='count')}
 function passeio(){clearFx();place(PRE+20+Math.random()*T.st.len*.6);C.vx=Math.sin(C.a)*22;C.vz=Math.cos(C.a)*22;snapCam()}
-function abre(t){encerraAula();dano=null;const era=gar;tela=t;if(t!=='carro'&&t!=='pintura')duelo=null;if(vivo||!PASSOS.some(p=>p[0]===t))campeao=false;gar=t==='carro'||t==='pintura';cala();clearTimeout(troca);load(cur);
- if(gar){if(!era||mode!=='menu'){clearFx();place(PRE+24);cam.g=0}}else if(era||mode!=='menu'||T.st!==abre.st)passeio();abre.st=T.st;
+/* a tela do piloto usa sempre um trecho de dia, para as cores aparecerem certas */
+const DE_DIA=STAGES.find(s=>s.id==='fafe');
+function abre(t){if(t==='conta'&&conta)t='piloto';else if(t==='piloto'&&!conta)t='conta';encerraAula();dano=null;const era=gar;tela=t;if(t!=='carro'&&t!=='pintura')duelo=null;if(vivo||!PASSOS.some(p=>p[0]===t))campeao=false;gar=t==='carro'||t==='pintura'||t==='piloto';cala();clearTimeout(troca);if(t!=='piloto')load(cur);else if(T.st!==DE_DIA)build(DE_DIA);if(t!==era0)camP.r=0;era0=t;
+ if(gar){if(!era||mode!=='menu'||T.st!==abre.st){clearFx();place(PRE+24);cam.g=0}}else if(era||mode!=='menu'||T.st!==abre.st)passeio();abre.st=T.st;
  if(t==='mapa')aba.mapa=STAGES[cur].grupo;if(t==='carro')aba.carro=CLASSES.find(c=>c[1].includes(M))[0];
- show('menu');if(passo()>=0)desenha();if(t==='recordes')recordes();if(t==='opcoes'){opcoes();abreComandos()}if(t==='conta'||t==='titulo')telaConta();if(t==='opcoes')$('btroca').hidden=!conta;if(t==='duelos'){telaDuelos(true);if(conta)abreOnline()}if(t==='veto')telaVeto();if(t==='tutorial')telaTutorial();$('trocada').hidden=$('motivo').hidden=true;if(t!=='conta')depois=null;$('rmapa').hidden=!conta||t!=='mapa';foco()}
-function foco(){const s=[...document.querySelectorAll('.screen')].find(e=>!e.hidden);const v=q=>[...s?.querySelectorAll(q)||[]].find(e=>e.offsetParent);(v('#lista [aria-pressed=true]')||v(TOQUE?'.go:not(:disabled),[data-foco]:not(input)':'.go:not(:disabled),[data-foco]')||v('button:not(:disabled)'))?.focus({preventScroll:tela==='recordes'});if(tela==='recordes')$('rolarec').scrollTop=0}
+ show('menu');if(passo()>=0)desenha();if(t==='recordes')recordes();if(t==='opcoes'){opcoes();abreComandos()}if(t==='conta'||t==='titulo')telaConta();if(t==='opcoes')$('btroca').hidden=!conta;if(t==='duelos'){telaDuelos(true);if(conta)abreOnline()}if(t==='veto')telaVeto();if(t==='tutorial')telaTutorial();if(t==='piloto')telaPiloto();$('trocada').hidden=$('motivo').hidden=true;if(t!=='conta')depois=null;$('rmapa').hidden=!conta||t!=='mapa';foco()}
+function foco(){const s=[...document.querySelectorAll('.screen')].find(e=>!e.hidden);const v=q=>[...s?.querySelectorAll(q)||[]].find(e=>e.offsetParent);(v('#lista [aria-pressed=true],#plista [aria-pressed=true]')||v(TOQUE?'.go:not(:disabled),[data-foco]:not(input)':'.go:not(:disabled),[data-foco]')||v('button:not(:disabled)'))?.focus({preventScroll:tela==='recordes'});if(tela==='recordes')$('rolarec').scrollTop=0}
 const volta=()=>vivo?perguntaSair():tela==='novasenha'&&primeiraSenha?aposEntrar():abre(tela==='novasenha'?deOnde:tela==='tutorial'||tela==='creditos'?'opcoes':passo()>0?PASSOS[passo()-1][0]:'titulo'),avanca=()=>{audio();if(vivo)return confirmaCarro();if(campeao&&tela==='mapa')return desafiaCampeao();if(passo()<2&&!livre(TELAS[tela].atual()))return pedeConta();passo()<2?abre(PASSOS[passo()+1][0]):start()};
 /* cada passo: abas, itens da aba, item atual e como escolher */
 const TELAS={
@@ -49,6 +51,7 @@ function setSound(v){sound=v;store.set('som',v);if(AC)au.m.gain.value=v?.7:0;if(
 function comando(c){if(c==='volta'&&vivo){perguntaSair();return true}const s=[...document.querySelectorAll('.screen')].find(e=>!e.hidden);if(!s)return false;
  if(c==='volta'){if(mode==='menu'){if(tela!=='titulo')volta()}else if(mode==='pause')togglePause();else abre('mapa');return true}
  if(c==='ok'){const a=document.activeElement;if(a?.tagName==='BUTTON'&&s.contains(a))a.click();else foco();return true}
+ if(noPiloto()&&s.id==='piloto')return comandoPiloto(c),true;
  const v=c==='cima'||c==='esq'?-1:1,h=c==='esq'||c==='dir';
  if(mode==='menu'&&passo()>=0){const t=TELAS[tela],L=t.itens(),i=L.indexOf(t.atual());
   if(h!==TOQUE&&t.abas)vizinhaAba(v);else escolhe(clamp(i+(t.abas||h||TOQUE?v:v*2),0,L.length-1));return true}

@@ -86,7 +86,7 @@ h2{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:800}
 #tabela{border-collapse:collapse;font-size:18px;font-variant-numeric:tabular-nums;width:min(720px,100%)}
 #tabela th{text-align:left;font-size:22px;padding:14px 0 4px}#tabela td{padding:3px 24px 3px 0;border-bottom:1px solid #fff2}#tabela span{color:var(--dim)}
 #bconta{display:flex;justify-content:space-between}#bconta b{font-weight:700}#bconta span{font-weight:500}
-.ficha,#dentro{display:grid;gap:14px;width:min(420px,100%)}.ficha label{display:grid;gap:4px;font-size:19px;font-weight:700}
+.ficha{display:grid;gap:14px;width:min(420px,100%)}.ficha label{display:grid;gap:4px;font-size:19px;font-weight:700}
 .ficha input{font:inherit;font-size:22px;font-weight:500;color:var(--ice);background:#101b29e6;border:2px solid #fff3;padding:6px 14px;min-height:48px;user-select:text;-webkit-user-select:text}
 .ficha input:focus{outline:0;border-color:var(--ice)}.erro{color:#ff8b7d;min-height:1.4em}#quem{color:var(--ice)}.ficha button:disabled{opacity:.7;cursor:default}
 .rank{text-shadow:0 1px 5px #000a}#rmapa{margin-top:auto;padding-top:14px;min-height:232px}@media(max-height:800px){#sel{padding-block:24px}#info svg{height:64px}#rmapa{padding-top:8px}}.rank h4{margin:0 0 4px;font-size:22px;line-height:1.1;font-weight:800}.rank p{color:var(--dim)}
@@ -151,7 +151,7 @@ body.toque:not(.compad) #prog{top:92px;bottom:auto;left:max(16px,env(safe-area-i
 #abas{min-height:36px}#abas button{min-height:36px;font-size:17px;padding:2px 13px}#sel>#corpo{min-height:120px}#lista{width:300px}#lista button{min-height:40px}#lista b{font-size:18px}#lista.pintura button{min-height:44px}#ok{width:230px}#lado{width:250px}
 #info h3{font-size:26px}#info p{font-size:16px;margin:3px 0 6px}#info svg{height:46px}#info dd{font-size:18px}#info dl{margin-top:6px;gap:4px 14px}#stats{font-size:15px;gap:4px}#stats div{grid-template-columns:100px 1fr}
 #vmapas{grid-template-columns:repeat(4,1fr);gap:6px}#vmapas button{min-height:84px;padding:7px 11px}#vmapas b{font-size:19px}#vmapas :is(small,span){font-size:14px}#veto .lead{font-size:19px}
-#modulos button{min-height:44px;padding:4px 14px}.ficha,#dentro{gap:8px}.ficha input{min-height:42px;font-size:19px;padding:3px 12px}#split{font-size:17px}
+#modulos button{min-height:44px;padding:4px 14px}.ficha{gap:8px}.ficha input{min-height:42px;font-size:19px;padding:3px 12px}#split{font-size:17px}
 #clock{font-size:34px;top:12px}#best{font-size:16px}#best:has(span){font-size:20px}#note{top:10px;gap:12px}#note svg{width:44px;height:44px}#note b{font-size:17px}#note div+div{display:none}#msg{font-size:54px;top:26%}
 #aula{top:104px;width:min(330px,38vw);padding:8px 14px}#aula p{font-size:17px;margin:1px 0 5px}#aula small,#aula i{font-size:14px}#aula kbd{font-size:16px;padding:1px 10px;margin-right:10px}#aula .escala svg{width:32px;height:32px}#aula .escala b{font-size:15px}
 #pop{top:62px;padding:10px 14px;font-size:18px;width:min(300px,60vw)}#pop div{margin-top:8px}}
