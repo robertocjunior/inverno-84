@@ -25,7 +25,7 @@ async function leConvites(){const c=conta,r=await banco(':runQuery',{structuredQ
  if(!f){if(chegou){chegou=null;pop()}return}
  const de=f.de.stringValue,em=f.em.timestampValue;if(chegou?.em===em)return;
  chegou={de,em,nome:f.deNome.stringValue,oferta:f.oferta.stringValue};blip(660,.2);setTimeout(()=>blip(990,.3),160);
- pop(`<b>${esc(chegou.nome)}</b> convidou você para um duelo.<small class="so-pad">View aceita, Y recusa no menu</small>`,[['Aceitar','go',aceita],['Recusar','alt',recusa]])}
+ pop(`<b>${esc(chegou.nome)}</b> convidou você para um <b>${nomeFormato(leFormato(chegou.oferta))}</b>.<small class="so-pad">View aceita, Y recusa no menu</small>`,[['Aceitar','go',aceita],['Recusar','alt',recusa]])}
 async function leOnline(){onlineEm=relogio();const c=conta,r=await banco(':runQuery',{structuredQuery:{from:[{collectionId:'presenca'}],where:{fieldFilter:{field:{fieldPath:'em'},op:'GREATER_THAN',value:{timestampValue:new Date(Date.now()+desvio-100000).toISOString()}}},orderBy:[{field:{fieldPath:'em'},direction:'DESCENDING'}],limit:30}});
  if(conta!==c)return;online=r.filter(x=>x.document).map(({document:d})=>({uid:d.name.split('/').pop(),nome:d.fields.nome.stringValue,livre:d.fields.livre.booleanValue})).filter(p=>p.uid!==c.uid);telaOnline()}
 /* só com a aba visível, para poupar a cota grátis do banco */
@@ -50,10 +50,10 @@ async function canaisAbertos(l,ms){const ate=relogio()+ms;while(l.ctl.readyState
 const SEM_LIGA='Não deu para conectar direto. A rede de um dos dois bloqueia esse tipo de conexão.';
 const apagaConvite=()=>conta&&banco('/convites/'+conta.uid,undefined,'DELETE').catch(()=>{});
 async function convida(uid,nome){if(!disponivel()||envio)return;audio();const e=envio={uid,nome},c=conta;telaOnline();let fim='',liga=false;
- pop(`Convidando <b>${esc(nome)}</b>...`,[['Cancelar','alt',()=>{if(envio===e&&!liga){envio=null;pop();telaOnline()}}]]);
- const l=e.l=novaLiga();abreTl(l,'convidou',nome);
+ pop(`Convidando <b>${esc(nome)}</b> para um ${nomeFormato(formato)}...`,[['Cancelar','alt',()=>{if(envio===e&&!liga){envio=null;pop();telaOnline()}}]]);
+ const l=e.l=novaLiga();l.formato=formato;abreTl(l,'convidou',nome);
  try{await l.pc.setLocalDescription();await junta(l.pc);if(envio!==e)return;
-  await banco(':commit',{writes:[{update:{name:`${NUVEM.raiz}/convites/${c.uid}`,fields:{de:txt(c.uid),deNome:txt(c.nome),para:txt(uid),oferta:txt(l.pc.localDescription.sdp),resposta:txt(''),estado:txt('espera')}},updateTransforms:[{fieldPath:'em',setToServerValue:'REQUEST_TIME'}]}]});
+  await banco(':commit',{writes:[{update:{name:`${NUVEM.raiz}/convites/${c.uid}`,fields:{de:txt(c.uid),deNome:txt(c.nome),para:txt(uid),oferta:txt(poeFormato(l.pc.localDescription.sdp,l.formato)),resposta:txt(''),estado:txt('espera')}},updateTransforms:[{fieldPath:'em',setToServerValue:'REQUEST_TIME'}]}]});
   const ate=relogio()+T_CONVITE*1000;fim=`<b>${esc(nome)}</b> não respondeu.`;etapaTl(l,'convite');
   while(envio===e&&relogio()<ate){await pausaMs(2000);if(envio!==e)return;const f=(await banco('/convites/'+c.uid,undefined,'GET')).fields,s=f.estado.stringValue;
    if(s==='recusado'){fim=`<b>${esc(nome)}</b> recusou o convite.`;etapaTl(l,'recusado');break}
@@ -63,12 +63,12 @@ async function convida(uid,nome){if(!disponivel()||envio)return;audio();const e=
 const responde=(k,estado,resposta)=>banco(':commit',{writes:[{update:{name:`${NUVEM.raiz}/convites/${k.de}`,fields:{estado:txt(estado),resposta:txt(resposta)}},updateMask:{fieldPaths:['estado','resposta']},currentDocument:{exists:true}}]});
 function recusa(){const k=chegou;chegou=null;pop();if(k)responde(k,'recusado','').catch(()=>{})}
 async function aceita(){const k=chegou,c=conta;if(!k||vivo||conectando)return;audio();chegou=null;envio=null;conectando=true;pop(`Conectando com <b>${esc(k.nome)}</b>...`);const l=novaLiga();abreTl(l,'aceitou',k.nome);let fim='O convite não vale mais.';
- try{await l.pc.setRemoteDescription({type:'offer',sdp:k.oferta});await l.pc.setLocalDescription();await junta(l.pc);await responde(k,'aceito',l.pc.localDescription.sdp);etapaTl(l,'conectando');fim=SEM_LIGA;await canaisAbertos(l,20000);if(conta!==c)return;fim='';pop();conectando=false;ligouTl(l);comeca(l,false,k.de,k.nome)}
+ try{await l.pc.setRemoteDescription({type:'offer',sdp:tiraFormato(k.oferta)});await l.pc.setLocalDescription();await junta(l.pc);await responde(k,'aceito',l.pc.localDescription.sdp);etapaTl(l,'conectando');fim=SEM_LIGA;await canaisAbertos(l,20000);if(conta!==c)return;fim='';pop();conectando=false;ligouTl(l);comeca(l,false,k.de,k.nome)}
  catch{pop(fim,[],6000)}finally{conectando=false;if(vivo?.l!==l){falhouTl(l,l.tl.etapa==='conectando'?'não conectou':'convite vencido');l.pc.close()}}}
 
 /* ---------- Partida ---------- */
 const fala=m=>{const l=vivo?.l;if(l?.ctl.readyState==='open')l.ctl.send(JSON.stringify(m))};
-function comeca(l,host,uid,nome){encerraAula();duelo=null;cala();vivo={l,host,uid,nome,lado:host?1:-1,fase:'inicio',antes:[M,E],rtt:1e9,dif:0,visto:relogio(),pingEm:0,pontos:[0,0],rodada:0,formato:host?formato:0,camp:null,mapas:[],vetos:[],sp:[],S:[],eu:[]};
+function comeca(l,host,uid,nome){encerraAula();duelo=null;cala();vivo={l,host,uid,nome,lado:host?1:-1,fase:'inicio',antes:[M,E],rtt:1e9,dif:0,visto:relogio(),pingEm:0,pontos:[0,0],rodada:0,formato:l.formato||1,camp:null,mapas:[],vetos:[],sp:[],S:[],eu:[]};
  document.body.classList.add('vivo');$('pz').textContent='Sair';vivo.tic=setInterval(ticVivo,250);abre('veto');fala({k:'oi',v:VERSAO,r:{...veste}});for(const d of l.fila.splice(0))ouve(d)}
 function fechaVivo(aviso){const v=vivo;if(!v)return;fechaRede(v,v.caiu?'caiu':'saí antes');fala({k:'tchau'});vivo=null;podio=null;vendo=false;$('papel').innerHTML='';clearInterval(v.tic);setTimeout(()=>v.l.pc.close(),300);document.body.classList.remove('vivo');$('pz').textContent='Pausa';$('vsai').hidden=true;$('nome').hidden=true;setCar(...v.antes);abre('duelos');if(aviso)pop(aviso,[],6000)}
 /* o outro saiu ou a conexão caiu: durante a corrida, dá para terminar o trecho */

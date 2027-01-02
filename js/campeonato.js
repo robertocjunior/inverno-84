@@ -5,6 +5,9 @@
    Cada trecho vencido vale um ponto; com pontos iguais, decide a soma dos tempos. No fim, o pódio. */
 const FORMATOS=[1,3,5];
 let formato=FORMATOS.includes(store.get('formato'))?store.get('formato'):1;
+/* o formato vai numa linha própria da oferta, para o convite já dizer o tipo de duelo */
+const poeFormato=(sdp,n)=>sdp+`a=x-formato:${n}\r\n`,leFormato=sdp=>+(/^a=x-formato:([135])\r?$/m.exec(sdp)?.[1]||1),tiraFormato=sdp=>sdp.replace(/^a=x-formato:.*\r?\n/gm,'');
+const nomeFormato=n=>n===1?'duelo de trecho único':`campeonato de ${n} trechos`;
 const telaFormato=()=>{$('bformato').textContent=formato===1?'Formato: trecho único':`Formato: campeonato de ${formato}`};
 $('bformato').onclick=()=>{formato=FORMATOS[(FORMATOS.indexOf(formato)+1)%FORMATOS.length];store.set('formato',formato);telaFormato()};telaFormato();
 
@@ -48,8 +51,8 @@ function botaoCamp(b){const v=vivo,s=v.contou?` (${Math.max(0,Math.ceil((v.ate-r
 
 /* ---------- Telas ---------- */
 const placarCamp=()=>{const v=vivo;return`${esc(conta?.nome||'Você')} <b>${v.pontos[0]} x ${v.pontos[1]}</b> ${esc(v.nome)}`};
-function linhasCamp(){const v=vivo,c=v.camp;return c.l.map((id,i)=>{const s=STAGES.find(s=>s.id===id),r=c.res[i],d=vantagem(s,v.carro,v.carroRival);
- const fim=!r?i===c.i&&!acabouCamp()?'Agora':'':r.b==null||r.a<r.b?'Você venceu':r.b<r.a?`${esc(v.nome)} venceu`:'Empate',tempos=r?`${fmt(r.a)} x ${r.b==null?'saiu':fmt(r.b)}`:Math.abs(d)<=IGUAL?'Equilibrado':`Favorece ${d>0?'você':esc(v.nome)}`;
+function linhasCamp(){const v=vivo,c=v.camp;return c.l.map((id,i)=>{const s=STAGES.find(s=>s.id===id),r=c.res[i];
+ const fim=!r?i===c.i&&!acabouCamp()?'Agora':'':r.b==null||r.a<r.b?'Você venceu':r.b<r.a?`${esc(v.nome)} venceu`:'Empate',tempos=r?`${fmt(r.a)} x ${r.b==null?'saiu':fmt(r.b)}`:s.piso;
  return`<li class="${r?r.b==null||r.a<r.b?'meu':r.b<r.a?'dele':'':i===c.i?'vez':''}"><i>${i+1}</i>${selosTrecho(s)}<b>${s.name}</b><span>${tempos}</span><em>${fim}</em></li>`}).join('')}
 function telaCamp(){const v=vivo;if(!v?.camp||tela!=='camp')return;$('ctit').textContent=`Trecho ${v.camp.i+1} de ${v.camp.n}`;$('ctxt').innerHTML=(v.camp.i?placarCamp()+'. ':`${esc(M.name)} contra ${esc(v.carroRival.name)}. `)+'Largada em';$('ctempo').textContent=Math.max(0,Math.ceil((v.ate-relogio())/1000)||0)+' s';$('clista').innerHTML=linhasCamp()}
 function telaPodio(){const v=vivo;if(!v?.camp||tela!=='podio')return;const w=vencedorCamp();$('pdfaixa').textContent=w<0?'Empate':'Campeão';$('pdnome').textContent=w<0?'Tudo igual':w?v.nome:conta?.nome||'Você';
